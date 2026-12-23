@@ -568,7 +568,7 @@ function drawMix(){const n=botCount();mix4.forEach((v,i)=>{$('n'+i).textContent=
 $('mix').innerHTML=TIERS.map((t,i)=>`<div><span>${t}</span><button id="m${i}" aria-label="Remove a ${t.toLowerCase()} bot">−</button><output id="n${i}"></output><button id="p${i}" aria-label="Add a ${t.toLowerCase()} bot">+</button></div>`).join('');
 $('mix').onclick=e=>{const m=/^([mp])(\d)$/.exec(e.target.id);if(!m)return;const i=+m[2],d=m[1]=='p'?1:-1;if(mix4[i]+d<0||botCount()+d>MAXBOTS)return;mix4[i]+=d;drawMix();if(race.mode=='demo')lineUp(150);try{localStorage.setItem('overheat-bots',JSON.stringify(mix4))}catch(_){ }};
 /* ---------- Sound. Everything is synthesised live, there are no audio files ---------- */
-const BPM=176;let snd=null,volume=.8,muted=false,musicOn=true;
+const BPM=174;let snd=null,volume=.8,muted=false,musicOn=true;
 const loud=()=>muted?0:volume*volume;
 function soundOn(){if(snd){if(!document.hidden)snd.ac.resume();return}const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;let ac;try{ac=new Ctx()}catch(_){return}
  const gain=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to)g.connect(to);return g},filt=(type,f,q,to)=>{const b=ac.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(to);return b};
@@ -589,11 +589,11 @@ function soundOn(){if(snd){if(!document.hidden)snd.ac.resume();return}const Ctx=
  // boost: a deep roar under everything while it burns
  const roar=gain(0,mixer),drive=ac.createWaveShaper();drive.curve=Float32Array.from({length:513},(_,i)=>Math.tanh((i/256-1)*3.5));drive.connect(roar);const rl=filt('lowpass',240,1.1,gain(1.3,drive));hiss(rl);const rs=osc('sine',gain(.5,drive));rs.frequency.value=44;
  // music has its own chain: tone filter, pumping with the kick drum, and an echo in time with the beat
- const mus=gain(0,limit),mlp=filt('lowpass',9000,.6,mus),pump=gain(1,mlp),crush=ac.createWaveShaper(),dry=gain(1,crush),dly=ac.createDelay(1),fb=gain(.38,dly);dly.delayTime.value=60/BPM*.75;dly.connect(fb);dly.connect(gain(.5,pump));crush.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2.4)*.8);crush.connect(mlp);
+ const mus=gain(0,limit),glue=ac.createDynamicsCompressor(),mid=filt('peaking',2100,.55,gain(1.6,mus)),rum=filt('lowshelf',58,.7,mid),mlp=filt('lowpass',9000,.6,glue),pump=gain(1,mlp),crush=ac.createWaveShaper(),dry=gain(1,crush),dly=ac.createDelay(1),fb=gain(.38,dly);dly.delayTime.value=60/BPM*.75;glue.threshold.value=-20;glue.ratio.value=5;glue.knee.value=8;glue.attack.value=.004;glue.release.value=.09;mid.gain.value=4.5;rum.gain.value=-3.5;glue.connect(rum);dly.connect(fb);dly.connect(gain(.5,pump));crush.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*2.4)*.8);crush.connect(mlp);
  // the growling bass is pushed into distortion, then rounded off so it stays heavy instead of harsh
  const grit=ac.createWaveShaper();grit.curve=Float32Array.from({length:2049},(_,i)=>{const x=i/1024-1;return Math.tanh(x*3.2)*.42});const bite=filt('peaking',1700,.8,pump);bite.gain.value=0;grit.connect(filt('lowpass',2600,.5,bite));const growl=filt('highpass',95,.6,grit);
  const amp=ac.createWaveShaper();amp.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*4)*.3);amp.connect(filt('lowpass',3000,.6,filt('highpass',130,.6,pump)));const gtr=gain(1,amp);
- snd={ac,set,master,mixer,fx,echo,noise,gain,filt,mine:engine(),others:[engine(),engine(),engine()],wind:loop('bandpass',900,.5),scrape:loop('bandpass',2600,1.4),hum:hum.gain,coil:[m1.frequency,m2.frequency,m3.frequency,lfo.frequency],roar:roar.gain,roarF:rl.frequency,roarS:rs.frequency,mus:mus.gain,mlp:mlp.frequency,mlp0:mlp,pump,dry,dly,growl,gtr,M:{phase:'',sec:null,bar:0,n:0},step:0,next:0,live:0,last:{}};
+ snd={ac,set,master,mixer,fx,echo,noise,gain,filt,mine:engine(),others:[engine(),engine(),engine()],wind:loop('bandpass',900,.5),scrape:loop('bandpass',2600,1.4),hum:hum.gain,coil:[m1.frequency,m2.frequency,m3.frequency,lfo.frequency],roar:roar.gain,roarF:rl.frequency,roarS:rs.frequency,mus:mus.gain,mlp:mlp.frequency,mlp0:mlp,out:mid,pump,dry,dly,growl,gtr,M:{phase:'',sec:null,bar:0,n:0},step:0,next:0,live:0,last:{}};
  if(document.hidden)ac.suspend()}
 /* Music: original neurofunk drum and bass, composed while you race. Every section of 8 bars gets its own bass lines, breaks,
    fills and chords, and every race its own key and hook (a one-bar bass line that keeps coming back). The last lap cuts to the heaviest drop */
@@ -608,9 +608,9 @@ const HOOKR=[[[0,3],[3,3],[6,4],[10,2],[12,4]],[[0,2],[2,2],[4,4],[8,3],[11,5]],
 function tune(R){let k=3+Math.floor(R()*3);const bar=(r,end)=>r.map(([a,l],i,all)=>{k=clamp(k+pick(R,[-2,-1,-1,1,1,2]),1,8);if(end!==undefined&&i==all.length-1)k=end;return[a,l,PENTA[k]]}),r1=pick(R,HOOKR),r2=pick(R,HOOKR),A=bar(r1),B=bar(r2,4),C=bar(r2,pick(R,[3,5]));return[A,B,A,C]}
 // bass rhythms as [step, length]
 const RHY={drop:[[[0,3],[3,2],[6,3],[10,2],[13,3]],[[0,2],[2,1],[6,4],[10,1],[12,4]],[[0,4],[6,2],[8,1],[10,3],[14,2]],[[0,3],[4,1],[6,1],[7,4],[12,2],[14,2]],[[0,6],[7,1],[8,1],[10,6]],[[0,1],[2,1],[3,4],[8,2],[11,5]]],
- roll:[[[0,2],[2,2],[4,1],[6,2],[8,2],[10,1],[11,1],[12,2],[14,2]],[[0,3],[3,1],[4,2],[6,2],[8,3],[11,1],[12,2],[14,2]],[[0,1],[1,1],[3,2],[6,1],[7,2],[10,1],[11,2],[14,1],[15,1]],[[0,2],[3,2],[6,2],[9,2],[12,2],[14,2]]],
+ roll:[[[0,1],[1,1],[2,2],[4,2],[6,1],[7,1],[8,2],[10,2],[12,1],[13,1],[14,2]],[[0,2],[2,1],[3,2],[5,1],[6,2],[8,1],[9,2],[11,1],[12,2],[14,1],[15,1]],[[0,2],[2,2],[4,1],[6,2],[8,2],[10,1],[11,1],[12,2],[14,2]],[[0,3],[3,1],[4,2],[6,2],[8,3],[11,1],[12,2],[14,2]],[[0,1],[1,1],[3,2],[6,1],[7,2],[10,1],[11,2],[14,1],[15,1]],[[0,2],[3,2],[6,2],[9,2],[12,2],[14,2]]],
  half:[[[0,8],[8,5],[13,3]],[[0,6],[6,2],[8,8]],[[0,12],[12,4]],[[0,4],[4,4],[8,3],[11,5]]]};
-const VOICES={drop:['yoi','wob','fm','stab','reese'],roll:['reese','fm','stab','reese'],half:['wob','yoi','wob','fm']},BPITCH=[0,0,0,0,1,3,-2,7,12,12,6];
+const VOICES={drop:['yoi','wob','fm','stab','reese'],roll:['reese','fm','stab','reese'],half:['wob','yoi','wob','fm']},BPITCH=[0,0,3,5,7,-2,1,10,12,3,-5];
 // K kick, S snare, g quiet ghost snare
 const DRUMS={drop:['K.g.S..g..K.S..g','K...S..g.gK.S.gg','K.K.S..g.gK.S.g.','K..KS..gg.K.S..g','K.g.S.gK..K.S.gK'],roll:['K.g.S..gKgK.S.gg','K..gS.gK..KgS..g','K.K.S.gK.gK.S.Kg','K.gKS..g.KK.S.gK'],drive:['K.g.S..g.gK.S..g','K.K.S..g.gK.S.g.','K.g.S.K..gK.S.gK','K..gS..gK.K.S..g'],half:['K.....g.S.....K.','K..K....S..g..K.','K.....K.S.g...gg'],
  fill:['K.SgS.KSgKS.SgSS','KgKgS.S.KKS.SSSS','K..SK..SK.S.SSgS','K.gSS.gSKgK.SgSS','K...S.SSK.SSSSSS'],stop:['K...S..gK.S.....','K.K.S.S.K.......','KKS.KKS.K...S...']};
@@ -620,8 +620,9 @@ function riff(R,kind,v){return pick(R,RHY[kind]).map(([a,l],k,all)=>[a,l,k?pick(
 function compose(type,R,hook){const gr=()=>pick(R,GTR).map(([a,l],i)=>[a,l,i?pick(R,GP):0]),g1=gr(),g2=gr(),kind=type=='roll'||type=='half'?type:type=='drive'?'roll':'drop',set=VOICES[kind],v=[pick(R,set),pick(R,set)];if(v[0]==v[1])v[1]=pick(R,set.filter(x=>x!=v[0]));
  const vary=b=>b.map(n=>R()<.35?[n[0],n[1],R()<.5?pick(R,BPITCH):n[2],pick(R,set),pick(R,[1,1.5,2,3,4])]:n),A=kind=='drop'&&hook?hook:riff(R,kind,v),B=riff(R,kind,v);
  const ghosts=d=>d.replace(/[.]/g,x=>R()<.1?'g':x),dk=type=='drive'?'drive':kind,d1=pick(R,DRUMS[dk]),d2=pick(R,DRUMS[dk]);
+ const walk=()=>{let k=2+Math.floor(R()*4);const on=pick(R,['x.xxx.xxx.xxx.xx','xx.xx.xx.xx.xxxx','x.xx.xx.x.xx.xx.','xxx.xxx.xxx.xxxx']);return[...on].map((x,i)=>{k=clamp(k+pick(R,[-2,-1,1,1,2,-1]),0,8);return x=='x'?i%8?PENTA[k]:0:null})},w1=walk(),w2=walk();
  const run=()=>Array.from({length:16},(_,i)=>R()<(i%4?.55:.9)?pick(R,[0,0,3,7,10,12,15,1]):null);
- return{type,gtr:[g1,g1,g2,g1,g1,g2,g1,gr()],bass:[A,B,vary(A),riff(R,kind,v),vary(A),vary(B),vary(A),riff(R,kind,v)],drums:[d1,d2,d1,0,d1,d2,d2,1].map(d=>d===0?pick(R,DRUMS.fill):d===1?pick(R,R()<.5?DRUMS.stop:DRUMS.fill):ghosts(d)),prog:pick(R,PROG),
+ return{type,seq:[w1,w1,w1,w2,w1,w1,w2,walk()],gtr:[g1,g1,g2,g1,g1,g2,g1,gr()],bass:[A,B,vary(A),riff(R,kind,v),vary(A),vary(B),vary(A),riff(R,kind,v)],drums:[d1,d2,d1,0,d1,d2,d2,1].map(d=>d===0?pick(R,DRUMS.fill):d===1?pick(R,R()<.5?DRUMS.stop:DRUMS.fill):ghosts(d)),prog:pick(R,PROG),
   arp:[run(),run()],stabs:[pick(R,[[3],[6],[3,11],[0,7],[6,14]]),pick(R,[[3,6],[11],[2,5,8],[14]])],lead:Array.from({length:4},()=>[pick(R,[0,2,4]),pick(R,[6,8,10]),pick(R,[0,3,7,10,12,13])]),ride:R()<.5,open:pick(R,[2,6,14])}}
 // one bass note. Each voice moves in its own way, and they all go through the same distortion
 function bass(kind,f,t,d,vol,rate){const{ac,growl}=snd,b=ac.createBiquadFilter(),g=ac.createGain(),q=b.frequency,os=[];let up=kind=='reese'||kind=='wob'?2:kind=='yoi'?2:1;while(f*up<62)up*=2;f*=up;
@@ -645,11 +646,11 @@ function drum(kind,t,vol){const{ac}=snd,g=ac.createGain();g.connect(snd.dry);con
 function music(){const q=snd.set,m=race.mode,on=musicOn&&m!='demo';q(snd.mus,on?(m=='race'?(S.air?.42:.48):.38):0,.1);q(snd.mlp,S.dead?380:m=='race'?(S.air?S.air.launch?6000:S.air.big?2400:5000:9000+S.boost*7000):2600,.12); // muffled while you are out
  const now=snd.ac.currentTime,len=60/BPM/4,M=snd.M;if(snd.next<now-.1)snd.next=now+.03;if(!on){snd.next=0;return}
  while(snd.next<now+.14){const t=snd.next,i=snd.step%16,p=snd.pump,last=m=='race'&&S.lap>=LAPS;
-  if(i==0||!M.sec){const next=(type,bars=8)=>{M.sec=compose(type,M.R,M.hook);M.bar=type=='brk'?4:0;M.len=bars};
+  if(i==0||!M.sec){const next=(type,bars=8)=>{M.sec=compose(type,M.R,M.hook);M.bar=type=='brk'?6:0;M.len=bars};
    if(M.phase!==m||!M.sec){M.phase=m;if(m=='count'||!M.R){M.R=rng(Math.random()*2**31|0);M.key=[28,32,26][MAP]+Math.floor(M.R()*[4,3,3][MAP]);M.order=ORDERS[MAP]||ORDER;M.hook=riff(M.R,'drop',['yoi','wob']);M.tune=tune(M.R)}M.n=0;M.final=false;next(m=='race'?(M.order||ORDER)[0]:m=='count'?'intro':'outro')}
    else if(last&&!M.final){M.final=true;M.n=-1;next('rise',2)}
    else if(++M.bar>=M.len)next(m!='race'?M.sec.type:M.final?['drive','final','roll'][++M.n%3]:(M.order||ORDER)[++M.n%(M.order||ORDER).length])}
-  const c=M.sec,ty=c.type,bar=M.bar,rel=c.prog[(bar>>1)%4],root=M.key+rel,ch=SHAPE[rel].map(x=>root+24+x),sw=i%2?len*.1:0,fin=ty=='final',drv=ty=='drive',big=drv&&M.final,hard=fin||drv||ty=='drop'||ty=='roll'||ty=='half',build=ty=='rise'||ty=='brk'&&bar>=4,bb=ty=='rise'?bar+2:bar-4;
+  const c=M.sec,ty=c.type,bar=M.bar,rel=c.prog[bar%4],root=M.key+rel,ch=SHAPE[rel].map(x=>root+24+x),sw=i%2?len*.1:0,fin=ty=='final',drv=ty=='drive',big=drv&&M.final,hard=fin||drv||ty=='drop'||ty=='roll'||ty=='half',build=ty=='rise'||ty=='brk',bb=ty=='rise'?bar+2:bar-4;
   if(hard){const h=c.drums[bar][i],stop=bar==7&&/[.]{4}$/.test(c.drums[7])&&i>12;
    if(h=='K'||h=='B')drum('kick',t,1.05);if(h=='S'||h=='B')drum('snare',t+(h=='B'?0:sw),1);if(h=='g')drum('snare',t+sw,.23);
    if(!stop){if(i%2==0)drum(i%8==c.open%8?'open':'hat',t,i%4?.22:.14);else drum('hat',t+sw,.12);if(i%4==2&&(bar>3||fin))drum('open',t,.17);if((fin||big||c.ride&&ty=='roll')&&i%4==0)drum('open',t,.18)}
@@ -657,6 +658,7 @@ function music(){const q=snd.set,m=race.mode,on=musicOn&&m!='demo';q(snd.mus,on?
    if(drv&&!stop){
     for(const[a,l,up]of c.gtr[bar])if(a==i)guitar(hz(root+24+(up>7?up-12:up)),t,len*l*.92,.2,l<2);
     if(bar>3||big)for(const[a,l,n]of M.tune[bar%4])if(a==i)for(const[e,o,v]of[[-8,0,.05],[8,0,.05],[0,12,big?.028:.014]])note(p,'sawtooth',hz(M.key+36+n+o),t,len*l*.94,v,big?3000:2300,900,e,1)}
+   const sq=c.seq[bar][i];if(sq!==null&&!stop){const f=hz(root+36+sq),v=(i%4?.075:.1)*(drv?.75:1);for(const d of[-8,8])note(p,'sawtooth',f,t,len*.8,v,3200+Math.sin((bar*16+i)/20)*1500,1000,d,d>0?1:0)}
    for(const[a,l,up,voice,rate]of c.bass[bar])if(a==i&&!stop){const f=hz(root+up),d=len*l*.94;note(p,'sine',hz(root+(up>6?up-12:up)),t,d,fin?.58:.54,700,700);bass(voice,f,t,d,fin?.3:drv?.17:.23,rate)}
    if(c.stabs[bar%2].includes(i)&&(fin||bar%2))for(const n of ch.slice(0,3))note(p,'sawtooth',hz(n+12),t,len*1.4,.055,4200,500,n%2?11:-11,1);
    const a=c.arp[bar%2][i];if(a!==null&&(fin||ty=='roll'||drv&&bar>3))note(p,'square',hz(M.key+36+a),t,len*.75,fin?.05:.036,1700+bar*420,600,0,1);
@@ -664,7 +666,7 @@ function music(){const q=snd.set,m=race.mode,on=musicOn&&m!='demo';q(snd.mus,on?
    if(fin&&i==c.lead[bar%4][0])for(const d of[-9,9])note(p,'sawtooth',hz(M.key+36+c.lead[bar%4][2]),t,len*c.lead[bar%4][1],.045,3000,900,d,1)}
   else{if(i%4==2)drum('hat',t,.09);if(ty=='brk'||ty=='outro'){if(i==c.lead[bar%4][0])for(const d of[-7,7])note(p,'sawtooth',hz(M.key+36+c.lead[bar%4][2]),t,len*c.lead[bar%4][1],.045,1500,500,d,1);const a=c.arp[bar%2][i];if(a!==null&&i%2==0)note(p,'triangle',hz(M.key+36+a),t,len*1.2,.07,2400,500,0,1);
     if(i==0)for(const e of[-14,13])note(snd.growl,'sawtooth',hz(root+12),t,len*15.5,.05,160,700,e)}
-   if(build){if(i==0&&(ty=='rise'?bar==0:bar==4))riser(t,len*16*(ty=='rise'?2:4),.3);const every=[4,4,2,1][bb];if(i%every==0&&!(bb==3&&i>13))drum('snare',t,.12+.13*bb+i*.012)}}
+   if(build){if(i==0&&(ty=='rise'?bar==0:bar==6))riser(t,len*16*2,.3);const every=[4,4,2,1][bb];if(i%every==0&&!(bb==3&&i>13))drum('snare',t,.12+.13*bb+i*.012)}}
   if(i==0)for(const n of ch)for(const d of[-9,9])note(p,'sawtooth',hz(n),t,len*16,hard?.016:.036,hard?420:500,hard?1000:1700,d,hard?0:1);
   snd.next+=len;snd.step++}}
 // one-shot building blocks: a falling or rising tone, and a burst of filtered noise
