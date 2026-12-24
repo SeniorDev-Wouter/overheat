@@ -1352,6 +1352,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.13','2026-12-24','Howling wind',['Real wind instead of static: it swells while you fly and dies down after you land. The longer and faster the jump, the more it howls.','Patch notes: added everything from before the first release.']],
 ['1.12','2026-12-24','Swarm',[
  'New map: Swarm. Start in an oasis, race through the dunes and dive into an antlion\'s pit. You fall into a termite mound at war with the ants, climb its shaft and jump out over the battle.',
  'The antlion throws sand at you, lunges at the track and slams its jaws shut around you as you drop in.',
@@ -1379,7 +1380,44 @@ const NOTES=[
 ['1.3','2026-12-23','New music',['Reworked music with a running bass and a synth line.']],
 ['1.2','2026-12-23','A real volcano',['Convection rebuilt: race to the volcano on the horizon, circle down into its crater and get shot back out.','More drum and bass in the music.']],
 ['1.1','2026-12-23','Vertigo and Convection',['New map: Vertigo. Polar night with loops, slippery ice and long stretches upside down.','New map: Convection. A volcano that is all about jumping.','Pick your map in the menu.']],
-['1.0','2026-12-23','First release',['Race up to 15 bots on Redline, or race your friends through a link.','Pick up to three weapons and abilities.']]];
+['1.0','2026-12-23','Live races',['Race up to three friends live through a link, with bots filling the rest of the grid.','Overheat gets its own website.']],
+['0.10','2026-12-23','Jumps',['Four small jumps and one giant jump over the finish. Miss the landing and you fall.']],
+['0.9','2026-12-23','Balancing',[
+ 'Machine gun: more damage, and a hit knocks out repair.',
+ 'Shockwave: everyone it hits loses boost and abilities for 2 seconds.',
+ 'Turbo: tops out at 1,250 km/h and costs a full boost bar. Health pays for what is missing.',
+ 'Rockets: you always get at least a second of warning before one hits.',
+ 'You can see where shots come from and what destroyed you.',
+ 'Bots react more like people, so even the fast ones can be beaten.',
+ 'Boost pads finally point the right way.']],
+['0.8','2026-12-23','Repair, grappling hook and turbo',[
+ 'Three new abilities: repair, grappling hook and turbo.',
+ 'You now pick three weapons and abilities instead of four.',
+ 'Turbo recharges in 20 seconds, and you can\'t repair while it runs.',
+ 'One volume slider for everything.']],
+['0.7','2026-12-23','Shockwave replaces mines',[
+ 'Mines are gone. The shockwave takes their place: it throws everyone around you aside and knocks rockets off course.',
+ 'Rockets home in on their target, and you get a warning when one is after you.',
+ 'Rockets: 70 damage, up from 45.',
+ 'Calmer music.']],
+['0.6','2026-12-23','Sound, music and overboosting',[
+ 'Sound for engines, weapons and passing rivals, and drum and bass that builds up with your race.',
+ 'Destroy someone and your boost refills completely.',
+ 'Overboosting: keep boosting on an empty bar, at the cost of health.']],
+['0.5','2026-12-23','Weapons',[
+ 'Four weapons: machine gun, rocket, mines and magnet shield.',
+ 'The magnet shield catches shots, and you can launch them all at once.',
+ 'Lock-on aiming, a machine gun that never overheats and a weaker magnet shield.',
+ 'Boost refills faster when you are behind.']],
+['0.4','2026-12-23','A full grid',[
+ 'Up to 16 racers, with bots in four skill levels. Every ship is equally fast.',
+ 'Slipstream: tuck in behind someone to gain speed.',
+ 'Names above the other racers.']],
+['0.3','2026-12-23','The first rival',['Race against a bot over three laps, with a countdown and bumping.']],
+['0.2','2026-12-23','Loops and tight corners',[
+ 'A new track with sharp corners, two loops, more corkscrews and a varying width.',
+ 'Walls no longer pull you in, and the camera stays calm when you hit one.']],
+['0.1','2026-12-23','First flight',['One hover racer, alone in a canyon at sunset.']]];
 {const el=(t,x,...k)=>{const e=document.createElement(t);if(x)e.textContent=x;e.append(...k);return e},d=$('notes');
  for(const[v,day,title,list]of NOTES){const t=el('time',new Date(day+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}));t.dateTime=day;$('noteL').append(el('section','',el('h3','',el('b',v),el('span',title),t),el('ul','',...list.map(x=>el('li',x)))))}
  $('noteB').textContent='Patch notes '+NOTES[0][0];$('noteB').hidden=false;$('noteB').onclick=()=>{d.showModal();$('noteL').scrollTop=0};$('noteX').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}}
@@ -1421,7 +1459,10 @@ function soundOn(){if(snd){if(!document.hidden)snd.ac.resume();return}const Ctx=
  // the growling bass is pushed into distortion, then rounded off so it stays heavy instead of harsh
  const grit=ac.createWaveShaper();grit.curve=Float32Array.from({length:2049},(_,i)=>{const x=i/1024-1;return Math.tanh(x*3.2)*.42});const bite=filt('peaking',1700,.8,pump);bite.gain.value=0;grit.connect(filt('lowpass',2600,.5,bite));const growl=filt('highpass',95,.6,grit);
  const amp=ac.createWaveShaper();amp.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*4)*.3);amp.connect(filt('lowpass',3000,.6,filt('highpass',130,.6,pump)));const gtr=gain(1,amp);
- snd={ac,set,master,mixer,engines,fx,beast,chest,hush:0,echo,noise,gain,filt,mine:engine(),others:[engine(),engine(),engine()],wind:loop('bandpass',900,.5),scrape:loop('bandpass',2600,1.4),hum:hum.gain,coil:[m1.frequency,m2.frequency,m3.frequency,lfo.frequency],roar:roar.gain,roarF:rl.frequency,roarS:rs.frequency,mus:mus.gain,mlp:mlp.frequency,mlp0:mlp,pump,dry,dly,growl,gtr,M:{phase:'',sec:null,bar:0,n:0},step:0,next:0,live:0,last:{}};
+ // wind: a dark rush of air, and three howls. A howl is noise through two narrow filters, so it hints at a pitch that can slide
+ const gale=()=>{const v=(rate,p,g9,...F)=>{const g=gain(0,p?(()=>{const q=ac.createStereoPanner();q.pan.value=p;q.connect(mixer);return q})():mixer),f=[];let to=gain(g9,g);for(const[ty,q]of F){to=filt(ty,400,q,to);f.push(to.frequency)}hiss(to).playbackRate.value=rate;return{g:g.gain,f}};
+  return{rush:v(.8,0,1,['lowpass',.4],['highpass',.3]),howl:[v(.83,-.4,3.4,['bandpass',5],['bandpass',3]),v(1,.4,3.4,['bandpass',6],['bandpass',3.5]),v(1.17,0,3.4,['bandpass',7],['bandpass',4])]}};
+ snd={ac,set,master,mixer,engines,fx,beast,chest,hush:0,echo,noise,gain,filt,mine:engine(),others:[engine(),engine(),engine()],wind:gale(),scrape:loop('bandpass',2600,1.4),hum:hum.gain,coil:[m1.frequency,m2.frequency,m3.frequency,lfo.frequency],roar:roar.gain,roarF:rl.frequency,roarS:rs.frequency,mus:mus.gain,mlp:mlp.frequency,mlp0:mlp,pump,dry,dly,growl,gtr,M:{phase:'',sec:null,bar:0,n:0},step:0,next:0,live:0,last:{}};
  if(document.hidden)ac.suspend()}
 /* Music: original neurofunk drum and bass, composed while you race. Every section of 8 bars gets its own bass lines, breaks,
    fills and chords, and every race its own key and hook (a one-bar bass line that keeps coming back). The last lap cuts to the heaviest drop */
@@ -1609,7 +1650,12 @@ function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();if(D.volcano&&
  snd.mine.set(40+v*.2+b*8+idle,190+v*1.5+was.load*320+b*300,on&&!dead?.17+was.load*.2:0,clamp((S.st||0)*.12,-.2,.2),clamp(v/900,0,.3)+was.load*.25);
  const burn=clamp(b*1.15-.1,0,1);q(snd.roar,on&&!dead?burn*.3:0,.05);q(snd.roarF,170+burn*330,.12);q(snd.roarS,38+burn*15,.15);
  for(let i=0;i<4;i++)q(snd.coil[i],[50,100.7,50,5.5][i]*(S.magOn?1.32:1),S.magOn?1.1:.2);
- q(snd.wind.g,on&&!dead?Math.pow(v/300,2)*(S.air?.42:.2)+S.draft*.12:0);q(snd.wind.f,500+v*4+S.draft*900);
+ // the wind swells while you are in the air and dies down slowly after you land: a small jump gives a hint of a howl, a giant one all of it. At top speed on the road there is always a trace. Under water there is no wind to howl
+ {const W=snd.wind,wet=D.abyss&&!U.uOut.value?1:0,x=on&&!dead?Math.min(1.5,Math.pow(v/300,2)):0,fly=S.air?1:0,t=time;was.fly=mix(was.fly||0,fly,1-Math.exp(-dt*(fly?.8:.7)));const y=(.10*ss(180,300,v)+.90*Math.pow(was.fly,1.5))*(1-wet);
+  q(W.rush.g,x*mix(.28,.40,was.fly)*(.85+.15*Math.sin(t*1.9)*Math.sin(t*.73))+S.draft*.12,.12);q(W.rush.f[1],70,.2);q(W.rush.f[0],(260+v*1.1+S.draft*260)*(wet?.6:1),.2);
+  W.howl.forEach((h,i)=>{const a=t*[.61,.83,1.07][i]+i*2.1,bend=.7*Math.sin(a*.6)+.3*Math.sin(a*1.37+i),gust=Math.pow(.5+.5*Math.sin(t*[.55,.74,.93][i]+i*2.4+.8*Math.sin(t*.31+i)),1.2),f=[230,350,540][i]*(.62+.52*Math.min(1.35,v/300))*Math.pow(2,bend*.24);
+   q(h.g,x*y*[1,.8,.4][i]*(.4+.6*gust),.12);for(const p of h.f)q(p,f,.10)})}
+ 
  const edge=cell(S.s).w-3.7-Math.abs(S.u);q(snd.scrape.g,on&&!dead&&edge<.15&&v>40?.3:0,.03);q(snd.hum,on&&S.magOn?.38:0,.05);music();
  // the three closest rivals get their own engine, with the pitch shift you hear when something flies past
  const near=cars.filter(c=>c!==S&&!c.dead&&c.P).map(c=>{const d=wrap(c.s-S.s);return{c,d,far:Math.hypot(d,c.u-S.u)}}).filter(o=>o.far<170).sort((a,b)=>a.far-b.far).slice(0,3);
