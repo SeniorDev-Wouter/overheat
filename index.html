@@ -257,7 +257,7 @@ for(let s=1500;s<L-250;s+=610){const f=frame(s),y=Math.atan2(f.t.x,f.t.z),c=Math
 
 /* ---------- Shared GLSL: sky, materials and the ray tracer ---------- */
 const NB=32, NR=5, SUN=V(.16,.15,.95).normalize(),NJ=12;
-const U={uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uCo:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uTw:{value:new THREE.Vector2(-1,-1)},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
+const U={uEx:{value:new THREE.Vector4()},uSh:{value:0},uEd:{value:Array.from({length:4},()=>new THREE.Vector4(0,-1,0,1))},uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uCo:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uTw:{value:new THREE.Vector2(-1,-1)},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
 const RIDE=`uniform vec4 uRa,uRb,uCo;uniform vec3 uWv;uniform vec4 uWp;uniform mat4 uRM;
 vec3 whip(float s){float d=uWp.z-s,w=uWp.x*smoothstep(40.,720.,d)*(1.-smoothstep(860.,900.,d));return w*vec3(95.*sin(uWp.y-d*.0062),62.*sin(uWp.y*.77-d*.0071+1.),0.);}
 float wvA(float s){return uWv.x*smoothstep(uRa.x,uRa.x+350.,s)*(1.-smoothstep(uRa.y-500.,uRa.y-90.,s))+uWv.y*smoothstep(uRa.z,uRa.z+500.,s)*(1.-smoothstep(uRa.w-500.,uRa.w-120.,s));}
@@ -267,7 +267,7 @@ vec3 ride(vec3 p,float s,float w){vec3 q=mix(p,(uRM*vec4(p+whip(s),1.)).xyz,w);q
 const LIB=`
 precision highp float;precision highp int;
 uniform float uTime,uFr,uBoost,uBR[${NR}];uniform vec3 uCB[${NR}],uCL[${NR}];uniform mat4 uSR[${NR}];uniform int uQ,uNB,uRv;uniform vec3 uSun,uCam;uniform vec4 uA[${NB}],uBx[${NB}];uniform mat4 uSI;
-float W=${W.toFixed(1)},Ws=0.;const float WH=${WH.toFixed(2)};uniform float LEN,G,uPad[9];uniform int uMap;uniform vec4 uJ[${NJ}];uniform float uIn,uDp,uWh,uOut,uBeat,uFar;uniform vec3 uH[6],uLt,uAm,uRG[2],uGC;
+float W=${W.toFixed(1)},Ws=0.;const float WH=${WH.toFixed(2)};uniform float LEN,G,uPad[9];uniform int uMap;uniform vec4 uJ[${NJ}];uniform float uIn,uDp,uWh,uOut,uBeat,uFar;uniform vec4 uEx,uEd[4];uniform float uSh;uniform vec3 uH[6],uLt,uAm,uRG[2],uGC;
 bool gapAt(float s){s=mod(s,LEN);for(int i=0;i<${NJ};i++)if(s>uJ[i].y&&s<uJ[i].z)return true;return false;}
 uniform vec2 uTw;bool noGate(float s){s=mod(s,LEN);if(s>uTw.x&&s<uTw.y)return true;for(int i=0;i<${NJ};i++)if(s>uJ[i].x-5.&&s<uJ[i].w||s+LEN<uJ[i].w)return true;return false;}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -312,8 +312,11 @@ vec3 sky(vec3 d){if(uMap==3){vec3 c=water(d);if(d.y>.05&&uOut<1.){vec2 q=d.xz/d.
  float a=atan(d.x,d.z),m=.018+.05*vn(vec2(a*7.+20.,1.))+.018*vn(vec2(a*31.+90.,4.));
  return mix(haze(vec3(d.x,.0,d.z))*vec3(.5,.42,.48),c,smoothstep(m-.002,m+.002,d.y));}
 // light under water: the sun with moving ripples, the glow of the water itself, and in the dark the lamps of your own ship
+// daylight that falls through the exit into the shaft of the mound. uEx: the exit and how bright, uEd: where the beams go and how strong each is now
+vec3 sunIn(vec3 P,vec3 n){vec3 w=P-uEx.xyz;float d=length(w);w/=d;float f=max(dot(n,-w),0.),b=0.;for(int i=0;i<4;i++)b+=smoothstep(.9958,.9988,dot(w,uEd[i].xyz))*uEd[i].w;
+ return (vec3(6.,3.7,1.9)*exp(-d/120.)*(.35+.65*f)+vec3(6.5,3.7,1.5)*b*(.25+.75*f))*uEx.w;}
 vec3 lit(vec3 al,vec3 n,vec3 P,vec3 v,float t){float r=uMap==4?0.:(1.-smoothstep(0.,.6,uDp))*exp(-t/260.);vec3 c=al*(vec3(5.6,2.3,.95)*uLt*max(dot(n,uSun),0.)*(.75+2.2*caust(P.xz+P.y*.3)*r)+vec3(.24,.32,.36)*uAm*(.7+.3*n.y));
- return c+al*mix(vec3(1.5,2.1,2.3),vec3(2.4,1.7,1.4),uWh)*(.25+.75*max(dot(n,-v),0.))*(exp(-t/mix(95.,140.,uWh))*1.4+exp(-t/420.)*mix(.10,.35,uWh))*max(uDp,uWh);}
+ return c+al*mix(vec3(1.5,2.1,2.3),vec3(2.4,1.7,1.4),uWh)*(.25+.75*max(dot(n,-v),0.))*(exp(-t/mix(95.,140.,uWh))*1.4+exp(-t/420.)*mix(.10,.35,uWh))*max(uDp,uWh)+(uEx.w>.001?al*sunIn(P,n):vec3(0.));}
 vec3 fog(vec3 c,vec3 d,float t){if(uMap==3)return mix(c,water(d),1.-exp(-(t+uFar)*mix(mix(mix(.00125,.00150,uDp),.00165,uWh),.00015,uOut)));return mix(c,haze(vec3(d.x,abs(d.y)*.4,d.z)),1.-exp(-t*(uMap==4?mix(.00026,.0014,uWh):.00030)));}
 vec3 railGlow(float side){return side<0.?uRG[0]:uRG[1];}
 vec3 rail(float side,float y,float s){
@@ -829,7 +832,7 @@ WALLF=`uniform vec3 pin,pd,pout,po,ax;varying vec3 P,n,T;varying vec2 l;void mai
  vec3 al=mix(vec3(.115,.055,.028),vec3(.30,.165,.080),b*.7+g*.3)*(.65+.5*p);
  vec2 c0=q/vec2(17.,14.);c0.x+=.5*mod(floor(c0.y),2.);vec2 id=floor(c0),h=fract(c0)-.5;h+=(vec2(h12(id),h12(id+7.))-.5)*.35;float rr=.16+.14*h12(id+3.),on=step(.52,h12(id+11.)),e=length(h*vec2(1.,.85)),ho=on*smoothstep(rr,rr-.05,e),ri=on*smoothstep(rr+.09,rr,e)*(1.-ho);
  vec3 c=lit(al*(1.+.9*ri),m,P,v,t);float th=smoothstep(.50,.78,fbm(q*.021+4.));c=c*.62+al*T*(.55+.55*g)+vec3(1.5,.52,.11)*th*(.10+.22*b)*(.8+.2*sin(uTime*.7+q.x*.02));
- c=mix(c,vec3(.012,.006,.003)+vec3(2.2,.85,.18)*step(.80,h12(id+19.))*smoothstep(rr,0.,e)*.55,ho);gl_FragColor=vec4(fog(c,v,t),1.);}`,
+ c=mix(c,vec3(.012,.006,.003)+vec3(2.2,.85,.18)*step(.80,h12(id+19.))*smoothstep(rr,0.,e)*.55,ho);gl_FragColor=vec4(fog(c,v,t)*(1.-uSh),1.);}`,
 // sand that flows: q runs along the slope, k how fast
 SANDG=`vec3 dune(vec3 al,vec3 n,vec3 P,vec3 v,float t,vec2 q,float k){float a=vn(vec2(q.x*.33,q.y*.045+uTime*k)),b=vn(vec2(q.x*.11+9.,q.y*.022+uTime*k*.7)),r=sin(q.y*.9+vn(q*.13)*7.);vec3 m=normalize(n+vec3(r*.10,0.,r*.06)*exp(-t/140.)+vec3(a-.5,0.,b-.5)*.55*min(k,1.));
  vec3 c=lit(al*(.80+.42*a*min(k*2.,1.)+.16*b),m,P,v,t);c+=vec3(3.,1.9,.9)*uLt*pow(max(dot(reflect(v,m),uSun),0.),9.)*.05;c+=al*vec3(1.6,.75,.30)*uLt*.35*pow(1.-max(dot(-v,m),0.),3.);return c;}
@@ -1000,6 +1003,17 @@ function raiseMound(Z,{prop,land,yb,AX}){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any
  {const p=[],t=[],l=[],ix=[],n=90;let r=0;const row=(y,R)=>{for(let i=0;i<=n;i++){const a=i%n/n*TAU,q=R*(1+.035*Math.sin(a*7+y*.03)+.02*Math.sin(a*17-y*.05));p.push(AX.x+Math.cos(a)*q,y,AX.z+Math.sin(a)*q);t.push(...mixc([.60,.24,.07],[2.1,1.25,.55],ss(-260,240,y)));l.push(i/n*1190,y);if(r&&i<n){const e=r*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}r++};row(lo,0);row(lo,90);for(let y=lo;y<=hi;y+=11)row(y,in9(y));
   const g=geo({position:[p,3],aT:[t,3],aL:[l,2]},ix);g.computeVertexNormals();Z(add(g,mat(WV,'#define CUT\n'+WALLF,PU)),K.queen-160,K.gate+40);
   }
+ // ---- sunlight falls in through the exit, slants down across the shaft and lands on the far wall
+ {const E9=DES.pout.value.clone().addScaledVector(DES.po.value,88);E9.y+=12;U.uEx.value.set(E9.x,E9.y,E9.z,0);K.sunE=E9;const p=[],a=[],ix=[];
+  // one bundle, all falling the same way: across the shaft from the exit, always on your left and clear of the road
+  [[152,-265],[128,-190],[96,-140],[64,-115]].forEach(([g,y],i)=>{const q=V(AX.x+Math.cos(g/57.3)*in9(y),y,AX.z+Math.sin(g/57.3)*in9(y)),d=q.sub(E9),l=d.length()+14;d.normalize();U.uEd.value[i].set(d.x,d.y,d.z,1);
+   for(let j=0;j<=14;j++)for(const k of[-1,1]){p.push(d.x,d.y,d.z);a.push(j/14*l,k,i,l);if(j&&k>0){const e=p.length/3-1;ix.push(e-3,e-2,e-1,e-1,e-2,e)}}});
+  Z(add(geo({position:[p,3],aB:[a,4]},ix),mat(`uniform vec4 uEx;uniform vec3 uCam;attribute vec4 aB;varying vec3 P;varying vec4 b;void main(){b=aB;vec3 c=uEx.xyz+position*aB.x,s=normalize(cross(position,c-uCam)+vec3(1e-4));P=c+s*aB.y*(6.+aB.x*.066);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+   `varying vec3 P;varying vec4 b;void main(){float t=length(P-uCam),e=1.-b.y*b.y,k=b.x/b.w;int i=int(b.z+.5);float on=i==0?uEd[0].w:i==1?uEd[1].w:i==2?uEd[2].w:uEd[3].w;
+    float dust=.22+1.5*pow(fbm(vec2(b.y*3.4+b.z*7.,b.x*.010-uTime*.05)),1.5)+.45*vn(vec2(b.y*9.+b.z*3.,b.x*.05-uTime*.22));
+    float f=e*e*dust*on*uEx.w*smoothstep(.02,.24,k)*(1.-smoothstep(.90,1.,k))*mix(1.,.75,k)*smoothstep(14.,230.,t);
+    {float w=smoothstep(62.,-60.,P.y),R=P.y<62.?mix(172.,196.,w):172.*pow(clamp(1.-(P.y-62.)/400.,0.,1.),.75)+4.,d=R-length(P.xz-vec2(AXX,AXZ));f*=mix(smoothstep(0.,70.,d),1.,smoothstep(.45,.25,k));} // melts away before it touches the wall, so there is never a hard edge
+    gl_FragColor=vec4(vec3(1.,.50,.16)*f*1.25,0.);}`.replace('AXX',AX.x.toFixed(2)).replace('AXZ',AX.z.toFixed(2)),{p:{...ADD,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}})),K.shaft-40,K.gate+60)}
  // ---- the tower outside
  {const p=[],l=[],ix=[],n=120,m=46;for(let j=0;j<=m;j++){const y=14+j/m*560,k=j/m;for(let i=0;i<=n;i++){const a=i%n/n*TAU,c=Math.cos(a),s=Math.sin(a),v=vnoise(c*3+9,s*3+y*.006+9),R=(214*Math.pow(1-k,.60)+46*Math.exp(-k*16))*(1+.13*Math.sin(a*6+Math.sin(y*.008)*1.5)*(1-k*.5)+.20*(v-.5)+.05*Math.sin(a*19+y*.03));p.push(AX.x+c*R,y+26*(v-.5)*k,AX.z+s*R);l.push(i/n*900,y);if(j&&i<n){const e=j*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}}
   // smaller towers lean against it, but not where the road comes out
@@ -1178,6 +1192,8 @@ function drawDesert(dt){const K=VOL,s=mod(S.s);
   if(scr>.02){if(!S.dead&&race.mode!='demo')S.shake=Math.max(S.shake,.22*scr*(1-ss(300,420,x)));for(let i=0;i<26;i++){const f=still(s+50+(i*47)%260),y=((time*.8+i*.618)%1),b=f.p.addScaledVector(f.r,((i*.381%1)-.5)*190).add(V(0,100-120*y,0)),e=.5*scr*(1-y)*ss(0,.1,y);beam(b,b.clone().add(V(0,5+6*(i*.29%1),0)),.3+.4*(i*.755%1),e,e*.55,e*.22)}}}
  // warm light on the queen
  if(s>K.queen-60&&s<K.queen+640){const k=ss(K.queen-60,K.queen+60,s);for(let i=0;i<4;i++){const a=i*62-20,e=k*(.050+.012*Math.sin(time*.7+i*2)),q=K.qa.clone().addScaledVector(still(K.queen+200).t,a);beam(q.clone().setY(q.y+75),q.clone().setY(q.y-85),13+4*(i%2),e*1.5,e*.85,e*.40)}}
+ // sunlight in the shaft: a promise at the bottom, bright near the exit
+ {const k=ss(K.shaft-60,K.shaft+160,s)*(1-ss(K.top+130,K.gate-10,s));const up=clamp((s-K.shaft)/(K.top-K.shaft),0,1);U.uEx.value.w=k*(.75+.55*Math.pow(up,1.3));U.uSh.value=k*.58*(1-ss(.55,1,up)); /* dark walls at the bottom, so the light stands out */if(k>0)U.uEd.value.forEach((q,i)=>q.w=ss(K.shaft+260,K.shaft+390,s)*(.80+.20*Math.sin(time*(.45+i*.13)+i*1.9)-.22*Math.pow(.5+.5*Math.sin(time*(.8+i*.17)+i*2.7),6)))}
  // the same white glue in the small fights on the climb
  if(s>K.shaft&&s<K.top)K.spit.forEach(([x,a,b,u],i)=>{if(x<s-40||x>s+420)return;const q=(time*.9+i*.37)%1;for(let j=0;j<7;j++){const w=q*1.35-j*.05,y=w-.05;if(y<0||w>1)continue;const h=w=>a.clone().lerp(b,w).addScaledVector(u,w*(1-w)*70),e=1.5*(1-j/8);beam(h(w),h(y),1.15-j*.09,e,e*.97,e*.86)}});
  // the termites shoot white glue over the front, in high arcs
@@ -1194,7 +1210,7 @@ function desertSounds(dt){const K=VOL,s=mod(S.s),race9=race.mode=='race',{ac}=sn
  if(!race9){dsk={};return}if(S.dead)return;const once=(x,n,k)=>{if(s>=x&&s<x+260&&dsk[k]!==S.lap){dsk[k]=S.lap;sfx(n)}};
  DES.thr.forEach((q,i)=>{once(q.s-450,'fling','f'+i);once(q.s-72,'spatter','p'+i)});once(K.bite-100,'snap','b');once(K.fall-234,'snap','n1');once(K.fall-110,'snap','n2');once(K.fall+6,'snap','sn');{const x=K.qn.x;if(s>K.queen-260&&s<K.queen+330)for(const[a,n,k]of[[44,'snap','q1']])if(x>=a&&x<a+260&&dsk[k]!==S.lap){dsk[k]=S.lap;sfx(n)}}
  if(s>K.top&&s<K.gate+430&&(dsk.c=(dsk.c||0)-dt)<=0){dsk.c=.45+Math.random()*.55;sfx('clash')}}
-function setMap(k){if(!MAPS[k])k=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();LIFT=null;U.uWh.value=U.uDp.value=U.uOut.value=0;U.uTw.value.set(-1,-1);U.uCo.value.set(1e6,1e6+1,1e6+2,0);U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
+function setMap(k){if(!MAPS[k])k=0;U.uEx.value.w=U.uSh.value=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();LIFT=null;U.uWh.value=U.uDp.value=U.uOut.value=0;U.uTw.value.set(-1,-1);U.uCo.value.set(1e6,1e6+1,1e6+2,0);U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
  if(w){for(const m of w.made)m.visible=true;({D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR}=w)}else{layTrack(k);made=[];U.LEN.value=L;raiseWorld();WORLDS[k]={D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR,made};made=null}
  MAP=k;U.uMap.value=k;U.LEN.value=L;U.G.value=G;const o=D.look;SUN.set(...o.sun).normalize();o.h.forEach((c,i)=>U.uH.value[i].set(...c));U.uLt.value.set(...o.light);U.uAm.value.set(...o.amb);o.rails.forEach((c,i)=>U.uRG.value[i].set(...c));U.uGC.value.set(...o.gate);
  for(let i=0;i<NJ;i++){const j=JUMPS[i];U.uJ.value[i].set(...(j?[j.r0,j.a,j.e,j.ng]:[-9,-9,-9,-9]))}U.uPad.value=[...PADS];if(VOL?.side)U.uTw.value.set(VOL.side[0]-40,VOL.side[1]+40);nBox();if(!w)warm=WORLDS[k]}
@@ -1352,6 +1368,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.15','2026-12-24','Light in the mound',['Swarm: beams of sunlight fall through the exit into the dark shaft. The higher you climb, the lighter it gets.','Swarm: no more stray orange streaks across the screen while you climb the shaft.']],
 ['1.14','2026-12-24','Steady in the air',['Bumping into someone in the air or on a ramp no longer sends you off course.','A rocket that hits you in the air still hurts, but no longer turns or slows you. Only a shockwave can throw you off your jump.']],
 ['1.13','2026-12-24','Howling wind',['Real wind instead of static: it swells while you fly and dies down after you land. The longer and faster the jump, the more it howls.','Patch notes: added everything from before the first release.']],
 ['1.12','2026-12-24','Swarm',[
@@ -2070,7 +2087,7 @@ function render(dt){tags();reticle();U.uTime.value=time;U.uFr.value=fr++%64;vp.m
  R.setRenderTarget(RS);R.clear();R.render(scene,cam);
  let u=mBlur.uniforms;u.a.value=RS.texture;u.z.value=RS.depthTexture;u.I.value.copy(vp).invert();u.B.value.copy(pv);u.k.value=calm?0:clamp(.0115/Math.max(dt,.004),0,1.2)*(D.swarm?clear9():1);u.fr.value=fr%64;blit(mBlur,RM);pv.copy(vp);
  let src=RM;for(let i=0;i<RB.length;i++){u=mDn.uniforms;u.a.value=src.texture;u.t.value.set(1/src.width,1/src.height);u.f.value=i?0:1;blit(mDn,RB[i]);src=RB[i]}
- const sp=cp.clone().addScaledVector(SUN,5000).applyMatrix4(cam.matrixWorldInverse),vis=sp.z<0;sp.applyMatrix4(cam.projectionMatrix);u=mRay.uniforms;u.a.value=RB[1].texture;u.s.value.set(sp.x*.5+.5,sp.y*.5+.5);u.k.value=vis&&quality?ss(1.9,.7,Math.max(Math.abs(sp.x),Math.abs(sp.y))):0;u.fr.value=fr%64;blit(mRay,RG);
+ const sp=cp.clone().addScaledVector(SUN,5000).applyMatrix4(cam.matrixWorldInverse),vis=sp.z<0;sp.applyMatrix4(cam.projectionMatrix);u=mRay.uniforms;u.a.value=RB[1].texture;u.s.value.set(sp.x*.5+.5,sp.y*.5+.5);u.k.value=vis&&quality?ss(1.9,.7,Math.max(Math.abs(sp.x),Math.abs(sp.y)))*(1-clamp(U.uWh.value,0,1)):0; /* no sun rays indoors, where you can't see the sun */u.fr.value=fr%64;blit(mRay,RG);
  for(let i=RB.length-1;i>0;i--){u=mUp.uniforms;u.a.value=RB[i].texture;u.t.value.set(1/RB[i].width,1/RB[i].height);u.w.value=.95;blit(mUp,RB[i-1])}
  u=mOut.uniforms;u.ray.value.set(...D.look.rays);{const near=AIR.map(q=>[wrap(q.s+q.len/2-S.s),q]).filter(e=>e[0]>12&&e[0]<800).sort((x,y)=>x[0]-y[0]);for(let i=0;i<2;i++){const h=u.hot.value[i];h.w=0;const e=near[i];if(!e)continue;const p=wpos(e[1].s+e[1].len/2,e[1].u,8).applyMatrix4(cam.matrixWorldInverse),z=-p.z;if(z<6)continue;p.applyMatrix4(cam.projectionMatrix);h.set(p.x*.5+.5,p.y*.5+.5,Math.max(.012,(e[1].r+4)*cam.projectionMatrix.elements[0]/z*.5),calm?0:ss(800,450,e[0]))}}u.a.value=RM.texture;u.b.value=RB[0].texture;u.g.value=RG.texture;u.t.value=time%60;u.v.value=calm?0:S.v/300;u.bo.value=calm?0:S.boost;u.as.value=cam.aspect;blit(mOut,null);first=false}
 const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
