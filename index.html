@@ -1352,6 +1352,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.14','2026-12-24','Steady in the air',['Bumping into someone in the air or on a ramp no longer sends you off course.','A rocket that hits you in the air still hurts, but no longer turns or slows you. Only a shockwave can throw you off your jump.']],
 ['1.13','2026-12-24','Howling wind',['Real wind instead of static: it swells while you fly and dies down after you land. The longer and faster the jump, the more it howls.','Patch notes: added everything from before the first release.']],
 ['1.12','2026-12-24','Swarm',[
  'New map: Swarm. Start in an oasis, race through the dunes and dive into an antlion\'s pit. You fall into a termite mound at war with the ants, climb its shaft and jump out over the battle.',
@@ -1798,7 +1799,7 @@ function hurt(c,d,by,big,raw,gun){if(c.dead||c.inv>0||c.fin)return;
  while(!raw&&d>0&&c.armour.length){c.armour.sort((a,b)=>a.v-b.v);let i=c.armour.findIndex(a=>a.v>=d);if(i<0)i=c.armour.length-1;d-=c.armour[i].v;c.armour.splice(i,1);c.shock=.25}
  if(by)by.hitT=.18;if(by===S)sfx('tick');if(c===S)sfx(d<=0?'clang':'hit');if(d<=0)return;
  if(by){c.foes.set(by,race.t);if(c.air||raw||big)c.thrown={by,t:race.t}}if(c===S)felt(Math.min(d,c.hp),by,raw?'Shockwave':big?'Rocket':gun?'Machine gun':'Rocket blast');
- c.hp-=d;c.quiet=0;if(big){c.v*=.72;c.yaw+=(Math.random()-.5)*.3;c.shake=Math.max(c.shake,.9)}else c.shake=Math.max(c.shake,.12);
+ c.hp-=d;c.quiet=0;if(big){if(!c.air){c.v*=.72;c.yaw+=(Math.random()-.5)*.3} /* in the air you keep your line and your speed, or you would fall short of the landing */c.shake=Math.max(c.shake,.9)}else c.shake=Math.max(c.shake,.12);
  if(c.hp<=0)destroy(c,by)}
 function destroy(c,by){NET.ev(3,c.id,by?by.id:-1);if(c===S){S.why=whyDead();S.whyT=5;S.killer=by?'Destroyed by '+by.name:'You overboosted';S.dmg=[]}boom(c.s,c.u,13,[9,3,.7],c.h);Object.assign(c,{hp:0,dead:2.2+(safe(c.s)-c.s)/205,thrown:null,burn:false,blown:false,v:0,boost:0,draft:0,armour:[],magOn:false,trig:false,chg:0,rep:false,hook:null,turbo:0,tb:0,jam:0});if(by){by.kills++;by.en=1;if(by===S){say('You took out '+c.name+'. Boost refilled!');sfx('kill')}}}
 function fire(c,k,o={}){const a=o.u??0;if(!o.mute&&!c.net){if(k=='b'){c.gunAt=race.t;c.gunTo=c.lock?c.lock.id:-1}else NET.ev(0,c.id,Math.round(c.s*10),Math.round(c.u*100),Math.round(c.yaw*1000),Math.round(c.v),o.lock?o.lock.id:-1)}if(!o.mute)sfx(k=='b'?'gun':'rocket',c);
@@ -1965,11 +1966,13 @@ function drive(dt){
 const DRAFT=.05,TOW=70;
 function slipstream(c,dt){let k=0;for(const o of cars){if(o===c||o.dead)continue;const d=wrap(o.s-c.s);if(d<7||d>TOW+15)continue;k=Math.max(k,ss(5.5,2.5,Math.abs(o.u-c.u))*ss(TOW+15,TOW-25,d)*ss(60,120,o.v))}
  c.draft+=(k-c.draft)*(1-Math.exp(-dt*(k>c.draft?4:.9)))}
-// ships push each other aside; running into the back of someone slows you down
+// ships push each other aside; running into the back of someone slows you down.
+// In the air you can't correct a push, so there you barely feel one: it moves you a little, but never turns or slows you. On a ramp it doesn't turn you either. Only a shockwave throws you off course
+const onRamp=c=>JUMPS.some(j=>{const d=wrap(j.a-c.s);return d>-2&&d<Math.max(45,j.a-j.r0)});
 function bump(A,B,dt){if(A.dead||B.dead)return;const d=wrap(A.s-B.s),e=A.u-B.u,o=6.4-Math.abs(e);if(Math.abs(A.h-B.h)>2.5||Math.abs(d)>9||o<=0)return;
- const g=e<0?-1:1,soft=A.net||B.net?.6:1,p=g*o*.5*Math.min(1,dt*12)*soft;if(!A.net){A.u+=p;A.yaw+=g*dt*.9*soft}if(!B.net){B.u-=p;B.yaw-=g*dt*.9*soft}
- if(Math.abs(d)>5&&Math.abs(e)<4){const[b,a]=d<0?[A,B]:[B,A];if(b.v>a.v&&!b.net)b.v+=(a.v-b.v)*Math.min(1,dt*6)}
- if(A===S||B===S){if(!S.touch)S.shake=Math.max(S.shake,.3);S.touch=.4}}
+ const g=e<0?-1:1,soft=A.net||B.net?.6:1,p=g*o*.5*Math.min(1,dt*12)*soft,push=(c,k)=>{if(c.net)return;c.u+=k*p*(c.air?.12:1);if(!c.air&&!onRamp(c))c.yaw+=k*g*dt*.9*soft};push(A,1);push(B,-1);
+ if(Math.abs(d)>5&&Math.abs(e)<4){const[b,a]=d<0?[A,B]:[B,A];if(b.v>a.v&&!b.net&&!b.air)b.v+=(a.v-b.v)*Math.min(1,dt*6)}
+ if(A===S||B===S){if(!S.touch)S.shake=Math.max(S.shake,S.air?.1:.3);S.touch=.4}}
 const ord=n=>n+(n%10==1&&n!=11?'st':n%10==2&&n!=12?'nd':n%10==3&&n!=13?'rd':'th');
 function results(){$('res').replaceChildren(...rank().map((c,i)=>{const l=document.createElement('li'),n=document.createElement('span'),t=document.createElement('span');l.style.setProperty('--c',c.col);if(c===S)l.className='me';n.textContent=(i+1)+'. '+c.name;t.textContent=c.fin?fmt(c.fin):'racing';l.append(n,t);return l}))}
 function finish(){race.mode='done';play=false;const n=rank().indexOf(S)+1;sfx('end',null,n);$('title').textContent=n==1?'You won':ord(n)+' place';
