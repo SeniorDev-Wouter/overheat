@@ -1357,6 +1357,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.18','2026-12-24','Quiet lobby',['Fixed: you no longer hear wind in the menu when you host or join a lobby.']],
 ['1.17','2026-12-24','Lobbies',['Open lobbies now show up in the menu. Click one to join, no more links to send.','Host a public lobby for everyone to see, or a private one that only opens with a code.','The host can remove players from the lobby.','Every map has its own icon and colour.']],
 ['1.16','2026-12-24','Tight tunnels, wide chambers',['Swarm: the tunnels in the termite mound are longer and much narrower, with four quick left-right corners each.','Swarm: the chambers are up to twice as wide, so that is the place to overtake and fight.','All maps: the air cushion along the walls only helps you at normal speed. Boost into a wall and you hit it.','Swarm: the light beams in the shaft are gone again.']],
 ['1.15','2026-12-24','Light in the mound',['Swarm: beams of sunlight fall through the exit into the dark shaft. The higher you climb, the lighter it gets.','Swarm: no more stray orange streaks across the screen while you climb the shaft.']],
@@ -1669,7 +1670,7 @@ function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();if(D.volcano&&
  for(let i=0;i<4;i++)q(snd.coil[i],[50,100.7,50,5.5][i]*(S.magOn?1.32:1),S.magOn?1.1:.2);
  // the wind swells while you are in the air and dies down slowly after you land: a small jump gives a hint of a howl, a giant one all of it. At top speed on the road there is always a trace. Under water there is no wind to howl
  {const W=snd.wind,wet=D.abyss&&!U.uOut.value?1:0,x=on&&!dead?Math.min(1.5,Math.pow(v/300,2)):0,fly=S.air?1:0,t=time;was.fly=mix(was.fly||0,fly,1-Math.exp(-dt*(fly?.8:.7)));const y=(.10*ss(180,300,v)+.90*Math.pow(was.fly,1.5))*(1-wet);
-  q(W.rush.g,x*mix(.28,.40,was.fly)*(.85+.15*Math.sin(t*1.9)*Math.sin(t*.73))+S.draft*.12,.12);q(W.rush.f[1],70,.2);q(W.rush.f[0],(260+v*1.1+S.draft*260)*(wet?.6:1),.2);
+  q(W.rush.g,x*mix(.28,.40,was.fly)*(.85+.15*Math.sin(t*1.9)*Math.sin(t*.73))+(on&&!dead?S.draft*.12:0),.12);q(W.rush.f[1],70,.2);q(W.rush.f[0],(260+v*1.1+S.draft*260)*(wet?.6:1),.2);
   W.howl.forEach((h,i)=>{const a=t*[.61,.83,1.07][i]+i*2.1,bend=.7*Math.sin(a*.6)+.3*Math.sin(a*1.37+i),gust=Math.pow(.5+.5*Math.sin(t*[.55,.74,.93][i]+i*2.4+.8*Math.sin(t*.31+i)),1.2),f=[230,350,540][i]*(.62+.52*Math.min(1.35,v/300))*Math.pow(2,bend*.24);
    q(h.g,x*y*[1,.8,.4][i]*(.4+.6*gust),.12);for(const p of h.f)q(p,f,.10)})}
  
