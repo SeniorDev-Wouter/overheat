@@ -91,20 +91,20 @@ function intoCrater(){const o=[],m={},Y=85,put=(x,z,y,q)=>o.push([x,z,y-Y,q]),X=
  for(let y=270;y<=620;y+=50)at(0,y);
  const E=cone(900)+25;for(let i=1;i<=18;i++){const w=i/18,k=1-w,a=k**4,b=4*k**3*w,c=6*k*k*w*w,f=4*k*w**3,g=w**4;at(c*330+f*560+g*900,a*620+b*880+c*960+f*(E+110)+g*E)}m.down=o.length-1;
  for(let t=965;t<=1400;t+=62)at(t,cone(t)+25);const l=o[o.length-1];l[3]=null;return{o,y:Y,y1:Y+l[2],marks:m}}
-/* Abyss, drawn as straights (metres, climb) and turns (degrees, radius, climb): over the reef, down the drop-off into the whale, around its heart,
-   out through the blowhole, past the vents, onto the squid and with one leap through the surface back to the reef */
+/* Abyss, drawn as straights (metres, climb), turns (degrees, radius, climb) and arcs up or down (new slope in degrees, radius): over the reef,
+   a leap out of the water into the blowhole, down through the whale, out of its mouth, over the ocean floor and up again on the squid */
 const SEA=437;
-function intoAbyss(){const o=[],m={},wide=[];let x=0,z=0,y=400,h=0;const put=(x,z,y,q)=>o.push([x,z,y-400,q]),mark=n=>m[n]=o.length-1;
+function intoAbyss(){const o=[],m={};let x=0,z=0,y=400,h=0,pt=0;const put=(x,z,y,q)=>o.push([x,z,y-400,q]),mark=n=>m[n]=o.length-1;
  const go=(l,up=0)=>{const n=Math.max(1,Math.round(l/45)),y0=y;for(let i=1;i<=n;i++)put(x+Math.sin(h)*l*i/n,z+Math.cos(h)*l*i/n,y=y0+up*ss(0,1,i/n));x+=Math.sin(h)*l;z+=Math.cos(h)*l};
  const turn=(deg,R,up=0)=>{const a=deg*Math.PI/180,g=Math.sign(a),n=Math.ceil(Math.abs(a)*R/28),cx=x+g*R*Math.cos(h),cz=z-g*R*Math.sin(h),y0=y;let q;for(let i=1;i<=n;i++){q=h+a*i/n;put(cx-g*R*Math.cos(q),cz+g*R*Math.sin(q),y=y0+up*i/n)}h=q;[x,z]=o[o.length-1]};
  const weave=(a,R,up=0)=>{turn(a,R,up/4);turn(-2*a,R,up/2);turn(a,R,up/4)};
- go(460);weave(35,220);mark('r2');go(400);weave(-30,220);mark('r3');go(420);mark('cliff');go(720,-250);mark('mouth');
- go(260,-20);turn(-47.5,200,0);turn(47.5,200,0);go(260,-20);mark('heart');turn(180,130,60);turn(47.5,200,10);turn(-47.5,200,10);go(45);o[o.length-1][3]=[1,0];go(45);o[o.length-1][3]=[1,0];mark('up');
- // up through the blowhole with a quarter turn, then over to the side and down to the sea floor
- for(let i=1;i<=6;i++){const b=i/6*Math.PI/2;put(x,z-130*Math.sin(b),y+130-130*Math.cos(b),[1,0])}z-=130;y+=130;
- for(let i=1;i<=4;i++){const b=i/4*Math.PI/2;put(x,z,y+i*40,[Math.cos(b),-Math.sin(b)])}y+=160;
- for(let i=1;i<=14;i++){const w=i/14,k=1-w,b=4*k**3*w,c=6*k*k*w*w,f=4*k*w**3,g=w**4;put(x-c*190-f*420-g*640,z,k**4*y+b*(y+190)+c*(y+250)+f*45+g*30,[0,-1])}mark('down');x-=640;y=30;h=-Math.PI/2;
- go(480);turn(-90,180);go(480);weave(40,200);mark('vent');go(620);mark('squid');go(640,130);mark('arm');go(300,60);weave(-35,220,60);go(700,60);turn(-90,200,35);go(900,35);turn(-90,200,10);mark('leap');go(140,0);go(190,52);go(190,-67);
+ const fwd=(l,b)=>{x+=Math.sin(h)*Math.cos(b)*l;z+=Math.cos(h)*Math.cos(b)*l;y+=Math.sin(b)*l},side=()=>[-Math.cos(h),Math.sin(h)];
+ const arc=(to,R)=>{const b=to*Math.PI/180,n=Math.max(2,Math.ceil(Math.abs(b-pt)*R/24)),d=(b-pt)/n;for(let i=0;i<n;i++){pt+=d;fwd(Math.abs(d)*R,pt-d/2);put(x,z,y,side())}},climb=l=>{const n=Math.ceil(l/40);for(let i=0;i<n;i++){fwd(l/n,pt);put(x,z,y,side())}};
+ go(460);weave(35,220);mark('r2');go(400);weave(-30,220);mark('r3');go(570);o[o.length-1][3]=side();mark('cliff');
+ arc(36,165);climb(95);arc(-72,150);mark('hole');climb(40);arc(-17,200);mark('in');pt=0;
+ go(420,-125);weave(38,230,-170);mark('heart');turn(-90,230,-95);go(760,-190);mark('mouth');
+ go(740,-60);mark('down');turn(-90,200);go(300);weave(42,200);mark('vent');go(1290);mark('squid');
+ const top=390,lane=z+720;go(640,40);mark('ride');go(lane-640,430);turn(-90,200,60);const across=-x-400+200;go(across,top+3-y);turn(-90,200,10);mark('leap');go(140,0);go(190,52);go(-z-60,400-y);
  return{o,y:400,y1:400,marks:m}}
 const MAPS=[
 {name:'Redline',text:'Sunset canyon. Tight corners, one loop and a giant jump over the finish.',start:[0,60,-1500],
@@ -124,10 +124,10 @@ const MAPS=[
  jumps:[[null,180,105,45,2.5,4.5,.85],[null,515,105,45,2.5,4.5,.85],[null,880,430,80,8,18,2.3],['rim',0,140,55,3,6,1.1],['up',0,'down',45,3,8,5.5],[1,230,130,50,3,6,1.1],[1,820,110,45,2.5,4.5,.85]],
  air:[[2,110,-7,7.5,150,12,32],[5,20,6,6.5,80,7,22]],
  look:{sun:[-.06,.17,.98],h:[[.20,.052,.030],[1.05,.25,.055],[.060,.024,.022],[.26,.075,.034],[.028,.016,.020],[1.0,.27,.06]],light:[.55,.36,.26],amb:[.80,.58,.52],rails:[[1.45,.72,.07],[1.75,.10,.04]],gate:[2.9,1.9,1.1],rays:[1,.45,.2],dust:[2.2,.8,.2]}},
-{name:'Abyss',text:'Get swallowed by a whale, race past deep-sea vents and ride a giant squid back up to the reef.',start:[0,400,0],abyss:true,path:intoAbyss,
+{name:'Abyss',text:'Jump into a whale\'s blowhole, dive to the ocean floor and ride a giant squid back up to the reef.',start:[0,400,0],abyss:true,path:intoAbyss,
  corners:[[0,0,400,150,19]],startWide:[[0,22],[60,22],[420,18]],loops:{},loopCorner:{},rolls:[],spins:[],
- jumps:[[null,345,105,45,2.5,4.5,.92],['r2',140,130,50,3,6,1.18],['r3',150,110,45,2.5,4.5,.92],['up',0,'down',45,3,8,4],['vent',150,410,80,8,18,2.45],['leap',130,370,80,8,20,2.5]],
- air:[[4,110,6,7.5,150,11,30]],
+ jumps:[[null,345,105,45,2.5,4.5,.92],['r2',140,130,50,3,6,1.18],['r3',150,110,45,2.5,4.5,.92],['cliff',-30,'in',110,6,9,4.6],['mouth',0,350,90,6,11,2.2],['vent',190,410,80,8,18,2.45],['squid',150,410,90,8,18,2.55],['leap',130,370,80,8,20,2.5]],
+ air:[[5,110,6,7.5,150,11,30]],
  look:{sun:[.35,.86,.37],h:[[.03,.3,.4],[.05,.4,.5],[.03,.3,.4],[.05,.4,.5],[.02,.2,.3],[0,0,0]],light:[.55,1.9,4.2],amb:[1.5,1.8,2],rails:[[.08,1.35,1.25],[1.65,.38,.75]],gate:[2,2.8,3],rays:[.4,.9,1],dust:[.7,1.1,1.2]}}];
 let MAP=0,D=MAPS[0],L=1,G=1,F=[],SPIN=[],JUMPS=[],PADS=[],AIR=[],boxes=[],ref=[],curve=null,VOL=null,SEAFLOOR=null;
 const at=i=>F[(i%N+N)%N],WORLDS=[];
@@ -169,7 +169,7 @@ function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],ro
   f.r=V().crossVectors(f.t,f.u).normalize()}
  for(const f of F){f.kx=f.c.dot(f.r);f.ky=f.c.dot(f.u)}
  // jumps: a ramp, a gap without road, and the landing on the other side. Gates that would be in the way are left out
- JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T])=>{const launch=c=='up',s=after(c,m);if(launch)gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);return{a:q(s),e,r0:q(s-ramp),lip,g:8*top/T/T,up:4*top/T,big,launch,ng:big?k?e+450:L+1:e+5}});
+ JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T])=>{const launch=c=='up',s=after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);return{pull:c=='cliff',a:q(s),e,r0:q(s-ramp),lip,g:8*top/T/T,up:4*top/T,big,launch,ng:big?k?e+450:L+1:e+5}});
  AIR=D.air.map(([j,m,u,r,len,lift,push])=>({j:JUMPS[j],s:JUMPS[j].a+m,u,r,len,lift,push}));
  // boost pads are spread evenly, but never on a ramp or a gap
  PADS=[...Array(9)].map((_,i)=>{let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50))c+=20;return c});
@@ -405,11 +405,11 @@ vec3 c=mono(l,n,wn,h,id,sh);float f=pow(1.-clamp(dot(-v,wn),0.,1.),5.);c+=(uQ>1?
 {const M=D.abyss?260:240,S=D.abyss?8200:9600,cx=D.abyss?-500:800,cz=D.abyss?1500:-800,p=[],ix=[];
 const hs=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
 const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return mix(mix(hs(i,j),hs(i+1,j),a),mix(hs(i,j+1),hs(i+1,j+1),a),b)};
-const T=F.map((f,i)=>{const s=i/N*L,j=JUMPS.find(j=>s>j.a-20&&s<j.e+20);return j?f.p.clone().setY(f.p.y-(j.big?95:45)*(D.volcano?1.35:1)):f.p}).filter((q,i)=>i%12==0&&!(D.volcano&&Math.hypot(q.x,q.z)<1300)&&!(D.abyss&&i/N*L>VOL.cliff+250&&i/N*L<VOL.down-40)); // the canyon is deeper under a gap
+const T=F.map((f,i)=>{const s=i/N*L,j=JUMPS.find(j=>s>j.a-20&&s<j.e+20);return j?f.p.clone().setY(f.p.y-(j.big?95:45)*(D.volcano?1.35:1)):f.p}).filter((q,i)=>i%12==0&&!(D.volcano&&Math.hypot(q.x,q.z)<1300)&&!(D.abyss&&i/N*L>VOL.cliff+60&&i/N*L<VOL.mouth+60)); // the canyon is deeper under a gap
 // under water: a reef just below the surface, a steep drop-off, and hills on the sea floor. Always below the road
-const floor=(x,z)=>{const n=vn(x*.0024+9,z*.0024+4),f=vn(x*.011,z*.011),e=(vn(x*.006+30,z*.006)-.5)*150;let d=1e9,q=null,cap=1e9;for(const t of T){const l=Math.hypot(t.x-x,t.z-z);if(l<d){d=l;q=t}if(l<190)cap=Math.min(cap,t.y-(t.y>330?17-24*ss(70,185,l):23))}
- const m=ss(-620,-500,x+e)*ss(2370,2250,z+e*.6)*ss(-520,-420,z+e*.5),reef=364+(n-.5)*24+f*14+ss(50,240,d)*(n*46-6),w=Math.hypot(x,Math.max(0,2850-z,z-4900));
- let deep=mix(-60+n*70+f*26+ss(200,900,d)*n*130,q.y<60?q.y-31+f*9:0,q.y<60?ss(330,90,d):0);deep=mix(deep,-90,ss(620,330,w));return Math.min(mix(deep,reef,m),cap)};SEAFLOOR=floor;
+const IN=D.abyss?F.filter((f,i)=>i%12==0&&i/N*L>VOL.hole-60&&i/N*L<VOL.mouth+300).map(f=>f.p):[],floor=(x,z)=>{const n=vn(x*.0024+9,z*.0024+4),f=vn(x*.011,z*.011),e=(vn(x*.006+30,z*.006)-.5)*150;let d=1e9,q=null,cap=1e9;for(const t of T){const l=Math.hypot(t.x-x,t.z-z);if(l<d){d=l;q=t}if(l<190)cap=Math.min(cap,t.y-(t.y>330?17-24*ss(70,185,l):23))}
+ const m=ss(-620,-500,x+e)*ss(2490,2370,z+e*.6)*ss(-520,-420,z+e*.5),reef=364+(n-.5)*24+f*14+ss(50,240,d)*(n*46-6),w=IN.reduce((a,t)=>{const l=Math.hypot(t.x-x,t.z-z);if(l<330)cap=Math.min(cap,t.y-270);return a},0);
+ const low=q.y<-330,deep=mix(-500+n*70+f*26+ss(200,900,d)*n*130,low?q.y-31+f*9:0,low?ss(330,90,d):0);return Math.min(mix(deep,reef,m),cap)};SEAFLOOR=floor;
 for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const x=cx+(i/M-.5)*S+(hs(i,j)-.5)*22,z=cz+(j/M-.5)*S+(hs(j,i+9)-.5)*22,n=vn(x*.0021+9,z*.0021+4)*.7+vn(x*.008,z*.008)*.3;let h=1e9;
  if(D.abyss){p.push(x,floor(x,z),z);continue}
  for(const q of T){const d=Math.hypot(q.x-x,q.z-z),e=q.y-42+ss(80,520,d)*n*(D.walls||430)+Math.max(0,d-520)*.05;if(e<h)h=e}
@@ -457,14 +457,14 @@ void main(){vec3 l=position*iA.w,m=normal;float a=iB.x,t=uTime;ph=iB.z;vec3 o=iA
  else{float w=aX.y*iA.w;l.x+=sin(t*1.5+iB.z*6.+o.x*.03+l.y*.12)*w;l.z+=cos(t*1.2+iB.z*4.+o.z*.03+l.y*.10)*w*.7;}
  float c=cos(a),s=sin(a);l.xz=vec2(c*l.x+s*l.z,-s*l.x+c*l.z);m.xz=vec2(c*m.x+s*m.z,-s*m.x+c*m.z);P=o+l;n=m;al=aC*mix(vec3(1.),iC,step(0.,aX.x)*step(aX.x,1.5));gl=aX.x;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
 PROPF=`varying vec3 P,n,al;varying float gl,ph;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float ro=vn(P.xz*.55+P.y*.35)*.6+vn(P.xy*1.7+P.z*1.3)*.4;vec3 c=lit(al*(.45+1.1*ro),m,P,v,t);c+=al*gl*(.35+.65*uDp)*(.75+.25*sin(uTime*1.6+ph*20.));gl_FragColor=vec4(fog(c,v,t),1.);}`;
-function raiseSea(){const Z=(m,a,b)=>{m.zone=[a,b];return m},K=VOL,H=SEAFLOOR,TAU=6.28318;seed=11;
+function raiseSea(){VOL.body=JUMPS[6].e-75;VOL.arm=VOL.body+720;const Z=(m,a,b)=>{m.zone=[a,b];return m},K=VOL,H=SEAFLOOR,TAU=6.28318;seed=11;
  const prop=(B,list,a,b)=>list.length&&Z(add(B.geo(list),mat(PROPV,PROPF)),a,b);
  // is this spot free? Nothing may stand in the road
  const free=(x,z,y0,y1,r)=>{for(let i=0;i<N;i+=6){const f=F[i];if(f.p.y>y0-14&&f.p.y<y1+16&&Math.hypot(f.p.x-x,f.p.z-z)<r+f.w+7)return false}return true};
  const near=(s0,s1,step,d0,d1,fn)=>{for(let s=s0;s<s1;s+=step)for(const e of[-1,1]){const f=frame(s+rnd()*step),d=f.w+d0+rnd()*rnd()*d1,h=Math.hypot(f.t.x,f.t.z)||1,x=f.p.x-f.t.z/h*d*e,z=f.p.z+f.t.x/h*d*e;fn(x,z,f,d)}};
  const lively=[[1.0,.30,.22],[1.0,.52,.16],[.95,.24,.55],[.62,.30,.95],[.98,.78,.22],[.30,.85,.62],[1.0,.62,.62],[.35,.55,1.0]],any=a=>a[Math.floor(rnd()*a.length)];
  // ---- the reef
- const reef=[-900,K.mouth-200],ks=Array.from({length:6},()=>[]);
+ const reef=[-900,K.hole],ks=Array.from({length:6},()=>[]);
  // the branching coral comes twice: with all its twigs next to the road, simpler further away
  for(const[id,deep,sg]of[[0,2,4],[5,1,3]]){const b=shape(),c=w=>[.55+.45*w,.55+.45*w,.55+.45*w,.10*w,.012*w],arm=(x,y,z,dx,dz,l,r,n)=>{const X=x+dx*l,Y=y+l*(.75+rnd()*.3),Zz=z+dz*l;b.tube([[x,y,z],[(x+X)/2+dx*l*.12,(y+Y)/2,(z+Zz)/2+dz*l*.12],[X,Y,Zz]],[r,r*.8,r*.55],sg,w=>c((y+w*l)/11));if(n)for(let i=0;i<3;i++){const a=rnd()*TAU;arm(X,Y,Zz,Math.cos(a)*.7,Math.sin(a)*.7,l*.68,r*.6,n-1)}};
   for(let i=0;i<4;i++){const a=i*1.57+rnd();arm(0,0,0,Math.cos(a)*.55,Math.sin(a)*.55,deep>1?4.2:5.4,deep>1?.62:.85,deep)}ks[id].b=b}
@@ -472,97 +472,131 @@ function raiseSea(){const Z=(m,a,b)=>{m.zone=[a,b];return m},K=VOL,H=SEAFLOOR,TA
  {const b=shape(),c=w=>[.45+.55*w,.45+.55*w,.45+.55*w,.06,0];for(const[h,r]of[[2.5,4.2],[4.6,6.4],[6.4,4.6]])b.tube([[0,0,0],[0,h*.8,0],[0,h,0],[0,h+.6,0],[0,h+.2,0]],[.8,.7,r*.5,r,.1],8,c);ks[2].b=b}
  {const b=shape();for(let i=0;i<7;i++){const a=i*.9,d=i?1.7:0,h=3.5+rnd()*5,x=Math.cos(a)*d,z=Math.sin(a)*d;b.tube([[x,0,z],[x*1.3,h*.5,z*1.3],[x*1.5,h,z*1.5],[x*1.5,h-.8,z*1.5]],[.55,.75,.95,.55],7,w=>[.45+.55*w,.45+.55*w,.45+.55*w,w>.9?.5:.08,.006])}ks[3].b=b}
  {const b=shape();for(let i=0;i<9;i++){const a=i*2.4,d=.3+i*.12,h=9+rnd()*8;b.tube([0,.35,.7,1].map(w=>[Math.cos(a)*d*(1+w),h*w,Math.sin(a)*d*(1+w)]),[.28,.42,.34,.05],4,w=>[.35+.4*w,.55+.45*w,.35+.2*w,.03,.10*w])}ks[4].b=b}
- near(-700,K.cliff+230,5.5,6,150,(x,z,f,d)=>{const k=[0,0,1,2,2,3,4][Math.floor(rnd()*7)],g=(k==4?1.2:1.7)+rnd()*(d>60?2.8:1.5),y=H(x,z);if(y<300||!free(x,z,y,y+13*g,4.5*g))return;const h=any(lively);ks[k||d<34?k:5].push([x,y-1.5,z,Math.min(g,(SEA-8-y)/(k==4?17:11)),rnd()*TAU,0,rnd(),0,...(k==4?[.55,.9,.35]:h)])});
+ near(-700,K.cliff-20,5.5,6,150,(x,z,f,d)=>{const k=[0,0,1,2,2,3,4][Math.floor(rnd()*7)],g=(k==4?1.2:1.7)+rnd()*(d>60?2.8:1.5),y=H(x,z);if(y<300||!free(x,z,y,y+13*g,4.5*g))return;const h=any(lively);ks[k||d<34?k:5].push([x,y-1.5,z,Math.min(g,(SEA-8-y)/(k==4?17:11)),rnd()*TAU,0,rnd(),0,...(k==4?[.55,.9,.35]:h)])});
  // down the face of the drop-off as well
- for(let i=0;i<420;i++){const x=(rnd()-.5)*1100,z=2190+rnd()*190,y=H(x,z),g=1.2+rnd()*2.2,k=[5,1,2,3][Math.floor(rnd()*4)];if(y>-20&&y<366&&free(x,z,y,y+12*g,5*g))ks[k].push([x,y-3,z,g,rnd()*TAU,0,rnd(),0,...any(lively)])}
+ for(let i=0;i<420;i++){const x=(rnd()-.5)*1100,z=2320+rnd()*190,y=H(x,z),g=1.2+rnd()*2.2,k=[5,1,2,3][Math.floor(rnd()*4)];if(y>40&&y<366&&free(x,z,y,y+12*g,5*g))ks[k].push([x,y-3,z,g,rnd()*TAU,0,rnd(),0,...any(lively)])}
  // arches of coral over the road
  {const b=shape();for(const s of[120,660,1010,1600,1890]){const f=frame(s),R=f.w+24+rnd()*10,c=any(lively),up=f.p.y-40;b.tube(Array.from({length:64},(_,j)=>{const i=j/3.5,a=-.25+i/18*(Math.PI+.5),w=1+.06*Math.sin(i*2.1);if(j>6&&j<57&&j%2)ks[[5,3,1][j%3]].push([f.p.x-f.r.x*Math.cos(a)*(R+6)*w,f.p.y-4+Math.sin(a)*(R*.72+5)*w,f.p.z-f.r.z*Math.cos(a)*(R+6)*w,.55+rnd()*.5,rnd()*TAU,0,rnd(),0,...any(lively)]);return[f.p.x-f.r.x*Math.cos(a)*R*w,Math.max(up,f.p.y-4+Math.sin(a)*(R*.72)*w),f.p.z-f.r.z*Math.cos(a)*R*w+Math.sin(i*1.3)*4]}),Array.from({length:64},(_,j)=>8.5-3.4*Math.sin(j/63*Math.PI)+Math.sin(j*.77)*1.1+Math.sin(j*2.3)*.6),14,(w,a)=>{const k=.5+.35*Math.sin(a*3+w*40)*Math.sin(w*70);return[c[0]*k*.55+.10,c[1]*k*.55+.08,c[2]*k*.55+.08,.10,0]})}prop(b,[[0,0,0,1,0,0,0,0,1,1,1]],...reef)}
  for(let z=-1500;z<3000;z+=750)ks.forEach(l=>prop(l.b,l.filter(q=>q[2]>=z&&q[2]<z+750),z-1150,z+870));
  // schools of fish, and jellyfish in the dark
  const fishy=(()=>{const b=shape();b.tube([[0,0,1.5],[0,.05,.9],[0,.05,0],[0,0,-1],[0,0,-1.35]],[.05,.42,.62,.2,.12],5,(w,a)=>{const k=Math.sin(w*22)>.3?1:.55;return[k,k,k,.12,0]},.42);const i=b.v(0,0,-1.2,[.9,.9,.9,.1,0]);b.v(0,.85,-2.1,[1,1,1,.1,0]);b.v(0,-.85,-2.1,[1,1,1,.1,0]);b.ix.push(i,i+1,i+2);return b})(),fish=[];
- near(-600,K.mouth-250,95,16,90,(x,z,f)=>{const n=16+rnd()*16,c=any([[1,.75,.15],[.25,.55,1],[1,.38,.2],[.8,.9,1],[1,.9,.35]]),R=9+rnd()*14,y=f.p.y+2+rnd()*18,v=(rnd()<.5?-1:1)*(.35+rnd()*.3);if(!free(x,z,y-8,y+8,R+7))return;for(let i=0;i<n;i++)fish.push([x+(rnd()-.5)*7,Math.min(y+(rnd()-.5)*8,SEA-6),z+(rnd()-.5)*7,.9+rnd()*1.1,v,R+(rnd()-.5)*5,rnd()*TAU,1,...c])});prop(fishy,fish,-900,K.mouth);
+ near(-600,K.cliff-30,95,16,90,(x,z,f)=>{const n=16+rnd()*16,c=any([[1,.75,.15],[.25,.55,1],[1,.38,.2],[.8,.9,1],[1,.9,.35]]),R=9+rnd()*14,y=f.p.y+2+rnd()*18,v=(rnd()<.5?-1:1)*(.35+rnd()*.3);if(!free(x,z,y-8,y+8,R+7))return;for(let i=0;i<n;i++)fish.push([x+(rnd()-.5)*7,Math.min(y+(rnd()-.5)*8,SEA-6),z+(rnd()-.5)*7,.9+rnd()*1.1,v,R+(rnd()-.5)*5,rnd()*TAU,1,...c])});prop(fishy,fish,-900,K.hole);
  const jelly=(()=>{const b=shape();b.tube([[0,2.4,0],[0,2.2,0],[0,1.2,0],[0,0,0],[0,.3,0]],[.05,1.3,2.5,2.9,2.3],12,w=>[1,1,1,.35+.6*(1-w),0]);for(let i=0;i<8;i++){const a=i*.785,x=Math.cos(a)*(i%2?2:1),z=Math.sin(a)*(i%2?2:1);b.tube([0,.35,.7,1].map(w=>[x*(1-w*.3),.3-w*(i%2?8:11),z*(1-w*.3)]),[.16,.13,.09,.03],3,w=>[1,1,1,.8*(1-w),.10*w])}return b})(),jl=[],glowy=[[.25,.75,1],[.85,.3,1],[.3,1,.75],[1,.4,.65]];
- near(K.down-500,K.arm+500,210,26,170,(x,z,f)=>{const y=Math.max(f.p.y+6+rnd()*90,H(x,z)+20),g=1.1+rnd()*2;if(free(x,z,y-12*g,y+4*g,6*g))jl.push([x,y,z,g,rnd()*TAU,0,rnd(),2,...any(glowy)])});prop(jelly,jl,K.up,K.arm+1100);
+ near(K.down,K.arm+700,210,26,170,(x,z,f)=>{const y=Math.max(f.p.y+6+rnd()*90,H(x,z)+20),g=1.1+rnd()*2;if(free(x,z,y-12*g,y+4*g,6*g))jl.push([x,y,z,g,rnd()*TAU,0,rnd(),2,...any(glowy)])});prop(jelly,jl,K.mouth-250,K.arm+1300);
  // ---- the vents: chimneys that glow at the top, and tube worms around them
- const deep=[K.up+300,K.arm+300],ch=shape(),wm=shape(),cs=[],ws=[],smoke=[];
+ const deep=[K.mouth-250,K.arm+300],ch=shape(),wm=shape(),cs=[],ws=[],smoke=[];
  ch.tube(Array.from({length:11},(_,i)=>[Math.sin(i*1.7)*1.3*(i/10),i*4,Math.cos(i*2.1)*1.3*(i/10)]).concat([[0,39.4,0]]),[9.5,7.4,6.2,5.9,4.6,4.9,3.9,4.1,3.1,3.4,2.7,1.2],10,(w,a)=>{const k=.55+.45*Math.sin(a*3+w*24)*Math.sin(w*37+a);return w>.90?[1,.42,.10,3.6,0]:[.085*k+.012+.10*ss(.72,.93,w),.075*k+.012,.070*k+.014,w>.7?5*(w-.7):0,0]});
  for(let i=0;i<3;i++){const a=i*2.1+.4,x=Math.cos(a)*6,z=Math.sin(a)*6,h=13+i*5;ch.tube([[x,0,z],[x*1.1,h*.6,z*1.1],[x*1.15,h,z*1.15],[x*1.15,h-.3,z*1.15]],[3.4,2.1,1.5,.5],7,w=>w>.95?[1,.42,.10,3,0]:[.07,.062,.058,0,0])}
  for(let i=0;i<11;i++){const a=i*2.4,d=.5+i*.32,h=4.5+rnd()*6,x=Math.cos(a)*d,z=Math.sin(a)*d,l=.16;wm.tube([0,.5,1].map(w=>[x*(1+w*.45),h*w,z*(1+w*.45)]),[.34,.40,.42],4,w=>[.34,.32,.27,.04,.028*w]);wm.tube([0,.25,.7,1].map(w=>[x*1.45+(w-.5)*l,h+w*2.5,z*1.45]),[.28,.66,.5,.06],5,w=>[1.15,.07,.06,1.6,.028+.03*w])}
- near(K.down+20,K.squid-60,34,20,120,(x,z,f)=>{const y=H(x,z),g=.75+rnd()*2.1;if(rnd()<.35||f.p.y>45||!free(x,z,y,y+40*g,10*g))return;cs.push([x,y-2,z,g,rnd()*TAU,0,rnd(),0,1,1,1]);smoke.push([x,y-2+39*g,z,g])});
+ near(K.down+20,K.squid+20,34,20,120,(x,z,f)=>{const y=H(x,z),g=.75+rnd()*2.1;if(rnd()<.35||f.p.y>-340||!free(x,z,y,y+40*g,10*g))return;cs.push([x,y-2,z,g,rnd()*TAU,0,rnd(),0,1,1,1]);smoke.push([x,y-2+39*g,z,g])});
  // two under the stream of the big jump
  for(const q of AIR)for(const o of[.25,.7]){const p=wpos(q.s+q.len*o,q.u,0),y=H(p.x,p.z);cs.push([p.x,y-2,p.z,.62,0,0,rnd(),0,1,1,1]);smoke.push([p.x,y+23,p.z,.7])}
- near(K.down-30,K.squid-20,8.5,5,70,(x,z,f,d)=>{const y=H(x,z),g=.7+rnd()*(d>40?1.5:.8);if(vnoise(x*.018,z*.018)<.40||f.p.y>45||!free(x,z,y,y+13*g,3*g))return;ws.push([x,y-.6,z,g,rnd()*TAU,0,rnd(),0,1,1,1])});prop(ch,cs,...deep);prop(wm,ws,...deep);
+ near(K.down-30,K.squid+40,8.5,5,70,(x,z,f,d)=>{const y=H(x,z),g=.7+rnd()*(d>40?1.5:.8);if(vnoise(x*.018,z*.018)<.40||f.p.y>-340||!free(x,z,y,y+13*g,3*g))return;ws.push([x,y-.6,z,g,rnd()*TAU,0,rnd(),0,1,1,1])});prop(ch,cs,...deep);prop(wm,ws,...deep);
  {const g=inst(new THREE.PlaneGeometry(2,2),smoke.length*9,[['iA',4],['iB',4]]);smoke.forEach(([x,y,z,k],i)=>{for(let j=0;j<9;j++){g.attributes.iA.setXYZW(i*9+j,x,y,z,k);g.attributes.iB.setXYZW(i*9+j,j/9,rnd(),rnd()*TAU,0)}});g.instanceCount=smoke.length*9;
   const m=add(g,mat(`attribute vec4 iA,iB;varying vec2 q;varying float a,id;varying vec3 P;uniform float uTime;void main(){float t=fract(iB.x+uTime*.09);q=position.xy;id=iB.z;a=smoothstep(0.,.10,t)*(1.-t);vec3 c=iA.xyz+vec3(sin(t*5.+iB.z)*7.*t,t*95.,cos(t*4.+iB.z)*7.*t)*(.6+.4*iA.w);float s=(2.6+t*17.)*iA.w;vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);P=c+(r*q.x+u*q.y)*s;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec2 q;varying float a,id;varying vec3 P;void main(){float r=length(q),n=fbm(q*1.6+id*3.+vec2(0.,-uTime*.4));float k=smoothstep(1.,.25,r+(n-.5)*.9)*a*.62;if(k<.01)discard;vec3 v=P-uCam;float t=length(v);v/=t;gl_FragColor=vec4(fog(vec3(.050,.060,.070)*(.5+n)+vec3(.55,.16,.03)*pow(a,5.)*.8,v,t),k*smoothstep(3.,24.,t));}`,{p:{transparent:true,depthWrite:false}}));Z(m,...deep)}
- raiseWhale(Z);raiseSquid(Z);
+ raiseWhale(Z);raiseSquid(Z);raisePrey();
  // ---- the surface, seen from below and from above
- {const p=[],ix=[],n=40,S=5200;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)p.push((i/n-.5)*S,SEA,(j/n-.5)*S+400);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}
-  const m=add(geo({position:[p,3]},ix),mat(`varying vec3 P;void main(){P=position;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec2 q=P.xz*.045;float e=.35,k=uTime*.55,f=1.-smoothstep(300.,1500.,t);
+ {const p=[],ix=[],n=40,S=7200;for(let j=0;j<=n;j++)for(let i=0;i<=n;i++)p.push((i/n-.5)*S,SEA,(j/n-.5)*S+900);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i;ix.push(a,a+n+1,a+1,a+1,a+n+1,a+n+2)}
+  const m=add(geo({position:[p,3]},ix),mat(`varying vec3 P;void main(){P=position;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P;uniform float uHo;void main(){if(uHo>.5&&length(P.xz-vec2(0.,HZ.))<50.)discard;vec3 v=P-uCam;float t=length(v);v/=t;vec2 q=P.xz*.045;float e=.35,k=uTime*.55,f=1.-smoothstep(300.,1500.,t);
    #define WV(p) (fbm((p)+vec2(k,-k*.6))+.5*vn((p)*2.7-k*1.3))
    float h=WV(q);vec3 n=normalize(vec3((h-WV(q+vec2(e,0.)))*1.1*f,1.,(h-WV(q+vec2(0.,e)))*1.1*f));
    if(uCam.y<437.){float up=dot(v,n),win=smoothstep(.55,.80,up+(h-.6)*.25);vec3 c=mix(water(reflect(v,-n))*.9,vec3(1.1,2.5,2.6),win)+vec3(2.6,3.,2.6)*pow(max(dot(refract(v,-n,1.),uSun),0.),60.)*win;gl_FragColor=vec4(fog(c,v,t*.8),1.);}
-   else{float fr=.05+.95*pow(1.-max(dot(-v,n),0.),5.);vec3 c=mix(vec3(.02,.30,.38)+vec3(.02,.16,.15)*h,water(reflect(v,n)),fr)+vec3(9.,8.,6.)*pow(max(dot(reflect(v,n),uSun),0.),220.);c=mix(c,vec3(1.2),smoothstep(.98,1.15,h)*.35*f);gl_FragColor=vec4(mix(c,water(vec3(v.x,0.,v.z)),1.-exp(-t*.0004)),mix(.72,1.,fr));}}`,{p:{transparent:true}}));Z(m,K.arm+300,K.mouth-100)}}
+   else{float fr=.05+.95*pow(1.-max(dot(-v,n),0.),5.);vec3 c=mix(vec3(.02,.30,.38)+vec3(.02,.16,.15)*h,water(reflect(v,n)),fr)+vec3(9.,8.,6.)*pow(max(dot(reflect(v,n),uSun),0.),220.);c=mix(c,vec3(1.2),smoothstep(.98,1.15,h)*.35*f);gl_FragColor=vec4(mix(c,water(vec3(v.x,0.,v.z)),1.-exp(-t*.0004)),mix(.72,1.,fr));}}`.replace('HZ',HOLE[1]),{uniforms:{uHo:ANI.ho},p:{transparent:true}}));Z(m,K.arm+900,K.hole+40)}}
 const vnoise=(x,y)=>{const h=(a,b)=>{const n=Math.sin(a*127.1+b*311.7)*43758.5453;return n-Math.floor(n)},i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return mix(mix(h(i,j),h(i+1,j),a),mix(h(i,j+1),h(i+1,j+1),a),b)};
-/* The whale lies along z with its mouth towards the drop-off. The skin and the inside are two separate skins around the same axis */
-const WZ=2945,HOLE=[0,3245];
-function raiseWhale(Z){const K=VOL,A=72,lerp=(T,u)=>{let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const w=ss(T[i][0],T[i+1][0],u);return T[i].slice(1).map((v,k)=>mix(v,T[i+1][k+1],w))};
+/* The whale and the squid move with your own progress on the lap, so everybody sees the whole story. ANI holds what the shaders need to know:
+   wM and qM place the whale and the fleeing squid, jaw opens the mouth from the inside, dock brings the squid you ride on */
+const HOLE=[0,2740],ANI={ho:{value:0},wM:{value:new THREE.Matrix4()},wA:{value:0},qM:{value:new THREE.Matrix4()},jaw:{value:0},dock:{value:new THREE.Vector3()},ink:{value:0},inkP:{value:new THREE.Vector3()}};
+function raiseWhale(Z){const K=VOL,A=72,lerp=(T,u)=>{let i=0;while(i<T.length-2&&u>T[i+1][0])i++;const w=ss(T[i][0],T[i+1][0],u);return T[i].slice(1).map((v,k)=>mix(v,T[i+1][k+1],w))},MZ=[];
  // [distance from the mouth, half width, half height, middle]
- const OUT=[[0,150,150,185],[150,200,196,178],[800,206,200,175],[1100,188,176,178],[1500,118,112,190],[1850,46,52,205],[2060,24,20,212]],INN=[[0,70,58,163],[110,84,74,160],[215,168,150,182],[330,186,172,180],[1060,190,176,176],[1140,120,110,176],[1180,4,4,176]];
- const skin=(rows,mt)=>{const p=[],l=[],ix=[];rows.forEach((R,k)=>{R.forEach(([x,y,z,w],i)=>{p.push(x,y,z);l.push(i/A,w);if(k&&i<A){const a=k*(A+1)+i,b=a-A-1;ix.push(b,a,b+1,b+1,a,a+1)}})});const g=geo({position:[p,3],aL:[l,2]},ix);g.computeVertexNormals();return add(g,mt)};
- const ring=(f)=>Array.from({length:A+1},(_,i)=>f(i%A/A*6.28318)),pw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
- const rows=[];for(let k=0;k<=14;k++){const t=k/14;rows.push(ring(a=>{const c=Math.cos(a),s=Math.sin(a),top=ss(-.15,.55,s),e=ss(0,1,t);return[mix(70*c,150*pw(c,.8),e),mix(163+58*s,185+150*pw(s,.85),e),WZ-(150*top+14)*Math.pow(Math.sin(Math.PI*Math.min(1,t*.93)),.55)+10*t,0]}))}
- for(let k=1;k<=60;k++){const u=k/60*2060,[w,h,y]=lerp(OUT,u);rows.push(ring(a=>[w*pw(Math.cos(a),mix(.8,1,ss(0,700,u))),y+h*pw(Math.sin(a),mix(.85,1,ss(0,700,u))),WZ+10+u,u/2060]))}
- const hole=`if(length(P.xz-vec2(${HOLE[0].toFixed(1)},${HOLE[1].toFixed(1)}))<40.&&P.y>250.)discard;`,vs=`attribute vec2 aL;varying vec3 P,n;varying vec2 l;uniform float uTime,uBeat;void main(){P=position;n=normal;l=aL;BODY gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,see=[K.cliff-500,K.down+500];
- Z(skin(rows,mat(vs.replace('BODY','P.x+=sin(uTime*.7-l.y*3.)*30.*l.y*l.y;P.y+=sin(uTime*.6-l.y*4.)*34.*l.y*l.y;'),`varying vec3 P,n;varying vec2 l;void main(){${hole}vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;
-  float nr=1.-smoothstep(250.,800.,t),w=mix(.45,fbm(vec2(P.z*.012,P.y*.075+vn(P.xz*.02)*3.)),nr),sc=nr*smoothstep(.018,.0,abs(vn(vec2(P.z*.012+P.y*.03,P.y*.012+7.))-.5))*step(.55,vn(P.zy*.013+3.)),d=nr*.05*(fbm(vec2(P.z*.03,P.y*.16))-.5);m=normalize(m+vec3(0.,d*9.,d*3.));
-  vec3 al=mix(vec3(.075,.095,.115),vec3(.17,.20,.225),w);al=mix(al,vec3(.42,.44,.45),sc*.7);al=mix(al,vec3(.46,.40,.40),smoothstep(118.,78.,length((P.xy-vec2(0.,163.))*vec2(1.,1.15)))*step(P.z,${(WZ+20).toFixed(1)}));
-  vec3 c=lit(al*.95,m,P,v,t)+water(reflect(v,m))*.10+water(vec3(0.,.8,0.))*.10*pow(1.-max(dot(-v,m),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`)),...see);
- const inn=[];for(let k=0;k<=70;k++){const u=k/70*1180,[w,h,y]=lerp(INN,u);inn.push(ring(a=>{const c=Math.cos(a),s=Math.sin(a),b=1+.035*Math.sin(a*7+u*.03)+.02*Math.sin(a*13-u*.05);return[w*c*b,y+h*s*b,WZ+u-2,u]}))}
- Z(skin(inn,mat(vs.replace('BODY','P-=n*(3.*sin(uTime*1.1-l.y*.012)+4.*uBeat*smoothstep(500.,900.,l.y));'),`varying vec3 P,n;varying vec2 l;void main(){${hole}vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;
-  vec2 q=vec2(l.x*46.,l.y*.035);float f=fbm(q*vec2(1.,1.4)),fold=vn(vec2(l.y*.10+f*2.2,l.x*9.)),ve=smoothstep(.030,.0,abs(vn(q*.55+f*1.3)-.5))+.6*smoothstep(.030,.0,abs(vn(q*1.3+f*1.1+20.)-.5));m=normalize(m+v*0.+vec3((f-.5)*.5,(fold-.5)*.7,(fold-.5)*.9));
-  vec3 al=mix(vec3(.060,.011,.014),vec3(.24,.070,.062),fold);al=mix(al,vec3(.085,.018,.060),smoothstep(.45,.7,vn(q*.3+3.)));
+ const OUT=[[0,150,150,185],[150,200,196,178],[800,206,200,175],[1100,188,176,178],[1500,118,112,190],[1850,46,52,205],[2060,24,20,212]];
+ const ring=(n,f)=>Array.from({length:n+1},(_,i)=>f(i%n/n*6.28318)),pw=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+ const skin=(rows,mt)=>{const p=[],l=[],ix=[],W=rows[0].length;rows.forEach((R,k)=>R.forEach(([x,y,z,a,b,c,d],i)=>{p.push(x,y,z);l.push(a,b,c||0,d||0);if(k&&i<W-1){const q=k*W+i,o=q-W;ix.push(o,q,o+1,o+1,q,q+1)}}));const g=geo({position:[p,3],aL:[l,4]},ix);g.computeVertexNormals();return add(g,mt)};
+ // the outside. Local shape: mouth towards -z, tail towards +z. The tail beats up and down
+ const rows=[];for(let k=0;k<=14;k++){const t=k/14;rows.push(ring(A,a=>{const c=Math.cos(a),n=Math.sin(a),top=ss(-.15,.55,n),e=ss(0,1,t);return[mix(70*c,150*pw(c,.8),e),mix(163+58*n,185+150*pw(n,.85),e),-(150*top+14)*Math.pow(Math.sin(Math.PI*Math.min(1,t*.93)),.55)+10*t,0,0]}))}
+ for(let k=1;k<=60;k++){const u=k/60*2060,[w,h,y]=lerp(OUT,u);rows.push(ring(A,a=>[w*pw(Math.cos(a),mix(.8,1,ss(0,700,u))),y+h*pw(Math.sin(a),mix(.85,1,ss(0,700,u))),10+u,0,u/2060]))}
+ const SWIM='uniform mat4 wM;uniform float uTime,wA;vec3 swim(vec3 q){float w=clamp((q.z-500.)/1600.,0.,1.2);q.y+=sin(uTime*1.9-w*2.6)*210.*w*w*wA;q.y+=sin(uTime*1.9+1.2)*10.*wA;return q;}',un={uniforms:{wM:ANI.wM,wA:ANI.wA}};
+ MZ.push(skin(rows,mat(`attribute vec4 aL;varying vec3 P,n,o;${SWIM}void main(){o=position;P=(wM*vec4(swim(position),1.)).xyz;n=mat3(wM)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P,n,o;void main(){if(length(o.xz-vec2(0.,300.))<74.&&o.y>250.)discard;vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;
+  float nr=1.-smoothstep(250.,900.,t),w=mix(.45,fbm(vec2(o.z*.012,o.y*.075+vn(o.xz*.02)*3.)),nr),sc=nr*smoothstep(.018,.0,abs(vn(vec2(o.z*.012+o.y*.03,o.y*.012+7.))-.5))*step(.55,vn(o.zy*.013+3.)),d=nr*.05*(fbm(vec2(o.z*.03,o.y*.16))-.5);m=normalize(m+vec3(d*3.,d*9.,d*3.));
+  vec3 al=mix(vec3(.075,.095,.115),vec3(.17,.20,.225),w);al=mix(al,vec3(.42,.44,.45),sc*.7);al=mix(al,vec3(.46,.40,.40),smoothstep(118.,78.,length((o.xy-vec2(0.,163.))*vec2(1.,1.15)))*step(o.z,20.));
+  vec3 c=lit(al*mix(.42,.95,uDp),m,P,v,t)+water(reflect(v,m))*.10+water(vec3(0.,.8,0.))*.10*pow(1.-max(dot(-v,m),0.),3.);c+=al*vec3(.6,1.2,1.6)*uDp*(.35+.65*pow(1.-max(dot(-v,m),0.),2.))*exp(-t/700.);if(uOut>.5)c+=al*vec3(.9,1.,1.1)+vec3(1.2)*pow(max(dot(reflect(v,m),uSun),0.),40.);gl_FragColor=vec4(fog(c,v,t*mix(.6,.8,uDp)),1.);}`,un)));
+ const whaleV=PROPV.replace('uniform float uTime;',SWIM).replace('P=o+l;n=m;','P=(wM*vec4(swim(position),1.)).xyz;n=mat3(wM)*normal;'),one=[[0,0,0,1,0,0,0,0,1,1,1]];
+ {const b=shape(),sk=k=>[.12*k,.145*k,.17*k,0,0],tooth=(x,y,z,h,q)=>b.tube([[x,y,z],[x*1.03,y+h*.5,z+q*.4],[x*.97,y+h*.86,z-q*.5],[x*.94,y+h,z-q]],[q,q*.82,q*.42,.2],7,w=>{const k=.72+.28*w;return[.75*k,.70*k,.58*k,.06,0]});
+  b.ball(0,120,40,110,95,30,10,()=>[.05,.012,.014,0,0]);b.ball(0,72,-70,58,17,240,16,(x,y)=>y>.35?[.30,.15,.16,.03,0]:sk(1.1));
+  for(let i=0;i<9;i++){const z=30-i*31,x=50*Math.sqrt(1-((z+70)/245)**2);for(const e of[-1,1])tooth(e*x,78,z,56-i*2.2,8.5)}
+  for(const e of[-1,1]){b.ball(e*200,132,330,15,20,24,12,x=>x*e>.62?[.015,.015,.02,0,0]:x*e>.40?[.85,.62,.22,.9,0]:sk(1.5));b.ball(e*204,132,330,9,30,36,10,()=>sk(.8));b.ball(e*285,84,600,125,12,58,12,()=>sk(.95));b.ball(e*135,214,2120,165,11,72,14,()=>sk(.95))}
+  b.ball(0,372,1290,20,34,110,10,()=>sk(.95));
+  b.tube([[0,270,300],[0,320,300],[0,352,300],[0,372,300],[0,386,300],[0,388,300]],[84,80,74,74,82,100],32,(w,a)=>{const k=.7+.3*Math.sin(a*11);return w>.55?[.17*k,.19*k,.22*k,0,0]:[.24*k,.05*k,.055*k,.25,0]});
+  MZ.push(add(b.geo(one),mat(whaleV,PROPF,un)))}
+ for(const m of MZ)m.whale=true;
+ /* The inside follows the road. Of every ring we keep how far a point lies above the middle (used to open and close the mouth) and where along the whale it is */
+ const s0=K.hole-4,s1=K.mouth+26,chest=K.heart+180,size=x=>{const c=Math.exp(-(((x-chest)/210)**2)),w=mix(53,102,ss(s0+30,K.in+80,x))+118*c-14*ss(s1-420,s1-60,x)+22*ss(s1-40,s1,x);return[w,w*mix(1,.84,ss(s0,K.in,x)),24*ss(K.hole+40,K.in+80,x)+18*c]};
+ const mid=x=>{const f=frame(x),u=V(0,1,0).addScaledVector(f.t,-f.t.y).normalize(),q=V().crossVectors(f.t,u),[w,h,o]=size(x);return{f,u,r:q,w,h,c:f.p.clone().addScaledVector(u,o)}},shut=x=>ss(K.mouth-330,K.mouth-40,x),spot=(M,a,k)=>M.c.clone().addScaledVector(M.r,Math.cos(a)*M.w*k).addScaledVector(M.u,Math.sin(a)*M.h*k);
+ const inn=[],JAW='uniform float jaw,uTime,uBeat;';for(let x=s0;x<=s1;x+=13){const M=mid(x);inn.push(ring(56,a=>{const b=1+.035*Math.sin(a*7+x*.03)+.02*Math.sin(a*13-x*.05),q=spot(M,a,b);return[q.x,q.y,q.z,a/6.28318,x-s0,shut(x),q.y-M.c.y]}))}
+ const inside=[K.cliff+230,K.mouth+90],ju={uniforms:{jaw:ANI.jaw}};
+ Z(skin(inn,mat(`attribute vec4 aL;varying vec3 P,n;varying vec2 l;${JAW}void main(){n=normal;l=aL.xy;P=position+n*(3.5*sin(uTime*1.9-l.y*.014)+3.*uBeat);P.y-=aL.w*(1.-jaw)*aL.z*.97;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P,n;varying vec2 l;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;
+  vec2 q=vec2(l.x*46.,l.y*.035);float f=fbm(q*vec2(1.,1.4)),fold=vn(vec2(l.y*.10+f*2.2,l.x*9.)),ve=smoothstep(.030,.0,abs(vn(q*.55+f*1.3)-.5))+.6*smoothstep(.030,.0,abs(vn(q*1.3+f*1.1+20.)-.5));m=normalize(m+vec3((f-.5)*.5,(fold-.5)*.7,(fold-.5)*.9));
+  vec3 al=mix(vec3(.060,.011,.014),vec3(.24,.070,.062),fold);al=mix(al,vec3(.085,.018,.060),smoothstep(.45,.7,vn(q*.3+3.)));al*=mix(.22,1.,uWh);
   vec3 c=lit(al,m,P,v,t);c+=pow(max(dot(reflect(v,m),-v),0.),18.)*vec3(.9,.62,.55)*exp(-t/160.);c+=vec3(.75,.07,.09)*ve*(.10+.75*uBeat)+al*vec3(.5,.22,.2)*(.4+1.4*uBeat);
-  c+=vec3(.05,.55,.42)*exp(-max(P.y-34.,0.)/26.)*.55*smoothstep(150.,300.,l.y);gl_FragColor=vec4(fog(c,v,t),1.);}`)),K.cliff,K.up+420);
- const one=(B,a,b)=>Z(add(B.geo([[0,0,0,1,0,0,0,0,1,1,1]]),mat(PROPV,PROPF)),a,b);
- // teeth, jaw, eyes, fins and tail
- {const b=shape(),sk=k=>[.14*k,.17*k,.20*k,0,0],tooth=(x,y,z,h,r)=>b.tube([[x,y,z],[x*1.03,y+h*.5,z+r*.4],[x*.97,y+h*.86,z-r*.5],[x*.94,y+h,z-r]],[r,r*.82,r*.42,.2],8,w=>{const k=.72+.28*w;return[.92*k,.87*k,.72*k,.06,0]});
-  const jy=z=>84+ss(WZ+60,WZ-250,z)*-6;b.ball(0,72,WZ-70,58,17,240,16,(x,y)=>y>.35?[.42,.24,.26,.03,0]:sk(1.1));
-  for(let i=0;i<9;i++){const z=WZ+30-i*31,x=50*Math.sqrt(1-((z-WZ+70)/245)**2);for(const e of[-1,1])tooth(e*x,jy(z)-6,z,66-i*2.2,8.5)}
-  for(let i=0;i<9;i++)for(const e of[-1,1]){const a=.35+i*.115,x=70*Math.cos(a)*e*1.05,y=163+58*Math.sin(a)*1.05;tooth(x,y+6,WZ-20,-24,5)}
-  for(const e of[-1,1]){b.ball(e*200,132,WZ+330,15,20,24,12,(x)=>x*e>.62?[.015,.015,.02,0,0]:x*e>.40?[.85,.62,.22,.9,0]:sk(1.5));b.ball(e*204,132,WZ+330,9,30,36,10,()=>sk(.8));
-   b.ball(e*285,84,WZ+600,125,12,58,12,()=>sk(.95));b.ball(e*135,214,WZ+2120,165,11,72,14,()=>sk(.95))}
-  b.ball(0,372,WZ+1290,20,34,110,10,()=>sk(.95));one(b,...see)}
- // ribs, the heart with its vessels, and the rim of the blowhole
- {const b=shape(),bone=(w,a)=>{const k=.62+.3*Math.sin(a+1);return[.42*k,.34*k,.25*k,.03,0]};
-  for(let u=191;u<1090;u+=64){if(Math.abs(u-300)<66)continue;const[w,h,y]=lerp(INN,u);for(const e of[-1,1])b.tube(Array.from({length:15},(_,i)=>{const a=1.50-i/14*2.35;return[e*Math.cos(a)*w*.985,y+Math.sin(a)*h*.985,WZ+u+Math.sin(i*.35)*14]}),Array.from({length:15},(_,i)=>7.5-4.2*i/14),8,bone)}
-  b.tube(Array.from({length:15},(_,i)=>{const u=372+i*50,[w,h,y]=lerp(INN,u);return[0,y+h*.97,WZ+u]}),Array.from({length:15},(_,i)=>i%2?8:13),8,bone);one(b,K.cliff+300,K.up+420)}
- {const b=shape(),hz=3700;b.ball(0,0,0,58,66,52,22,(x,y,z)=>{const k=.6+.4*Math.sin(x*9+Math.sin(y*7)*2)*Math.sin(z*8+y*5);return[.30*k+.03,.022*k+.006,.03*k+.008,.55*k,0]});for(const[x,z,r]of[[-14,8,13],[16,-6,15],[4,18,9]])b.tube([[x,46,z],[x*1.5,82,z*1.5],[x*2.6,125,z*2.4],[x*3,190,z*3]],[r,r*.85,r*.8,r],10,(w,a)=>{const k=.7+.3*Math.sin(w*40);return[.20*k,.02*k,.05*k,.35,0]});
-  b.tube([[0,-50,0],[8,-90,6],[-6,-160,0]],[12,10,12],10,()=>[.35,.05,.10,.3,0]);
-  Z(add(b.geo([[0,150,hz,1,0,0,0,0,1,1,1]]),mat(PROPV.replace('uniform float uTime;','uniform float uTime,uBeat;').replace('vec3 l=position*iA.w,','vec3 l=position*iA.w*(1.+.10*uBeat*smoothstep(110.,40.,abs(position.y))),'),PROPF.replace('*(.35+.65*uDp)','*(.5+2.6*uBeat)'))),K.mouth-100,K.up+420)}
- {const b=shape();b.tube([[HOLE[0],320,HOLE[1]],[HOLE[0],345,HOLE[1]],[HOLE[0],372,HOLE[1]],[HOLE[0],384,HOLE[1]],[HOLE[0],386,HOLE[1]]],[47,41,42,50,66],28,(w,a)=>{const k=.7+.3*Math.sin(a*11);return w>.6?[.17*k,.19*k,.22*k,0,0]:[.42*k,.11*k,.12*k,.25,0]});one(b,...see)}}
+  c+=vec3(.05,.55,.42)*smoothstep(-.72,-1.,sin(l.x*6.28318))*.30*smoothstep(260.,420.,l.y);c+=vec3(1.,.8,.75)*smoothstep(130.,0.,l.y)*al*.9;gl_FragColor=vec4(fog(c,v,t),1.);}`,ju)),...inside);
+ const jv=(b,off)=>{const g=b.geo(one);g.setAttribute('aJ',new THREE.Float32BufferAttribute(off,2));return g},JV=PROPV.replace('uniform float uTime;','attribute vec2 aJ;'+JAW).replace('P=o+l;','P=o+l;P.y-=aJ.y*(1.-jaw)*aJ.x*.97;');
+ // ribs, the spine and the teeth. The teeth keep their length while the lips they stand on open and close
+ {const b=shape(),off=[],bone=(w,a)=>{const k=.62+.3*Math.sin(a+1);return[.42*k,.34*k,.25*k,.03,0]},done=(x,y)=>{while(off.length/2<b.p.length/3)off.push(x,y)};
+  for(let x=K.in+90;x<K.mouth-360;x+=66){const M=mid(x);for(const e of[-1,1])b.tube(Array.from({length:15},(_,i)=>{const q=spot(M,1.5708-e*(.07+i/14*2.3),.985);return[q.x,q.y,q.z]}),Array.from({length:15},(_,i)=>5.6-3.2*i/14),7,bone)}
+  const sp=[];for(let x=K.in+60;x<K.mouth-350;x+=22){const q=spot(mid(x),1.5708,.97);sp.push([q.x,q.y,q.z])}b.tube(sp,sp.map((_,i)=>i%2?6:10),8,bone);done(0,0);
+  const tooth=(x,a,h,q)=>{const M=mid(x),e=spot(M,a,.97),g=e.y-M.c.y,k=g>0?-1:1;b.tube([[e.x,e.y-k*4,e.z],[e.x,e.y+k*h*.5,e.z],[e.x+M.f.t.x*-q*.6,e.y+k*h*.86,e.z-M.f.t.z*q*.6],[e.x-M.f.t.x*q*1.4,e.y+k*h,e.z-M.f.t.z*q*1.4]],[q,q*.8,q*.42,.2],8,w=>{const c=.72+.28*w;return[.62*c,.57*c,.45*c,.10,0]});done(shut(x),g)};
+  for(let i=0;i<11;i++){const a=.32+i*.25;tooth(K.mouth+4,a,30+7*Math.sin(i*2.3),6.5);tooth(K.mouth-6,-a,36+6*Math.sin(i*1.7),7.5)}
+  for(let i=1;i<7;i++)for(const a of[-.55,-2.59,.5,2.64])tooth(K.mouth-6-i*34,a,30-i*2,6);
+  Z(add(jv(b,off),mat(JV,PROPF,ju)),...inside)}
+ // the heart hangs in the inside of the bend
+ {const b=shape(),M=mid(chest),hp=M.f.p.clone().addScaledVector(M.r,122).addScaledVector(M.u,30);b.ball(0,0,0,50,58,46,22,(x,y,z)=>{const k=.6+.4*Math.sin(x*9+Math.sin(y*7)*2)*Math.sin(z*8+y*5);return[.30*k+.03,.022*k+.006,.03*k+.008,.55*k,0]});for(const[x,z,q]of[[-14,8,13],[16,-6,15],[4,18,9]])b.tube([[x,40,z],[x*1.5,76,z*1.5],[x*2.6,115,z*2.4],[x*3,190,z*3]],[q,q*.85,q*.8,q],10,(w,a)=>{const k=.7+.3*Math.sin(w*40);return[.20*k,.02*k,.05*k,.35,0]});b.tube([[0,-44,0],[8,-90,6],[-6,-190,0]],[12,10,12],10,()=>[.2,.02,.05,.3,0]);
+  Z(add(b.geo([[hp.x,hp.y,hp.z,1,0,0,0,0,1,1,1]]),mat(PROPV.replace('uniform float uTime;','uniform float uTime,uBeat;').replace('vec3 l=position*iA.w,','vec3 l=position*iA.w*(1.+.10*uBeat*smoothstep(110.,40.,abs(position.y))),'),PROPF.replace('*(.35+.65*uDp)','*(.5+2.6*uBeat)'))),...inside)}}
+// the skin of the squids: dark red with waves of light running over it
+const SQUIDF=`varying vec3 P,n,al;varying float gl,ph;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float f=vn(P.xz*.11+P.y*.07),sp=smoothstep(.62,.80,vn(P.xz*.22+P.yy*.17)),wave=pow(.5+.5*sin(P.z*.012+P.x*.010-uTime*2.2),4.),big=smoothstep(.55,.72,vn(P.xz*.035+P.y*.03+uTime*.05));
+  vec3 c=lit(al*(.25+.75*f)*mix(.8,.55,sp),m,P,v,t);float skin=step(.6,gl)*step(gl,.95);c+=skin*(vec3(.06,.85,1.05)*sp*(.10+1.15*wave)+vec3(.95,.12,.55)*big*(.05+.22*wave))*(.25+.75*uDp);c+=(1.-skin)*al*gl*(.4+.6*uDp);c+=water(vec3(0.,1.,0.))*.22*pow(1.-max(dot(-v,m),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`;
+const squidSkin=(k,g=0,w=0)=>[.50*k,.085*k,.075*k,g,w];
+// the squid that the whale is after, and its ink. Local shape: arms towards +z, body towards -z
+function raisePrey(){const b=shape(),k=squidSkin;b.tube(Array.from({length:16},(_,i)=>[0,0,-i*24]),Array.from({length:16},(_,i)=>i<3?44+i*6:58*Math.sqrt(Math.max(.001,1-((i-3)/12.2)**2))),24,(w,a)=>k(.75+.25*Math.sin(a*2),.9,0));b.ball(0,0,20,46,42,48,16,()=>k(.9,.9));
+ for(const e of[-1,1]){b.ball(e*74,30,30,34,38,34,36,(x,y,z)=>{const g=x*e*.5+z*.86;return g>.93?[.008,.008,.012,0,0]:g>.66?[1,.80,.26,2.6,0]:k(1.05,.9)});const u0=b.p.length/3;for(let i=0;i<=14;i++)for(let j=0;j<=6;j++){const w=i/14,q=j/6,l=Math.sin(w*Math.PI);b.v(e*(30+q*95*l),Math.sin(q*2)*14*l,-190-w*170,k(.7,.9,q*q*22));if(i&&j){const a=u0+i*7+j;b.ix.push(a-8,a-7,a-1,a-1,a-7,a)}}}
+ for(let i=0;i<10;i++){const a=i*.6283+.3,long=i%5==1,l=long?520:300,C=Math.cos(a),q=Math.sin(a);b.tube(Array.from({length:22},(_,j)=>{const w=j/21,o=24+(long?50:115)*Math.sin(w*2.2);return[C*o,q*o,50+w*l]}),Array.from({length:22},(_,j)=>{const w=j/21;return long?(w>.84?11:mix(8,3.5,w)):mix(17,1.5,Math.pow(w,.8))}),9,w=>k(.85,.9,w*w*46))}
+ const m=add(b.geo([[0,0,0,1,0,0,.6,0,1,1,1]]),mat(PROPV.replace('uniform float uTime;','uniform float uTime;uniform mat4 qM;').replace('P=o+l;n=m;','P=(qM*vec4(l,1.)).xyz;n=mat3(qM)*m;'),SQUIDF,{uniforms:{qM:ANI.qM}}));m.prey=true;
+ const N0=34,g=inst(new THREE.PlaneGeometry(2,2),N0,[['iA',4]]);for(let i=0;i<N0;i++){const a=rnd()*6.283,h=rnd()*2-1,q=Math.sqrt(1-h*h);g.attributes.iA.setXYZW(i,Math.cos(a)*q,h,Math.sin(a)*q,rnd())}g.instanceCount=N0;
+ add(g,mat(`attribute vec4 iA;varying vec2 q;varying float id;varying vec3 P;uniform float ink,uTime;uniform vec3 inkP;void main(){q=position.xy;id=iA.w;float k=1.-pow(1.-min(ink,1.),2.);vec3 c=inkP+iA.xyz*vec3(230.,120.,230.)*k*(.3+.7*id);float s=(12.+95.*k)*(.6+.8*id);vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);P=c+(r*q.x+u*q.y)*s;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec2 q;varying float id;varying vec3 P;uniform float ink;void main(){float r=length(q),n=fbm(q*1.7+id*9.+uTime*.12),k=smoothstep(1.,.3,r+(n-.5)*1.1)*.8*smoothstep(0.,.06,ink)*smoothstep(2.,1.,ink);if(k<.01)discard;vec3 v=P-uCam;float t=length(v);gl_FragColor=vec4(vec3(.010,.012,.030)*(.6+n*1.6)+vec3(.10,.06,.24)*pow(n,3.)*exp(-t/500.),k*smoothstep(4.,60.,t));}`,{uniforms:{ink:ANI.ink,inkP:ANI.inkP},p:{transparent:true,depthWrite:false}})).ink=true}
 /* The squid swims up along the last stretch: its body lies under the road, one arm carries the rest of it, the others wave around */
-function raiseSquid(Z){const K=VOL,see=[K.vent-300,L-40],b=shape(),skinc=(k,g=0,s=0)=>[.50*k,.085*k,.075*k,g,s],len=K.arm-K.squid+90,P=[],R=[],n=34;
+function raiseSquid(Z){const K={...VOL,squid:VOL.body},see=[VOL.vent+330,L-40],b=shape(),skinc=squidSkin,len=K.arm-K.squid+90,P=[],R=[],n=34;
  for(let i=0;i<=n;i++){const w=i/n,s=K.squid-90+w*len,f=frame(s),r=w<.45?mix(14,104,Math.sin(w/.45*Math.PI/2)):mix(104,80,ss(.45,1,w)),g=ground(s)===null?0:0;P.push([f.p.x,frame(Math.max(s,K.squid)).p.y-r-7+g,f.p.z]);R.push(r)}
  b.tube(P,R,40,(w,a)=>skinc(.75+.25*Math.sin(a*2),.9,0));
- const e=P[n],tip=P[6];for(const q of[-1,1]){const u0=b.p.length/3;for(let i=0;i<=24;i++)for(let j=0;j<=10;j++){const w=i/24,k=j/10,l=Math.sin(w*Math.PI),x=34+k*165*Math.pow(l,.7);b.v(tip[0]+q*x,tip[1]+R[6]+Math.sin(k*1.9)*52*l+Math.sin(w*19)*9*k*k,tip[2]-170+w*330,skinc(.85-.25*k,.9,k*k*14));if(i&&j){const a=u0+i*11+j;b.ix.push(a-12,a-11,a-1,a-1,a-11,a)}}}
+ const e=P[n],tip=P[6];for(const q of[-1,1]){const u0=b.p.length/3;for(let i=0;i<=24;i++)for(let j=0;j<=10;j++){const w=i/24,k=j/10,l=Math.sin(w*Math.PI),x=34+k*165*Math.pow(l,.7);b.v(tip[0]+q*x,tip[1]+R[6]+Math.sin(k*1.9)*52*l+Math.sin(w*19)*9*k*k,tip[2]-170+w*330,skinc(.85-.25*k,.9,k*k*34));if(i&&j){const a=u0+i*11+j;b.ix.push(a-12,a-11,a-1,a-1,a-11,a)}}}
  b.ball(e[0],e[1]-4,e[2]-50,92,80,110,18,()=>skinc(.9,.9,0));
- for(const q of[-1,1]){b.ball(e[0]+q*72,e[1]+88,e[2]+20,34,42,42,20,(x,y,z)=>{const g=-x*q*.45+z*.89;return g>.93?[.008,.008,.012,0,0]:g>.70?[1,.80,.26,1.7,0]:g>.62?[.02,.02,.03,0,0]:skinc(1.05,.9)});b.ball(e[0]+q*88,e[1]+52,e[2]+4,42,46,60,14,()=>skinc(.9,.9));}
+ for(const q of[-1,1]){b.ball(e[0]+q*72,e[1]+88,e[2]+20,34,42,42,60,(x,y,z)=>{const g=-x*q*.45+z*.89;return g>.93?[.008,.008,.012,0,0]:g>.70?[1,.80,.26,1.7,0]:g>.62?[.02,.02,.03,0,0]:skinc(1.05,.9)});b.ball(e[0]+q*88,e[1]+52,e[2]+4,42,46,60,14,()=>skinc(.9,.9));}
  // the arm under the road
  const AP=[],AR=[],s1=K.leap+128;for(let i=0;i<=120;i++){const w=i/120,s=mix(K.arm-30,s1,w),f=frame(s),r=mix(44,15,Math.pow(w,.8));AP.push([f.p.x-f.u.x*(r+5.5),f.p.y-f.u.y*(r+5.5),f.p.z-f.u.z*(r+5.5)]);AR.push(r)}
  b.tube(AP,AR,18,(w,a)=>skinc(.85,.9,0));
- for(const q of[-1,1]){const p=[],g=[],n=240;for(let i=0;i<=n;i++){const w=i/n,f=frame(mix(K.arm-60,K.leap-40,w)),k=6.2-3.6*w,o=wpos(mix(K.arm-60,K.leap-40,w),q*(f.w+14+4*Math.sin(i*.33+q)),1.5+3.6*Math.sin(i*.41+q*2));p.push([o.x,o.y,o.z]);g.push(k);
-   if(i%2&&i>3&&i<n-3){const t=o.addScaledVector(f.r,-q*k*.75).addScaledVector(f.u,k*.45);b.ball(t.x,t.y,t.z,k*.34,k*.34,k*.34,4,()=>[1.,.62,.55,.95,0])}}b.tube(p,g,10,(w,a)=>skinc(.8+.2*Math.sin(a),.9,0))}
+ for(const q of[-1,1]){const p=[],g=[],n=240;for(let i=0;i<=n;i++){const w=i/n,f=frame(mix(K.arm-60,K.leap-40,w)),k=6.2-3.6*w,o=wpos(mix(K.arm-60,K.leap-40,w),q*(f.w+17+4*Math.sin(i*.33+q)),1.5+3.6*Math.sin(i*.41+q*2));p.push([o.x,o.y,o.z]);g.push(k);
+   if(i%2&&i>3&&i<n-3){const t=o.addScaledVector(f.r,-q*k*.75).addScaledVector(f.u,k*.45);b.ball(t.x,t.y,t.z,k*.34,k*.34,k*.34,4,()=>[1.,.62,.55,.97,3.2])}}b.tube(p,g,10,(w,a)=>skinc(.8+.2*Math.sin(a),.9,3.2))}
  // suckers on both sides of it
  for(let i=2;i<118;i++){const f=frame(mix(K.arm-30,s1,i/120)),r=AR[i];for(const q of[-1,1])b.ball(AP[i][0]+f.r.x*q*r*.96,AP[i][1]+f.r.y*q*r*.96+1,AP[i][2]+f.r.z*q*r*.96,r*.24,r*.24,r*.24,5,()=>[1.,.62,.55,.75,0])}
  // seven free arms and two long tentacles, kept away from the road
  const O=[e[0],e[1]-10,e[2]-130];[[-.9,.10,900],[-.55,-.35,850],[-.15,-.62,900],[.35,-.72,800],[.85,-.55,760],[-1.25,.35,820],[-1.5,-.25,760],[-.75,.62,1300],[.15,-.95,1250]].forEach(([yaw,pit,l],k)=>{const Q=[],q=[];let y=yaw,t=pit,x=O[0]+Math.sin(yaw)*50,Y=O[1]+Math.sin(pit)*45,z=O[2];for(let i=0;i<=30;i++){const w=i/30;Q.push([x,Y,z]);q.push(l>1000?(w>.82?17*Math.sin((w-.82)/.18*Math.PI)+3:mix(17,6,w)):mix(38,2.5,Math.pow(w,.8)));y+=(yaw<0?-1:1)*(.012+.075*w*w)*(k%2?1:.7);t+=Math.sin(w*6+k)*.045-(yaw>.1?.01:0);x+=Math.sin(y)*Math.cos(t)*l/30;Y+=Math.sin(t)*l/30;z-=Math.cos(y)*Math.cos(t)*l/30}
-  b.tube(Q,q,12,(w,a)=>skinc(.8+.2*Math.sin(a),.9,w*w*34))});
- Z(add(b.geo([[0,0,0,1,0,0,.3,0,1,1,1]]),mat(PROPV,`varying vec3 P,n,al;varying float gl,ph;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float f=vn(P.xz*.11+P.y*.07),sp=smoothstep(.62,.80,vn(P.xz*.22+P.yy*.17)),wave=pow(.5+.5*sin(P.z*.012+P.x*.010-uTime*2.2),4.),big=smoothstep(.55,.72,vn(P.xz*.035+P.y*.03+uTime*.05));
-  vec3 c=lit(al*(.25+.75*f)*mix(.8,.55,sp),m,P,v,t);float skin=step(.6,gl)*step(gl,.95);c+=skin*(vec3(.06,.85,1.05)*sp*(.10+1.15*wave)+vec3(.95,.12,.55)*big*(.05+.22*wave))*(.25+.75*uDp);c+=(1.-skin)*al*gl*(.4+.6*uDp);c+=water(vec3(0.,1.,0.))*.22*pow(1.-max(dot(-v,m),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`)),...see)}
-// where the camera is on the lap decides how deep the water looks, and which animals have to be drawn
-function sea(){const K=VOL,s=mod(S.s-8),o=D.look,wh=ss(K.mouth+20,K.mouth+190,s)*(1-ss(K.up+190,K.up+300,s)),out=cp.y>SEA&&(s>K.leap||s<600)?1:0,dp=s<K.up+200?ss(K.cliff-60,K.mouth,s)*.60:1-ss(K.squid+250,K.leap-250,s),beat=t=>Math.exp(-(((t-.10)/.055)**2))+.7*Math.exp(-(((t-.34)/.07)**2)),d=wh>.5?1:dp;
- U.uWh.value=wh;U.uOut.value=out;U.uDp.value=d;U.uBeat.value=beat(time*1.15%1);const k=1-ss(0,.85,d);U.uLt.value.set(...o.light).multiplyScalar((.03+.97*k)*(1-wh));U.uAm.value.set(mix(mix(.16,o.amb[0],k),1.5,wh),mix(mix(.32,o.amb[1],k),.75,wh),mix(mix(.50,o.amb[2],k),.70,wh));
- for(const m of WORLDS[MAP]?.made||[])if(m.zone){const[a,b]=m.zone;m.visible=mod(s-a)<=mod(b-a)||b-a>=L}}
+  b.tube(Q,q,12,(w,a)=>skinc(.8+.2*Math.sin(a),.9,w*w*60))});
+ Z(add(b.geo([[0,0,0,1,0,0,.3,0,1,1,1]]),mat(PROPV.replace('uniform float uTime;','uniform float uTime;uniform vec3 dock;').replace('vec3 o=iA.xyz;','vec3 o=iA.xyz+dock;o.y+=sin(uTime*3.4)*1.6;'),SQUIDF,{uniforms:{dock:ANI.dock}})),...see)}
+// where you are on the lap decides how deep the water looks, where the animals are and which of them have to be drawn
+const WSIZE=.62;
+function sea(){const K=VOL,s=mod(S.s-8),d=mod(S.s)-K.mouth,o=D.look,v=ANI,wh=ss(K.hole-25,K.hole+70,s)*(1-ss(K.mouth-170,K.mouth+20,s)),air=s>K.leap||s<600||s>K.cliff-60&&s<K.hole+60,out=cp.y>SEA&&air?1:0,dp=s<K.hole?0:1-ss(K.body+300,K.leap-250,s),beat=t=>Math.exp(-(((t-.10)/.055)**2))+.7*Math.exp(-(((t-.34)/.07)**2));
+ U.uWh.value=wh;U.uOut.value=out;U.uDp.value=dp;const fast=1.05+.7*ss(K.in,K.mouth,s);v.pulse=((v.pulse||0)+Math.min(.1,Math.max(0,time-(v.t||0)))*fast)%1;v.t=time;U.uBeat.value=beat(v.pulse);const k=1-ss(0,.85,dp),dk=s>K.hole-30&&s<K.hole+400?0:k;U.uLt.value.set(...o.light).multiplyScalar((.03+.97*dk)*(1-wh));U.uAm.value.set(mix(mix(.16,o.amb[0],k),1.5,wh),mix(mix(.32,o.amb[1],k),.75,wh),mix(mix(.50,o.amb[2],k),.70,wh));
+ // the whale: comes up to breathe while you race over the last part of the reef, and swims away over your head after its attack
+ const put=(M,x,y,z,q)=>M.value.set(0,0,q,x, 0,q,0,y, -q,0,0,z, 0,0,0,1),before=s<K.hole+40&&s>K.r2+350,after=d>40&&d<2300,up=ss(K.r3-150,K.cliff-230,s);v.ho.value=before&&up>.97?1:0;v.up=before?up:0;
+ if(before){v.wA.value=mix(.8,.22,up);put(v.wM,HOLE[0]-300*WSIZE,SEA+40-386*WSIZE-(1-up)*330,HOLE[1],WSIZE)}
+ else if(after){const m=frame(K.mouth).p,a=mix(-170,2100,ss(60,1500,d));v.wA.value=1;put(v.wM,m.x-Math.min(d,620)-a+154*WSIZE,m.y-60+mix(-10,95,ss(0,200,d))+230*ss(500,1500,d),m.z+40*ss(0,400,d),WSIZE)}
+ v.jaw.value=ss(K.mouth-1000,K.mouth-480,s);
+ // its prey: hangs in front of the mouth, gets away in a cloud of ink, and circles over the vents later on
+ const prey=d>-1100&&d<1500||s>K.down+500&&s<K.vent+380,Q=v.qM.value;if(prey){const m=frame(K.mouth).p,f=ss(-90,560,d),g=f*f;if(d<1500&&s<K.down+500){const b=Math.sin(time*1.3)*8;Q.makeRotationFromEuler(new THREE.Euler(.10+.35*f,Math.PI/2+.25*Math.sin(time*.7)*(1-f)-.7*f,0));Q.setPosition(m.x-450-1000*g,m.y+48+b+330*g,m.z-20+420*g)}
+  else{const c=frame(K.vent+60).p,a=time*.32;Q.makeRotationFromEuler(new THREE.Euler(0,-a,.3));Q.setPosition(c.x+Math.cos(a)*330,c.y+190+Math.sin(time*.8)*20,c.z+Math.sin(a)*330)}
+  v.ink.value=d<1500?Math.max(0,(d+70)/520):0;v.inkP.value.set(m.x-470,m.y+85,m.z-10)}
+ const dq=1-ss(K.vent+640,K.squid+45,s);v.dock.value.set(-420*dq,-250*dq*dq,-520*dq);if(s>K.leap+140)v.dock.value.y=-160*ss(K.leap+140,K.leap+420,s);
+ for(const m of WORLDS[MAP]?.made||[]){if(m.whale)m.visible=before||after;else if(m.prey)m.visible=prey;else if(m.ink)m.visible=d>-70&&d<1100;else if(m.zone){const[a,b]=m.zone;m.visible=mod(s-a)<=mod(b-a)||b-a>=L}}}
+// the road stays still, but the camera feels the animal swim: long strokes in the whale, a lunge when it attacks, and the pull of the squid
+function sway(){if(calm)return;const K=VOL,s=mod(S.s),a=ss(K.in-60,K.in+200,s)*(1-ss(K.mouth-60,K.mouth+60,s)),l=ss(K.mouth-620,K.mouth-420,s)*(1-ss(K.mouth-120,K.mouth+30,s)),b=ss(K.body+80,K.body+350,s)*(1-ss(K.leap-300,K.leap-60,s)),w=time*1.9,q=(time*.62)%1,st=Math.exp(-q*3.2)*ss(0,.12,q);
+ cam.rotateZ(a*(.12*Math.sin(w*.5)+.03*Math.sin(w*1.3))+b*.085*Math.sin(time*1.25));cam.rotateX(a*(.032*Math.sin(w)-.012)+l*(-.035+.012*Math.sin(time*31))+b*(.050*st-.012));cam.fov+=l*7+b*st*6}
 // switch to a map; it is built the first time and kept after that
 function setMap(k){if(!MAPS[k])k=0;const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
  if(w){for(const m of w.made)m.visible=true;({D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR}=w)}else{layTrack(k);made=[];U.LEN.value=L;raiseWorld();WORLDS[k]={D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR,made};made=null}
@@ -832,6 +866,7 @@ function burst(to,type,f0,f1,q,dur,vol,wait=0){const{ac}=snd,t=ac.currentTime+wa
 const SFX={
  heart:o=>{tone(o,'sine',62,38,.16,1);tone(o,'sine',54,34,.2,.7,.24)},
  whale:o=>{tone(o,'sine',150,290,1.1,.35);tone(o,'triangle',290,110,1.6,.3,1);tone(o,'sine',75,48,2.4,.6)},
+ roar:o=>{tone(o,'sawtooth',70,38,1.5,.35);tone(o,'sine',95,30,1.8,.8);burst(o,'lowpass',420,120,1.6,.7,.8)},
  splash:o=>{burst(o,'bandpass',900,260,.5,.8,1.3);burst(o,'highpass',3500,1200,.5,.6,.5,.05)},
  gun:o=>{burst(o,'bandpass',2100,600,.8,.085,1.1);tone(o,'square',210,75,.07,.3)},
  rocket:o=>{burst(o,'bandpass',500,2600,.7,.75,.7);tone(o,'sawtooth',150,55,.5,.25)},
@@ -879,7 +914,7 @@ function sfx(name,from,x){if(!snd||race.mode=='demo'||snd.live>70)return;const t
 // the sounds that never stop, and events that are easiest to spot by comparing with the previous frame
 const was={};
 // under water you hear the animals: a call before the whale swallows you, its heart from the inside, and a splash at the surface
-let sea0=null;function seaSounds(){const K=VOL,s=S.s,o=U.uOut.value,b=time*1.15%1,z={s,o,b};if(sea0&&race.mode!='demo'){if(sea0.s<K.cliff+80&&s>=K.cliff+80&&s-sea0.s<200){sfx('whale');say('Something is coming up...')}if(U.uWh.value>.5&&b<sea0.b)sfx('heart');if(o!=sea0.o)sfx('splash')}sea0=z}
+let sea0=null;function seaSounds(){const K=VOL,s=S.s,o=U.uOut.value,b=ANI.pulse||0,z={s,o,b};if(sea0&&race.mode!='demo'){const at=x=>sea0.s<x&&s>=x&&s-sea0.s<200;if(at(K.r3+140)){sfx('whale');say('It comes up to breathe. Aim for the blowhole!')}if(at(K.hole+30))sfx('whale');if(at(K.mouth-640)){sfx('roar');say('It attacks!')}if(at(K.mouth-60))sfx('lift');if(at(K.squid-150))say('Jump onto the squid!');if(U.uWh.value>.5&&b<sea0.b)sfx('heart');if(o!=sea0.o)sfx('splash')}sea0=z}
 function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();const q=snd.set,on=race.mode!='demo',v=S.v,b=S.boost,dead=S.dead>0,quiet=race.mode=='done'?.35:1;q(snd.mixer.gain,1.1*quiet,.3);
  // the engine sits in the background at a steady speed and comes forward when you accelerate or brake
  const pull=Math.abs(v-(was.v??v))/Math.max(dt,.004);was.v=v;was.load=mix(was.load||0,clamp(pull/70,0,1),1-Math.exp(-dt*5));const idle=race.mode=='count'?5*Math.sin(time*7)+8:0;
@@ -1128,8 +1163,8 @@ function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
   for(let i=0;i<26;i++){const sp=.30+.22*((i*.618)%1),t=(time*sp+i*.377)%1,x=((i*.7548)%1)*q.len,w=(((i*.5698)%1)*2-1)*q.r,f=cell(q.s+x),tw=i*2.4,len=46+26*((i*.29)%1),e=Math.sin(t*Math.PI)*far*(.030+.026*((i*.81)%1));let a=null;
    for(let j=0;j<=8;j++){const h=base+t*105+j*len/8,c=tw+h*.062+time*.9,o=3+1.6*Math.sin(tw+j*.4),b=f.p.clone().addScaledVector(f.r,q.u+w+Math.cos(c)*o).addScaledVector(f.t,Math.sin(c)*o*1.5).addScaledVector(f.u,h),g=e*Math.sin((j-.5)/8*Math.PI);if(a)beam(a,b,.75+.75*j/8,g,g*1.03,g*1.08);a=b}}}
  if(D.abyss){const wh=U.uWh.value,out=U.uOut.value,dp=U.uDp.value;
-  // bubbles rush out of the blowhole
-  if(Math.hypot(cp.x-HOLE[0],cp.z-HOLE[1])<700&&S.s>VOL.heart&&S.s<VOL.down)for(let i=0;i<130;i++){const t=(time*(.5+.5*((i*.618)%1))+i*.377)%1,c=i*2.4+t*3,o=(4+30*((i*.5698)%1))*(1+t*1.6),y=190+t*430,b=V(HOLE[0]+Math.cos(c)*o,y,HOLE[1]+Math.sin(c)*o),e=(1-t)*Math.min(1,t*9)*.55;beam(b,b.clone().setY(y+5+7*((i*.29)%1)),.35+.5*((i*.81)%1),.8*e,1.7*e,1.9*e)}
+  // the whale breathes out: a fountain that everybody can see from the reef
+  const br=ss(.8,1,ANI.up||0);if(br>0&&S.s<VOL.hole-30)for(let i=0;i<120;i++){const t=(time*(.42+.2*((i*.618)%1))+i*.377)%1,c=i*2.4,o=5+(10+34*((i*.5698)%1))*t,y=SEA+38+br*(300*t-235*t*t)*(.65+.35*((i*.29)%1)),b=V(HOLE[0]+Math.cos(c)*o,y,HOLE[1]+Math.sin(c)*o),e=br*(1-t)*Math.min(1,t*9)*.5;beam(b,b.clone().setY(y+9*(1-t)+2),.7+2.4*t,1.1*e,1.4*e,1.5*e)}
   // shafts of sunlight in the shallows
   const k=(1-ss(0,.45,dp))*(1-wh)*(1-out);if(k>.02)for(let i=0;i<22;i++){const f=cell(S.s+((i*61.8-S.s)%620+620)%620-20),e=k*(.022+.020*Math.sin(time*.5+i*2.1)),q=f.p.clone().addScaledVector(f.r,((i*.5698)%1-.5)*300);if(e<=0)continue;beam(V(q.x-34,SEA-75-50,q.z-36),V(q.x+16,SEA-2,q.z+16),5+9*((i*.29)%1),e*.7,e*1.5,e*1.5)}
   // bubbles from everybody's engines
@@ -1204,6 +1239,7 @@ function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
   c.h=x<1?j.lip*(1-x)+Math.sin(Math.min(1,x)*Math.PI)*5:Math.max(0,c.h-14*dt);c.vh=-9;to=0;
   if(x>=1||x<-.5||inGap(c.s)!==j){c.h=ground(c.s)||0;c.vh=0;c.air=null;c.v*=.985;c.shake=Math.max(c.shake,.7);sfx('land',c,.8)}}
  else{if(!c.fall)for(const q of AIR)if(q.j===c.air){const d=c.s-q.s;if(d>0&&d<q.len&&Math.abs(c.u-q.u)<q.r+1.5){const k=c.v*dt/q.len;c.vh+=q.lift*k;c.v+=q.push*k;if(c.wind!==q){c.wind=q;sfx('lift',c);if(c===S)say(D.abyss?'Vent boost!':'Hot air!')}}}
+  if(c.air.pull&&!c.fall)c.u*=Math.exp(-dt*.5); // the whale breathes in
   c.vh-=c.air.g*dt;c.h+=c.vh*dt;const w=cell(c.s).w,out=Math.abs(c.u)>w+2.5;
   if(!c.fall){if(g!==null&&c.h<=g){if(out)c.fall=1;else if(c.h>g-3.5){const k=clamp(-c.vh/33,.4,1);c.h=g;c.vh=0;c.air=null;c.oops=0;c.shake=Math.max(c.shake,k);c.v*=.985;sfx('land',c,k);
      if(Math.abs(wrap(c.s-S.s))<250)for(let i=0;i<10+k*14;i++)bits.push({p:wpos(c.s-3+Math.random()*4,c.u+(Math.random()-.5)*5,.3),v:cell(c.s).t.clone().multiplyScalar(c.v*(.3+Math.random()*.4)).addScaledVector(cell(c.s).r,(Math.random()-.5)*50).addScaledVector(cell(c.s).u,Math.random()*22),l:.25+Math.random()*.35,col:[8,3.4,.8]})}
@@ -1251,7 +1287,7 @@ function pose(dt){if(first){EYE.look=S.yaw;EYE.v=S.v;EYE.h=EYE.l=S.h;EYE.a=0}con
  if(nose){cp.copy(pos).addScaledVector(fw,5.9).addScaledVector(up,.35);cu.copy(up);look.copy(cp).add(fw)}
  else{cp.copy(g.p).addScaledVector(g.r,S.u*.84).addScaledVector(g.u,4.5+lift+EYE.a*2.2);cu.lerp(g.u.clone().addScaledVector(g.r,S.roll*.16),k).normalize();const a=frame(S.s+26);look.copy(a.p).addScaledVector(a.r,S.u*.7+EYE.look*9).addScaledVector(a.u,1.7+EYE.l)}
  if(!calm){const q=S.boost*.035+sp*.012,z=S.shake*.16;cp.addScaledVector(rr,(Math.random()-.5)*q+Math.sin(time*47)*z).addScaledVector(up,(Math.random()-.5)*q+Math.sin(time*61)*z)}
- const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=ss(330,80,cp.y);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();
+ const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);if(D.abyss)sway();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=ss(330,80,cp.y);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();
  // nearest monoliths, favouring those ahead
  const a=V().subVectors(look,cp).normalize();for(const b of boxes){const x=b.a[0]-cp.x,y=b.a[2]-cp.z,l=Math.hypot(x,y);b.d=l-b.r-(x*a.x+y*a.z)*.45}
  boxes.sort((x,y)=>x.d-y.d);for(let i=0;i<NB;i++){U.uA.value[i].fromArray(boxes[i].a);U.uBx.value[i].fromArray(boxes[i].b)}
@@ -1302,7 +1338,7 @@ function tick(now){requestAnimationFrame(tick);const gap=now-last,raw=Math.min(2
 addEventListener('resize',size);
 let q0=1;try{q0=+(localStorage.getItem('overheat-q')??1)}catch(_){ }if(![0,1,2].includes(q0))q0=1;$('q').value=q0;setQ(q0);try{const m=JSON.parse(localStorage.getItem('overheat-bots'));if(Array.isArray(m)&&m.length==4&&m.every(x=>Number.isInteger(x)&&x>=0)&&m.reduce((a,b)=>a+b)<=MAXBOTS)mix4=m}catch(_){ }try{const[a,l]=JSON.parse(localStorage.getItem('overheat-load'));if(Array.isArray(l)){armed=NET.mine=!!a;myLoad=[...new Set(l.map(k=>k=='mine'?'pulse':k))].filter(k=>k in WEAPONS).slice(0,SLOTS)}}catch(_){ }drawLoad();drawMix();lineUp(150);
 NET.init();
-window.__t={scene,NET,advance,BOTS,MAPS,setMap,get MAP(){return MAP},get JUMPS(){return JUMPS},get PADS(){return PADS},get AIR(){return AIR},get curve(){return curve},ground,safe,fly,compose,tune,rng,riff,DRUMS,RHY,soundTick,sfx,SFX,get snd(){return snd},arm,fire,launch,hurt,drawSlots,get shots(){return shots},get rings(){return rings},pulse,findLock,WEAPONS,setArmed(a){armed=NET.mine=a},get RS(){return RS},SKILL,get cars(){return cars},setMix(m){mix4=m;drawMix()},lineUp,rank,total,race,hud,frame,get SPIN(){return SPIN},S,get L(){return L},get F(){return F},get boxes(){return boxes},W,drive,set(o){Object.assign(S,o);first=true;for(const c of cars)c.trail.clear()},shot(n=3){for(let i=0;i<n;i++){time+=1/60;drive(1/60);pose(1/60);render(1/60)}},pose,R,setQ};
+window.__t={scene,ANI,get VOL(){return VOL},NET,advance,BOTS,MAPS,setMap,get MAP(){return MAP},get JUMPS(){return JUMPS},get PADS(){return PADS},get AIR(){return AIR},get curve(){return curve},ground,safe,fly,compose,tune,rng,riff,DRUMS,RHY,soundTick,sfx,SFX,get snd(){return snd},arm,fire,launch,hurt,drawSlots,get shots(){return shots},get rings(){return rings},pulse,findLock,WEAPONS,setArmed(a){armed=NET.mine=a},get RS(){return RS},SKILL,get cars(){return cars},setMix(m){mix4=m;drawMix()},lineUp,rank,total,race,hud,frame,get SPIN(){return SPIN},S,get L(){return L},get F(){return F},get boxes(){return boxes},W,drive,set(o){Object.assign(S,o);first=true;for(const c of cars)c.trail.clear()},shot(n=3){for(let i=0;i<n;i++){time+=1/60;drive(1/60);pose(1/60);render(1/60)}},pose,R,setQ};
 $('msg').textContent=touchUser?'Hold the left or right side of the screen to steer. The throttle is automatic.':'Steer with the arrow keys or WASD. Hold Shift or Space to boost; keep holding when it is empty to overboost, which costs health. At the jumps, take off straight and keep steering in the air: miss the landing and you fall. C switches camera, R restarts a solo race, Esc leaves a race together, M mutes, N turns off the music. Weapons: F or left mouse to fire, Q and E to switch, X or right mouse to launch your armour.';$('go').hidden=$('grid').hidden=$('arms').hidden=$('maps').hidden=false;drawMaps();
 if(!/[#]test/.test(location.hash))requestAnimationFrame(t=>{last=t;requestAnimationFrame(tick)});
 }
