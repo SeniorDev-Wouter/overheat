@@ -114,9 +114,9 @@ const MAPS=[
  startWide:[[0,22],[60,22],[400,12],[1130,12]],loops:{7:[[70,112,44]]},loopCorner:{12:80},rolls:[[9,10,-1],[15,16,1]],spins:[[-1,420,-1,1120,1]],
  jumps:[[null,1165,100,45,2.5,4.5,.85],[null,5450,130,50,3,6,1.1],[null,7420,125,50,3,5.5,1],[null,8625,105,45,2.5,4.5,.85],[null,11180,380,80,8,20,2.4]],air:[],
  look:{sun:[.16,.15,.95],h:[[.30,.105,.12],[1.25,.36,.10],[.05,.115,.14],[.42,.17,.13],[.006,.045,.066],[1.3,.42,.12]],light:[1,1,1],amb:[1,1,1],rails:[[.10,1.15,1.35],[1.7,.27,.05]],gate:[2.9,2.3,1.8],rays:[1,.72,.5],dust:[1.3,.75,.45]}},
-{name:'Vertigo',text:'Polar night. Six loops, slippery ice, and long stretches upside down with the others racing overhead.',start:[0,60,-400],flipBank:true,slip:1,
+{name:'Vertigo',text:'Polar night. Slippery ice, long stretches upside down, and ten loops, four of them so close together that you race side by side.',start:[0,60,-400],flipBank:true,slip:1,
  corners:[[0,560,62,140,17],[1200,560,66,135,16],[1200,-240,58,130,18],[640,-240,58,130,18],[640,-1040,98,130,17],[0,-1040,114,130,18],[0,560,112,140,17],[800,560,116,130,16],[800,-640,124,150,14],[0,-640,60,125,20]],
- startWide:[[0,22],[60,22],[420,16]],loops:{1:[[45,68,42],[40,68,-42],[40,68,42]],4:[[90,82,44]],7:[[60,112,48]]},loopCorner:{8:92},rolls:[],
+ startWide:[[0,22],[60,22],[420,16]],loops:{1:[[45,68,42],[40,68,-42],[40,68,42]],4:[[90,82,44]],7:[[60,112,48],[200,75,-28,4]]},loopCorner:{8:92},rolls:[],
  spins:[[3,120,3,430,1],[5,250,5,520,.5],[6,330,6,600,.5]],
  jumps:[[null,470,90,45,2.5,4,.85],[2,75,75,40,2,3.5,.75]],air:[],
  look:{sun:[-.42,.40,.80],h:[[.030,.085,.125],[.10,.20,.30],[.010,.034,.070],[.03,.07,.13],[.002,.008,.024],[.10,.18,.28]],light:[.30,1.05,3.6],amb:[.55,.95,1.5],rails:[[.08,1.45,.95],[.85,.25,1.75]],gate:[1.7,2.6,3.2],rays:[.25,.4,.55],dust:[.8,1.05,1.3]}},
@@ -136,7 +136,7 @@ const at=i=>F[(i%N+N)%N],WORLDS=[];
 // One heavy gravity for every jump; only the leap into the whale and the flight out of the volcano follow a curve of their own.
 // The ramp is as steep as the take-off needs
 const GR=50;
-function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],rolls=[],from={},to={};seed=7;ref=[];F=[];boxes=[];
+function layTrack(k){D=MAPS[k];let marks={},side=null;const n=D.corners.length,wkeys=[],rolls=[],from={},to={};seed=7;ref=[];F=[];boxes=[];
  curve=(()=>{const P=[],put=(p,q)=>{P.push(p);ref.push(q||null)};
  const dir=(p,q)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/l,(q[1]-p[1])/l]};
  // teardrop loop heading along u, turning by t radians, moving "shift" metres sideways
@@ -155,7 +155,12 @@ function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],ro
   if(i==n-1){line(e,S0,a.y1,D.start[1]);return}
   const b=A[i+1];if(!D.loops[i]){line(e,b.o[0],a.y1,b.y);return}
   // one or more loops in a row: each starts where the last one ended, including its sideways shift
-  const u=dir(e,b.o[0]);let off=0;for(const[gap,LR,shift]of D.loops[i]){const q=[e[0]+u[0]*gap,e[1]+u[1]*gap],o=loop(u,0,shift,LR),f=o[o.length-1],al=f[0]*u[0]+f[1]*u[1],sx=-u[1]*off,sz=u[0]*off;
+  const u=dir(e,b.o[0]);let off=0;for(const[gap,LR,shift,turns]of D.loops[i]){
+   // a tight coil: the sideways speed is the same all the way through, and every loop comes back to where it began, so each lies exactly one road's width next to the last. It eases in before the first and out after the last
+   if(turns){const o0=off,v=shift/(2.4*Math.PI*LR),E=110,ref=V(-u[1],0,u[0]),pt=(a,y,x)=>put(V(e[0]+u[0]*(gap+a)-u[1]*(o0+x),A[i].y1+y,e[1]+u[1]*(gap+a)+u[0]*(o0+x)),ref.clone()),x0=v*E/2,M=600*turns;let a=0,y=0;const i0=P.length;wkeys.push([i0,13]);
+    for(let d=E;d>0;d-=22)pt(-d,0,v*(E-d)**2/2/E);pt(0,0,x0);for(let j=0;j<M;j++){const th=(j+.5)/600*Math.PI*2,l=LR*(1+.2*Math.cos(2*th))*Math.PI*2/600;a+=Math.cos(th)*l;y+=Math.sin(th)*l;if((j+1)%25==0)pt(a,y,x0+shift*(j+1)/600)}
+    const o1=x0*2+shift*turns;for(let d=22;d<=E;d+=22)pt(a+d,0,o1-v*(E-d)**2/2/E);off+=o1;wkeys.push([P.length-1,13]);side=[i0+5,P.length-6];e=[e[0]+u[0]*(gap+a+E),e[1]+u[1]*(gap+a+E)];continue}
+const q=[e[0]+u[0]*gap,e[1]+u[1]*gap],o=loop(u,0,shift,LR),f=o[o.length-1],al=f[0]*u[0]+f[1]*u[1],sx=-u[1]*off,sz=u[0]*off;
    put(V(e[0]+u[0]*gap/2+sx,a.y,e[1]+u[1]*gap/2+sz));wkeys.push([P.length,13]);for(const g of o)put(V(q[0]+g[0]+sx,a.y+g[2],q[1]+g[1]+sz),V(g[3][0],0,g[3][1]));wkeys.push([P.length-1,13]);e=[q[0]+u[0]*al,q[1]+u[1]*al];off+=shift}
   line(e,b.o[0],a.y,b.y,off)});
  return new THREE.CatmullRomCurve3(P,true,'centripetal')})();
@@ -184,6 +189,7 @@ function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],ro
  // boost pads are spread evenly, but never on a ramp or a gap
  PADS=[...Array(9)].map((_,i)=>{let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50))c+=20;return c});
  VOL=D.volcano?[after('circle',0),after('down',-90)]:D.abyss?Object.fromEntries(Object.keys(marks).map(k=>[k,after(k,0)])):null;
+ if(side)VOL={side:side.map(atPoint)};
  if(D.volcano)VOL.slab={k0,k1,st:L/N,s0:k0/N*L,s1:k1/N*L};
  buildings()}
 /* In Abyss the road lies in and on animals that swim. RID holds how they move right now: a wave that runs through the body, and the place of the squid while it isn't under the jump yet.
@@ -209,7 +215,7 @@ const ground=s=>{s=mod(s);for(const j of JUMPS){if(s>=j.a-.01&&s<j.e-.01)return 
 const slope=s=>{s=mod(s);for(const j of JUMPS)if(s>j.r0&&s<j.a)return 2*j.lip*(s-j.r0)/(j.a-j.r0)**2;return 0};
 // the first safe place to come back when you go down in or right before a gap
 const safe=s=>{const m=mod(s),j=JUMPS.find(j=>m>j.r0-5&&m<j.e+5);return j?s+j.e+15-m:s};
-const noGate=s=>{s=mod(s);return JUMPS.some(j=>s>j.r0-5&&s<j.ng||s+L<j.ng)};
+const noGate=s=>{s=mod(s);const q=VOL?.side;return !!q&&s>q[0]-40&&s<q[1]+40||JUMPS.some(j=>s>j.r0-5&&s<j.ng||s+L<j.ng)};
 
 /* ---------- Monoliths: drawn as meshes and also traced as boxes ---------- */
 const addBox=(x,y,z,c,s,hx,hy,hz)=>boxes.push({a:[x,y,z,hx],b:[c,s,hy,hz],r:Math.hypot(hx,hz)});
@@ -229,7 +235,7 @@ for(let s=1500;s<L-250;s+=610){const f=frame(s),y=Math.atan2(f.t.x,f.t.z),c=Math
 
 /* ---------- Shared GLSL: sky, materials and the ray tracer ---------- */
 const NB=32, NR=5, SUN=V(.16,.15,.95).normalize(),NJ=12;
-const U={uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uCo:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
+const U={uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uCo:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uTw:{value:new THREE.Vector2(-1,-1)},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
 const RIDE=`uniform vec4 uRa,uRb,uCo;uniform vec3 uWv;uniform vec4 uWp;uniform mat4 uRM;
 vec3 whip(float s){float d=uWp.z-s,w=uWp.x*smoothstep(40.,720.,d)*(1.-smoothstep(860.,900.,d));return w*vec3(95.*sin(uWp.y-d*.0062),62.*sin(uWp.y*.77-d*.0071+1.),0.);}
 float wvA(float s){return uWv.x*smoothstep(uRa.x,uRa.x+350.,s)*(1.-smoothstep(uRa.y-500.,uRa.y-90.,s))+uWv.y*smoothstep(uRa.z,uRa.z+500.,s)*(1.-smoothstep(uRa.w-500.,uRa.w-120.,s));}
@@ -241,7 +247,7 @@ precision highp float;precision highp int;
 uniform float uTime,uFr,uBoost,uBR[${NR}];uniform vec3 uCB[${NR}],uCL[${NR}];uniform mat4 uSR[${NR}];uniform int uQ,uNB,uRv;uniform vec3 uSun,uCam;uniform vec4 uA[${NB}],uBx[${NB}];uniform mat4 uSI;
 float W=${W.toFixed(1)},Ws=0.;const float WH=${WH.toFixed(2)};uniform float LEN,G,uPad[9];uniform int uMap;uniform vec4 uJ[${NJ}];uniform float uIn,uDp,uWh,uOut,uBeat,uFar;uniform vec3 uH[6],uLt,uAm,uRG[2],uGC;
 bool gapAt(float s){s=mod(s,LEN);for(int i=0;i<${NJ};i++)if(s>uJ[i].y&&s<uJ[i].z)return true;return false;}
-bool noGate(float s){s=mod(s,LEN);for(int i=0;i<${NJ};i++)if(s>uJ[i].x-5.&&s<uJ[i].w||s+LEN<uJ[i].w)return true;return false;}
+uniform vec2 uTw;bool noGate(float s){s=mod(s,LEN);if(s>uTw.x&&s<uTw.y)return true;for(int i=0;i<${NJ};i++)if(s>uJ[i].x-5.&&s<uJ[i].w||s+LEN<uJ[i].w)return true;return false;}
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -766,10 +772,10 @@ function drawEruption(dt){const q=ERU,V9=VOL.slab,s=mod(S.s),E=q.E,vy=(cp.y-(q.c
  if(q.vis>0&&Math.hypot(cp.x,cp.z)<560)for(let i=0;i<70;i++){const a=i*2.4,r=26+175*Math.sqrt((i*.5698)%1),H=560,y=cp.y-H/2+((((i*.618)%1)*H-cp.y+time*(14+20*((i*.29)%1)))%H+H)%H,b=V(cp.x*.5+Math.cos(a)*r,y,cp.z*.5+Math.sin(a)*r),e=ss(H/2,H/3,Math.abs(y-cp.y))*(y<900?1:0)*(.35+.65*E);beam(b,b.clone().setY(y+1.5+Math.abs(vy)*.035),.14+.12*((i*.755)%1),6*e,1.8*e,.3*e)}
  // big lumps of lava fly far out of the crater. They never come near the road
  if(E>.25&&q.T<9){for(let i=0;i<22;i++){const t=q.T-.75-i*.09;if(t<0)continue;const a=Math.atan2(q.d.z,q.d.x)+(i%2?1:-1)*(.62+2.3*((i*.618)%1)),v=70+95*((i*.5698)%1),w=250+130*((i*.29)%1),at=t=>V(Math.cos(a)*(150+v*t),430+w*t-46*t*t,Math.sin(a)*(150+v*t));let p=null;if(at(t).y<150)continue;for(let n=0;n<=5;n++){const b=at(Math.max(0,t-n*.13)),e=(1-n/6)*(1-n/6);if(p)beam(p,b,3.6*(1-n*.13)+1,5*e,1.35*e,.16*e);p=b}}}}
-function setMap(k){if(!MAPS[k])k=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();LIFT=null;U.uCo.value.set(1e6,1e6+1,1e6+2,0);U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
+function setMap(k){if(!MAPS[k])k=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();LIFT=null;U.uTw.value.set(-1,-1);U.uCo.value.set(1e6,1e6+1,1e6+2,0);U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
  if(w){for(const m of w.made)m.visible=true;({D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR}=w)}else{layTrack(k);made=[];U.LEN.value=L;raiseWorld();WORLDS[k]={D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR,made};made=null}
  MAP=k;U.uMap.value=k;U.LEN.value=L;U.G.value=G;const o=D.look;SUN.set(...o.sun).normalize();o.h.forEach((c,i)=>U.uH.value[i].set(...c));U.uLt.value.set(...o.light);U.uAm.value.set(...o.amb);o.rails.forEach((c,i)=>U.uRG.value[i].set(...c));U.uGC.value.set(...o.gate);
- for(let i=0;i<NJ;i++){const j=JUMPS[i];U.uJ.value[i].set(...(j?[j.r0,j.a,j.e,j.ng]:[-9,-9,-9,-9]))}U.uPad.value=[...PADS];nBox();if(!w)warm=WORLDS[k]}
+ for(let i=0;i<NJ;i++){const j=JUMPS[i];U.uJ.value[i].set(...(j?[j.r0,j.a,j.e,j.ng]:[-9,-9,-9,-9]))}U.uPad.value=[...PADS];if(VOL?.side)U.uTw.value.set(VOL.side[0]-40,VOL.side[1]+40);nBox();if(!w)warm=WORLDS[k]}
 let mapPick=0;try{mapPick=+(localStorage.getItem('overheat-map')??0)}catch(_){ }if(!MAPS[mapPick])mapPick=0;setMap(mapPick);
 
 /* ---------- The racer: nose points to -z ---------- */
@@ -1516,8 +1522,8 @@ function pose(dt){if(D.abyss)swim();if(D.volcano)erupt();if(first){EYE.look=S.ya
   const i=S.draft*S.draft*9*ss(46,30,q.z)*ss(-14,-4,q.z),sq=mix(.35,1,ss(30,2,q.z)),o=pos.clone().addScaledVector(rr,Math.cos(q.a)*q.r*sq).addScaledVector(up,Math.abs(Math.sin(q.a))*q.r*.6*sq+.1).addScaledVector(f.t,q.z);ln(o,o.clone().addScaledVector(f.t,15),i*.7,i*1.05,i*1.3)}
  X.needsUpdate=C.needsUpdate=true;drawWeapons(dt)}
 // names float above the other racers; when two overlap, the closest one stays
-const tagEl=new Map();
-function tags(){const used=[],vis=new Set();if(play)for(const[d,c]of cars.filter(c=>c!==S&&!c.dead).map(c=>[wrap(c.s-S.s),c]).filter(q=>q[0]>-14&&q[0]<330).sort((a,b)=>a[0]-b[0])){
+const tagEl=new Map(),beside=c=>{const q=VOL?.side,a=mod(c.s),b=mod(S.s);return!!q&&Math.abs(a-b)>200&&a>q[0]-60&&a<q[1]+60&&b>q[0]-60&&b<q[1]+60&&c.tag.distanceTo(cp)<190};
+function tags(){const used=[],vis=new Set();if(play)for(const[d,c]of cars.filter(c=>c!==S&&!c.dead&&c.tag).map(c=>{const d=wrap(c.s-S.s);return[beside(c)?c.tag.distanceTo(cp):d,c]}).filter(q=>q[0]>-14&&q[0]<330).sort((a,b)=>a[0]-b[0])){
   const p=c.tag.clone().applyMatrix4(cam.matrixWorldInverse);if(p.z>-3)continue;p.applyMatrix4(cam.projectionMatrix);const x=(p.x*.5+.5)*innerWidth,y=(.5-p.y*.5)*innerHeight,k=clamp(1.15-d/420,.72,1.15),w=(c.name.length*8+14)*k,h=24*k;
   if(x<0||x>innerWidth||y<20||y>innerHeight||used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2&&Math.abs(q[1]-y)<(q[3]+h)/2))continue;used.push([x,y,w,h]);vis.add(c);
   let e=tagEl.get(c);if(!e){e=document.createElement('span');e.textContent=c.name;e.style.setProperty('--c',c.col);e.append(document.createElement('i'));$('tags').append(e);tagEl.set(c,e)}
