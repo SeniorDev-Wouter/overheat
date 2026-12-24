@@ -1077,8 +1077,8 @@ function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();const q=snd.se
   e.set((60+c.v*.3+c.boost*14)*voice*(1-c.dop/260),420+c.v*2.4+c.boost*700,on?.42/(1+Math.pow(far/16,1.6)):0,clamp((c.u-S.u)/(7+Math.abs(d)*.3),-.85,.85),.3+c.boost*.4)}
  for(const c of cars)if(c!==S){const d=wrap(c.s-S.s);if(c.side0!==undefined&&Math.abs(d)<25&&Math.abs(c.side0)<25&&Math.sign(d)!==Math.sign(c.side0)&&!c.dead&&!dead)sfx('pass',c,Math.abs(c.v-S.v));c.side0=d}
  if(on){const n=race.mode=='count'?Math.ceil(race.c):0;if(n&&n!==was.n)sfx('count');if(was.n&&!n){sfx('go');snd.step=0;snd.next=snd.ac.currentTime+.03}was.n=n;
-  if(play&&race.mode=='race'){if(S.lap>was.lap&&S.lap>1&&S.lap<=LAPS)sfx('lap');if(armed&&S.load.length&&race.t>UNLOCK&&was.t<=UNLOCK)sfx('unlock');if(S.lock&&S.lock!==was.lock)sfx('lock');if(S.sel!==was.sel)sfx('swap');if(was.rock>0&&S.rock<=0||was.pulse>0&&S.pulse<=0||was.hookT>0&&S.hookT<=0||was.turboT>0&&S.turboT<=0)sfx('ready');if(S.threat){if((was.wt=(was.wt||0)-dt)<=0){const x=clamp(1-S.threat.d/(S.threat.q.cl||30)/3,0,1);sfx('warn',null,x);was.wt=.6-x*.5}}else was.wt=0;if(b>.12&&was.b<=.12)sfx('boost');if(b<.5&&was.b>=.5)sfx('boostEnd');if(S.burn){if((was.beep=(was.beep||0)-dt)<=0){const x=1-S.hp/100;sfx('alarm',null,x);was.beep=.34-x*.22}}else was.beep=0;if(S.hp<35&&!dead&&!S.burn){if((was.lw=(was.lw||0)-dt)<=0){sfx('low');was.lw=1.1}}else was.lw=0;if(S.magOn!==was.mag)sfx(S.magOn?'magOn':'magOff');if(was.dead&&!dead)sfx('back')}}
- Object.assign(was,{mag:S.magOn,lap:S.lap,t:race.t,lock:S.lock,sel:S.sel,rock:S.rock,pulse:S.pulse,hookT:S.hookT,turboT:S.turboT,b,dead})}
+  if(play&&race.mode=='race'){if(S.lap>was.lap&&S.lap>1&&S.lap<=LAPS)sfx('lap');if(armed&&S.load.length&&race.t>UNLOCK&&was.t<=UNLOCK)sfx('unlock');if(S.lock&&S.lock!==was.lock)sfx('lock');if(S.sel!==was.sel)sfx('swap');if(was.rock>0&&S.rock<=0||was.pulse>0&&S.pulse<=0||was.hookT>0&&S.hookT<=0||was.turboT>0&&S.turboT<=0||was.mg<1&&S.mag>=1)sfx('ready');if(S.threat){if((was.wt=(was.wt||0)-dt)<=0){const x=clamp(1-S.threat.d/(S.threat.q.cl||30)/3,0,1);sfx('warn',null,x);was.wt=.6-x*.5}}else was.wt=0;if(b>.12&&was.b<=.12)sfx('boost');if(b<.5&&was.b>=.5)sfx('boostEnd');if(S.burn){if((was.beep=(was.beep||0)-dt)<=0){const x=1-S.hp/100;sfx('alarm',null,x);was.beep=.34-x*.22}}else was.beep=0;if(S.hp<35&&!dead&&!S.burn){if((was.lw=(was.lw||0)-dt)<=0){sfx('low');was.lw=1.1}}else was.lw=0;if(S.magOn!==was.mag)sfx(S.magOn?'magOn':'magOff');if(was.dead&&!dead)sfx('back')}}
+ Object.assign(was,{mag:S.magOn,mg:S.mag,lap:S.lap,t:race.t,lock:S.lock,sel:S.sel,rock:S.rock,pulse:S.pulse,hookT:S.hookT,turboT:S.turboT,b,dead})}
 document.addEventListener('visibilitychange',()=>{if(snd)document.hidden?snd.ac.suspend():snd.ac.resume()});
 function drawSound(){if(snd)snd.set(snd.master.gain,loud(),.02);$('mute').textContent=muted||!volume?'Sound off':'Sound on';$('vol').value=Math.round(volume*100);$('mus').textContent=musicOn?'Music on':'Music off';try{localStorage.setItem('overheat-sound',JSON.stringify([muted,volume,musicOn]))}catch(_){ }}
 $('mus').onclick=e=>{musicOn=!musicOn;drawSound();e.target.blur()};$('mute').onclick=e=>{muted=!muted;if(!muted&&!volume)volume=.8;drawSound();e.target.blur()};$('vol').oninput=e=>{volume=e.target.value/100;muted=false;drawSound()};$('vol').onchange=e=>e.target.blur();
@@ -1204,12 +1204,12 @@ function boom(x,u,size,col,h=0){sfx('boom',{s:x,u},size);booms.push({p:wpos(x,u,
 function whyDead(){const g=new Map();for(const x of S.dmg){const o=g.get(x.k)||{d:0,by:new Set()};o.d+=x.d;if(x.by)o.by.add(x.by.name);g.set(x.k,o)}
  return[...g].sort((a,b)=>b[1].d-a[1].d).map(([k,o])=>k+' '+Math.round(o.d)+(o.by.size?' ('+[...o.by].slice(0,3).join(', ')+(o.by.size>3?' and others':'')+')':'')).join(', ')}
 function felt(d,by,k){S.dmg.push({k,d,by});if(!by)return;const ds=wrap(by.s-S.s),du=by.u-S.u,side=Math.abs(du)>Math.abs(ds)*.6;S.sore=Math.min(1,(S.sore||0)*.6+.35+d/90);$('sore').style.setProperty('--x',(side?(du>0?100:0):50+clamp(du*2,-25,25))+'%');$('sore').style.setProperty('--y',(side?60:ds>0?0:100)+'%')}
-function hurt(c,d,by,big,raw){if(c.dead||c.inv>0||c.fin)return;
+function hurt(c,d,by,big,raw,gun){if(c.dead||c.inv>0||c.fin)return;
  if(c.net){if(by)by.hitT=.18;if(by===S)sfx('tick');return} // someone else's ship: their own computer decides
  // armour first: each caught item blocks its own damage once. Take the smallest one that is enough
  while(!raw&&d>0&&c.armour.length){c.armour.sort((a,b)=>a.v-b.v);let i=c.armour.findIndex(a=>a.v>=d);if(i<0)i=c.armour.length-1;d-=c.armour[i].v;c.armour.splice(i,1);c.shock=.25}
  if(by)by.hitT=.18;if(by===S)sfx('tick');if(c===S)sfx(d<=0?'clang':'hit');if(d<=0)return;
- if(by){c.foes.set(by,race.t);if(c.air||raw||big)c.thrown={by,t:race.t}}if(c===S)felt(Math.min(d,c.hp),by,raw?'Shockwave':big?'Rocket':d==DMG.b?'Machine gun':'Rocket blast');
+ if(by){c.foes.set(by,race.t);if(c.air||raw||big)c.thrown={by,t:race.t}}if(c===S)felt(Math.min(d,c.hp),by,raw?'Shockwave':big?'Rocket':gun?'Machine gun':'Rocket blast');
  c.hp-=d;c.quiet=0;if(big){c.v*=.72;c.yaw+=(Math.random()-.5)*.3;c.shake=Math.max(c.shake,.9)}else c.shake=Math.max(c.shake,.12);
  if(c.air?.launch)c.hp=Math.max(c.hp,1); // you cannot be destroyed while the volcano launches you
  if(c.hp<=0)destroy(c,by)}
@@ -1220,8 +1220,13 @@ function fire(c,k,o={}){const a=o.u??0;if(!o.mute&&!c.net){if(k=='b'){c.gunAt=ra
 const leadYaw=(c,o,d,speed)=>(o.u+o.v*Math.sin(o.yaw)*Math.min(.35,d/speed)-c.u)/d;
 function findLock(c,range){let best=null,score=1;for(const o of cars){if(o===c||o.dead||o.fin||o.inv>0)continue;const d=wrap(o.s-c.s);if(d<7||d>range)continue;
   const y=leadYaw(c,o,d,480),off=Math.abs(y-c.yaw)/(.13+4/d)+d/range*.35-(c.lock===o?.25:0);if(off<score){score=off;best=o}}return best}
-// everything that circles the ship is fired as if by its own weapon, all at once
-function launch(c,aim){const n=c.armour.length,to=!n?null:aim===undefined?findLock(c,220):aim;if(!n)return;if(!c.net){const b=c.armour.filter(a=>a.k=='b').length;NET.ev(2,c.id,b,n-b,to?to.id:-1)}c.armour.forEach((a,i)=>{const w=n>1?i/(n-1)*2-1:0;fire(c,a.k,a.k=='b'?{mute:1,u:w*3.4,yaw:w*.022+(Math.random()-.5)*.012,h:.7+Math.random()*2}:{mute:1,u:w*5,yaw:w*.03,lock:to})});c.armour=[];c.shake=Math.max(c.shake,.35);sfx('launch',c)}
+// everything that circles the ship is fired at whoever is behind you, all at once
+function launch(c,aim){const n=c.armour.length,to=!n?null:aim===undefined?findBack(c):aim;if(!n)return;if(!c.net){const b=c.armour.filter(a=>a.k=='b').length;NET.ev(2,c.id,b,n-b,to?to.id:-1)}c.armour.forEach((a,i)=>fireBack(c,a.k,n>1?i/(n-1)*2-1:0,to));c.armour=[];c.shake=Math.max(c.shake,.35);sfx('launch',c)}
+// who to shoot at behind you: close, in line, and rather someone who just hit you
+function findBack(c){let best=null,score=1.6;for(const o of cars){if(o===c||o.dead||o.fin||o.inv>0)continue;const d=wrap(c.s-o.s);if(d<7||d>170)continue;const off=Math.abs(o.u-c.u)/14+d/340-(race.t-(c.foes.get(o)??-9)<2.5?.6:0);if(off<score){score=off;best=o}}return best}
+// a shot backwards has its own speed along (vs) and across (lat) the track. Bullets fly as fast as forwards, seen from the ship. A rocket drops back and always takes about 1.5 s, so you can react to it
+function fireBack(c,k,w,to){const d=to?Math.max(8,wrap(c.s-to.s)):0,u=c.u+w*(k=='b'?3.4:5),t=d/480,q={k,by:c,back:true,s:mod(c.s-6),u,h:c.h+(k=='b'?.7+Math.random()*2:1.4),yaw:0,v:0};
+ shots.push(k=='b'?{...q,life:.32,vs:c.v-480,lat:to?(to.u-u+to.v*Math.sin(to.yaw)*t)/t+w*9:w*15,to}:{...q,life:to?5:1.6,vs:Math.max(0,c.v-110),lat:0,lock:to,tg:to,tt:0,cl:clamp((d-11)/1.5,14,85),go:false})}
 // what turbo costs in health: nothing with a full bar, 65 with an empty one
 const turboCost=c=>c.en>=.99?0:(1-c.en)*BAR,canTurbo=c=>c.turboT<=0&&c.jam<=0&&!c.rep&&c.hp-turboCost(c)>5;
 // fire once: repair switches on or off, the hook grabs whoever is locked, turbo trades a full boost bar for speed
@@ -1243,16 +1248,17 @@ function pulse(c){if(!c.net)NET.ev(1,c.id);rings.push({c,t:0});c.shake=Math.max(
  for(const q of shots)if(q.k=='r'&&q.by!==c&&!q.dud&&Math.hypot(wrap(q.s-c.s),q.u-c.u)<PULSE+12){q.dud=true;q.lock=q.tg=null;q.yaw=(q.u<c.u?-1:1)*.7;q.life=.45;if(c===S)say('Rocket deflected')}}
 const chased=o=>!o||shots.some(q=>q.k=='r'&&!q.dud&&q.lock===o),crowded=(o,c)=>{let n=0;for(const[b,t]of o.foes)if(b!==c&&race.t-t<1.2)n++;return n>1};
 function botArms(c,dt){c.think-=dt;if(c.think>0)return{fire:c.trig,launch:false};const q=c.sk||0;c.think=.12+q*.11+Math.random()*.15;
- const has=k=>c.load.includes(k),use=k=>{c.sel=c.load.indexOf(k);c.trig=true;if(k!='gun'&&k!='shield')c.was=false;return{fire:true,launch:false}};let ahead=null,ad=150,close=0;
+ const has=k=>c.load.includes(k),use=k=>{c.sel=c.load.indexOf(k);c.trig=true;if(k!='gun')c.was=false;return{fire:true,launch:false}};let ahead=null,ad=150,close=0;
  for(const o of cars){if(o===c||o.dead||o.fin||o.inv>0)continue;const d=wrap(o.s-c.s);if(d>8&&d<ad&&Math.abs(o.u-c.u)<9){ad=d;ahead=o}if(Math.hypot(d,o.u-c.u)<PULSE*.8)close++}
  const off=ahead?Math.abs(ahead.u-c.u-Math.tan(c.yaw)*ad):99,danger=c.quiet<.6||shots.some(b=>b.tg===c&&Math.abs(wrap(b.s-c.s))<Math.max(30,(b.cl||0))),homing=shots.some(b=>b.tg===c&&Math.abs(wrap(b.s-c.s))<Math.max(34,(b.cl||0)*1.1)-q*3);
- c.trig=false;if(c.armour.length>8&&off<4&&Math.random()<.5)return{fire:false,launch:true};
+ c.trig=false;
+ if(c.armour.length>5&&Math.random()<.3-q*.06){const b=findBack(c);if(b&&wrap(c.s-b.s)<130&&Math.abs(b.u-c.u)<7)return{fire:false,launch:true}}
  const flat=()=>[.2,.6,1,1.5,2].every(k=>Math.abs(cell(c.s+c.v*k).kx)<.0032);
  if(has('turbo')&&canTurbo(c)&&(homing||turboCost(c)<(c.hp>80?22:1)&&flat()))return use('turbo');
  if(has('repair')&&!c.rep&&c.repT<=0&&c.jam<=0&&c.hp<65-q*8&&!c.turbo&&Math.random()<.4)return use('repair');
  if(has('hook')&&c.hookT<=0&&c.jam<=0&&!c.turbo&&ahead&&ad>40&&Math.random()<.14-q*.02)return use('hook');
  if(has('pulse')&&c.pulse<=0&&(homing&&Math.random()<.7-q*.15||close&&Math.random()<.05+.05*close-q*.01))return use('pulse');
- if(has('shield')&&danger&&c.mag>.25&&Math.random()<.85-q*.2)return use('shield');
+ if(has('shield')&&danger&&c.mag>=1&&!c.magOn&&c.jam<=0&&Math.random()<.85-q*.2)return use('shield');
  if(has('rocket')&&c.rock<=0&&ahead&&ad>20&&off<6&&!chased(findLock(c,180))&&Math.random()<.22-q*.04)return use('rocket');
  if(has('gun')&&ahead&&ad<110&&off<2.2+q*.6&&!crowded(ahead,c)&&Math.random()<.4)return use('gun');
  return{fire:false,launch:false}}
@@ -1260,18 +1266,26 @@ function weapons(dt){const open=armed&&race.mode!='demo'&&race.t>UNLOCK;
  for(const c of cars){if(c.dead)continue;if(c.net){ghostArms(c,dt);continue}c.inv=Math.max(0,c.inv-dt);c.hitT-=dt;c.shock-=dt;c.quiet+=dt;if(c===S&&c.hp>=100&&S.dmg.length)S.dmg=[];if(c.quiet>5)c.hp=Math.min(100,c.hp+8*dt);
   c.rock=Math.max(0,c.rock-dt);c.pulse=Math.max(0,c.pulse-dt);if(c.chg>0&&(c.chg-=dt)<=0){c.chg=0;pulse(c)}
   let i={fire:false,launch:false};if(open&&!c.fin&&c.load.length)i=c===S?(play?{fire:mouse||!!keys.KeyF,launch:launchReq}:i):botArms(c,dt);
-  const w=c.load[c.sel];c.magOn=false;c.lock=c===S&&play&&open&&(w=='gun'||w=='rocket'||w=='hook')?findLock(c,w=='gun'?165:w=='hook'?HOOKM:220):null;
+  const w=c.load[c.sel];if(c.magOn&&(!open||c.jam>0||(c.mag-=dt/HOLD)<=0)){c.magOn=false;c.mag=Math.max(0,c.mag)}c.lock=c===S&&play&&open&&(w=='gun'||w=='rocket'||w=='hook')?findLock(c,w=='gun'?165:w=='hook'?HOOKM:220):null;
   if(i.launch)launch(c);
   if(i.fire){if(w=='gun'){if((c.gunT-=dt)<=0){c.gunT=.1;c.side*=-1;const d=c.lock?Math.max(8,wrap(c.lock.s-c.s)):0;fire(c,'b',{u:c.side*1.9,yaw:(d?leadYaw(c,c.lock,d,480)-c.yaw-c.side*1.9/d:0)+(Math.random()-.5)*(c===S?.008:.03+(c.sk||0)*.012),to:c.lock||(c===S?null:findLock(c,165))})}}
    else if(w=='rocket'&&c.rock<=0){c.rock=8;fire(c,'r',{lock:c.lock||(c===S?null:findLock(c,180))})}
    else if(w=='pulse'&&!c.was&&c.pulse<=0){c.pulse=PULSECD;c.chg=CHARGE;sfx('charge',c)}
-   else if(w=='shield'&&c.jam<=0&&c.mag>0&&(c.was||c.mag>.12)){c.magOn=true;c.mag=Math.max(0,c.mag-dt/HOLD)}}
+   else if(w=='shield'&&!c.was&&!c.magOn){ // one press: it runs until it is empty, and only works again when it is completely full
+    if(c.jam<=0&&c.mag>=1)c.magOn=true;else if(c===S)say(c.jam>0?'Systems jammed':'Magnet is recharging')}}
   if(i.fire&&!c.was&&(w=='repair'||w=='hook'||w=='turbo'))ability(c,w);abilities(c,dt);
   if(!c.magOn)c.mag=Math.min(1,c.mag+dt/RECHARGE);c.was=i.fire;
   for(const a of c.armour)a.t=Math.min(1,a.t+dt*3)}
  launchReq=false;
  const grab=(q,k)=>{for(const c of cars)if(c.magOn&&c!==q.by&&c.armour.length<MAXARMOUR&&(k!='b'||c.armour.filter(a=>a.k=='b').length<MAXBULLETS)&&Math.abs(wrap(q.s-c.s))<PULL&&Math.abs(q.u-c.u)<PULL*.8){c.armour.push({k,v:DMG[k],t:0,a:Math.random()*6.283,e:Math.random()*2-1});if(c===S)sfx('grab',null,k);return true}return false};
+ // a bullet does full damage up to 40 m from the gun and half at 150 m, so a shooter has to come close
+ const strike=(q,c)=>{if(q.k=='r')return blast(q,c);const h0=c.hp;hurt(c,DMG.b*(1-.5*clamp(((.32-q.life)*480-40)/110,0,1)),q.by,false,false,true);if(c.hp<h0){c.repT=2;if(c.rep){c.rep=false;sfx('repOff',c);if(c===S)say('Repair knocked out')}}bits.push({p:wpos(c.s+(q.back?3:-3),c.u+(Math.random()-.5)*3,c.h+1.8),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(26),l:.3,col:[6,3.4,1]})};
  shots=shots.filter(q=>{if((q.life-=dt)<=0){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);return false}const f=cell(q.s),aimed=q.k=='r'?q.tg:q.to;q.h+=((aimed&&!aimed.dead?aimed.h:ground(q.s)||0)+1.4-q.h)*Math.min(1,dt*(q.k=='b'?12:5)); // shots climb and drop with their target
+  if(q.back){if(q.k=='r'){if(q.dud)q.lat=Math.sign(q.yaw)*60;else if(q.tg&&(q.tg.dead||q.tg.fin||wrap(q.s-q.tg.s)<-7)){q.tg=q.lock=null;q.life=Math.min(q.life,.5)}const o=q.tg;if(o){q.tt+=dt;q.vs=o.v-(q.tt<FUSE&&wrap(q.s-o.s)<8?0:q.cl);q.go=wrap(q.s-o.s)-5<q.cl*.6;q.lat+=clamp(o.v*Math.sin(o.yaw)+clamp((o.u-q.u)*4,-30,30)-q.lat,-1,1)*dt*(q.go?12:160)}}
+   q.s=mod(q.s+q.vs*dt);q.u+=q.lat*dt;if(!q.dud&&grab(q,q.k))return false;
+   if(Math.abs(q.u)>f.w-.4){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);return false}
+   if(!q.dud)for(const c of cars){if(c===q.by||c.dead||c.fin||q.tg&&q.tt<FUSE)continue;const r=(q.vs-c.v)*dt;if(Math.abs(wrap(c.s-q.s)+r/2)<5.4+Math.abs(r)/2&&Math.abs(c.u-q.u)<3.4){strike(q,c);return false}}
+   return true}
   // rockets close in slowly. Whoever is chased gets at least FUSE seconds of warning: until then the rocket hangs back. They fly a fixed pace faster than their target, so nobody outruns them, and arrive about 3 s after launch.
   // In the last .6 s they barely steer, so a late swerve, the shield or a shockwave all work against them
   if(q.k=='r'&&!q.dud){let tg=null,td=130;if(q.lock&&!q.lock.dead&&!q.lock.fin){const d=wrap(q.lock.s-q.s);if(d>-3){tg=q.lock;td=Math.max(d,5);q.near=Math.min(q.near??d,d);if(tg.turbo>0&&d>q.near+25){if(tg===S)say('You outran the rocket');tg=null}}}else if(!q.miss)for(const c of cars){if(c===q.by||c.dead||c.fin)continue;const d=wrap(c.s-q.s);if(d>4&&d<td&&Math.abs(c.u-q.u)<11){td=d;tg=c}}
@@ -1281,15 +1295,15 @@ function weapons(dt){const open=armed&&race.mode!='demo'&&race.t>UNLOCK;
   q.s=(q.s+q.v*Math.cos(q.yaw)*dt)%L;q.u+=q.v*Math.sin(q.yaw)*dt;
   if(!q.dud&&grab(q,q.k))return false;
   if(Math.abs(q.u)>f.w-.4){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);else if(Math.random()<.4)bits.push({p:wpos(q.s,q.u,q.h),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(30),l:.25,col:[5,3,1]});return false}
-  for(const c of cars){if(c===q.by||c.dead||c.fin||q.dud||q.k=='r'&&(q.tg!==c||q.tt<FUSE))continue;const adv=Math.max(0,q.v-c.v)*dt;if(Math.abs(wrap(c.s-q.s)+adv/2)<5.4+adv/2&&Math.abs(c.u-q.u)<3.4){if(q.k=='r')blast(q,c);else{const h0=c.hp;hurt(c,DMG.b,q.by,false);if(c.hp<h0){c.repT=2;if(c.rep){c.rep=false;sfx('repOff',c);if(c===S)say('Repair knocked out')}}bits.push({p:wpos(c.s-3,c.u+(Math.random()-.5)*3,c.h+1.8),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(26),l:.3,col:[6,3.4,1]})}return false}}
+  for(const c of cars){if(c===q.by||c.dead||c.fin||q.dud||q.k=='r'&&(q.tg!==c||q.tt<FUSE))continue;const adv=Math.max(0,q.v-c.v)*dt;if(Math.abs(wrap(c.s-q.s)+adv/2)<5.4+adv/2&&Math.abs(c.u-q.u)<3.4){strike(q,c);return false}}
   return true});
  // who is being chased, for the warning on screen
- S.threat=null;for(const q of shots)if(q.tg===S&&!S.dead){const d=wrap(S.s-q.s);if(!S.threat||d<S.threat.d)S.threat={d,u:q.u-S.u,q}}}
+ S.threat=null;for(const q of shots)if(q.tg===S&&!S.dead){const d=wrap(S.s-q.s)*(q.back?-1:1);if(!S.threat||d<S.threat.d)S.threat={d,u:q.u-S.u,q}}}
 // a rocket does full damage to whoever it hits and up to 20 to others within 14 m
 function blast(q,hit){boom(q.s,q.u,9,[9,4,1],q.h-1.4);if(hit)hurt(hit,DMG.r,q.by,true);for(const c of cars){if(c===hit||c===q.by)continue;const d=Math.hypot(wrap(c.s-q.s),c.u-q.u);if(d<14)hurt(c,20*(1-d/14),q.by,false)}}
 function dying(c,dt){c.t+=dt;c.v=0;if((c.dead-=dt)<=0){Object.assign(c,{dead:0,hp:100,quiet:9,inv:2,v:190,en:c.blown?0:1,yaw:0,vy:0,s:safe(c.s),h:0,vh:0,pt:0,air:null,fall:0,roll:0,shake:0});c.u=clamp(c.u*.5,5-cell(c.s).w,cell(c.s).w-5);Object.assign(c,{h:ground(c.s)||0});c.trail.clear()}}
 function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
- for(const q of shots){const f=frame(q.s),d=f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
+ for(const q of shots){const f=frame(q.s),d=q.back?f.t.clone().multiplyScalar(-1).addScaledVector(f.r,q.lat/(q.k=='b'?480:120)).normalize():f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
   if(q.k=='b')beam(p.clone().addScaledVector(d,-7),p,.13,9,5,1.3);
   else{X.crossVectors(d,f.u).normalize();if(nR<90)put3(rocketM,nR++,p,X,d,V().crossVectors(X,d));beam(p.clone().addScaledVector(d,-1.4),p.clone().addScaledVector(d,-7-Math.random()*2),.6,9,3.2,.6);beam(p.clone().addScaledVector(d,-7),p.clone().addScaledVector(d,-26),.3,1.6,.6,.25)}}
  if(inStream(S))S.off=false;else if(S.air&&!S.fall&&!S.dead&&play){let t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
@@ -1483,7 +1497,7 @@ const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 let fpsN=0,fpsT=0,fpsW=0,fine=0,upAt=-99,ceil=9;
 let last=0,ft=16,hudT=0,resT=0,slotKey='';
 function drawSlots(){const el=$('slots'),key=armed?S.load.join():'';if(key!==slotKey){slotKey=key;el.innerHTML=armed?S.load.map(k=>`<div><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="${WEAPONS[k].icon}"/></svg><span>${WEAPONS[k].name}</span><small></small><i></i></div>`).join(''):''}
- const open=race.t>UNLOCK;[...el.children].forEach((d,i)=>{const k=S.load[i],n=S.armour.length,block=S.armour.reduce((a,b)=>a+b.v,0),[t,v]=k=='gun'?['Ready',1]:k=='rocket'?[S.rock>0?S.rock.toFixed(1)+' s':'Ready',1-S.rock/8]:S.jam>0&&k!='gun'&&k!='rocket'&&k!='pulse'?['Jammed',0]:k=='repair'?[S.repT>0?'Jammed':S.turbo>0?'Not during turbo':S.rep?'On, no boost':S.hp>=100?'Health is full':'Ready',S.hp/100]:k=='hook'?[S.hook?'Pulling':S.hookT>0?S.hookT.toFixed(1)+' s':'Ready',1-S.hookT/HOOKCD]:k=='turbo'?[S.turbo>0?'Hold on':S.turboT>0?S.turboT.toFixed(1)+' s':S.rep?'Turn off repair':!canTurbo(S)?'Too little left':turboCost(S)>=1?'Costs '+Math.ceil(turboCost(S))+' health':'Ready',S.turbo>0?S.turbo/TURBO:S.turboT>0?1-S.turboT/TURBOCD:1]:k=='pulse'?[S.pulse>0?S.pulse.toFixed(1)+' s':'Ready',1-S.pulse/PULSECD]:[n?n+' caught, blocks '+block:'Hold to pull',S.mag];
+ const open=race.t>UNLOCK;[...el.children].forEach((d,i)=>{const k=S.load[i],n=S.armour.length,block=S.armour.reduce((a,b)=>a+b.v,0),[t,v]=k=='gun'?['Ready',1]:k=='rocket'?[S.rock>0?S.rock.toFixed(1)+' s':'Ready',1-S.rock/8]:S.jam>0&&k!='gun'&&k!='rocket'&&k!='pulse'?['Jammed',0]:k=='repair'?[S.repT>0?'Jammed':S.turbo>0?'Not during turbo':S.rep?'On, no boost':S.hp>=100?'Health is full':'Ready',S.hp/100]:k=='hook'?[S.hook?'Pulling':S.hookT>0?S.hookT.toFixed(1)+' s':'Ready',1-S.hookT/HOOKCD]:k=='turbo'?[S.turbo>0?'Hold on':S.turboT>0?S.turboT.toFixed(1)+' s':S.rep?'Turn off repair':!canTurbo(S)?'Too little left':turboCost(S)>=1?'Costs '+Math.ceil(turboCost(S))+' health':'Ready',S.turbo>0?S.turbo/TURBO:S.turboT>0?1-S.turboT/TURBOCD:1]:k=='pulse'?[S.pulse>0?S.pulse.toFixed(1)+' s':'Ready',1-S.pulse/PULSECD]:[(S.magOn?'Pulling':S.mag<1?((1-S.mag)*RECHARGE).toFixed(1)+' s':'Ready')+(n?', blocks '+block:''),S.mag];
   d.className=(i===S.sel?'on ':'')+(open?'':'off');d.children[2].textContent=open?t:'Locked';d.children[3].style.transform='scaleX('+clamp(v,0,1).toFixed(3)+')'})}
 function reticle(){const w=S.load[S.sel],on=play&&armed&&!S.dead&&!nose&&race.t>UNLOCK&&(w=='gun'||w=='rocket'||w=='hook'&&S.hookT<=0);$('aim').hidden=!on;if(!on)return;const f=frame(S.s),K=S.lock&&S.lock.P,p=(K?K.pos.clone():S.P.pos.clone().addScaledVector(f.t,Math.cos(S.yaw)*90).addScaledVector(f.r,Math.sin(S.yaw)*90)).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
  $('aim').style.transform=`translate(${((p.x*.5+.5)*innerWidth).toFixed(1)}px,${((.5-p.y*.5)*innerHeight).toFixed(1)}px)`;$('aim').className=(K?'lock ':'')+(S.hitT>0?'hit':'')}
@@ -1508,7 +1522,7 @@ addEventListener('resize',size);
 let q0=1;try{q0=+(localStorage.getItem('overheat-q')??1)}catch(_){ }if(![0,1,2].includes(q0))q0=1;$('q').value=q0;setQ(q0);try{const m=JSON.parse(localStorage.getItem('overheat-bots'));if(Array.isArray(m)&&m.length==4&&m.every(x=>Number.isInteger(x)&&x>=0)&&m.reduce((a,b)=>a+b)<=MAXBOTS)mix4=m}catch(_){ }try{const[a,l]=JSON.parse(localStorage.getItem('overheat-load'));if(Array.isArray(l)){armed=NET.mine=!!a;myLoad=[...new Set(l.map(k=>k=='mine'?'pulse':k))].filter(k=>k in WEAPONS).slice(0,SLOTS)}}catch(_){ }drawLoad();drawMix();lineUp(150);
 NET.init();
 window.__t={scene,ANI,cam,U,get VOL(){return VOL},NET,advance,BOTS,MAPS,setMap,get MAP(){return MAP},get JUMPS(){return JUMPS},get PADS(){return PADS},get AIR(){return AIR},get curve(){return curve},ground,safe,fly,compose,tune,rng,riff,DRUMS,RHY,soundTick,sfx,SFX,get snd(){return snd},arm,fire,launch,hurt,drawSlots,get shots(){return shots},get rings(){return rings},pulse,findLock,WEAPONS,setArmed(a){armed=NET.mine=a},get RS(){return RS},SKILL,get cars(){return cars},setMix(m){mix4=m;drawMix()},lineUp,rank,total,race,hud,frame,get SPIN(){return SPIN},S,get L(){return L},get F(){return F},get boxes(){return boxes},W,drive,set(o){Object.assign(S,o);first=true;for(const c of cars)c.trail.clear()},step1(d){time+=d;drive(d);pose(d)},draw1(){render(1/60)},still(){RID=null},shot(n=3){for(let i=0;i<n;i++){time+=1/60;drive(1/60);pose(1/60);render(1/60)}},pose,R,setQ};
-$('msg').textContent=touchUser?'Hold the left or right side of the screen to steer. The throttle is automatic.':'Steer with the arrow keys or WASD. Hold Shift or Space to boost; keep holding when it is empty to overboost, which costs health. In the air, throttle pushes the nose down for speed. Brake pulls it up: you hang longer, but too long and you stall. Miss the landing and you fall. C switches camera, R restarts a solo race, Esc leaves a race together, M mutes, N turns off the music. Weapons: F or left mouse to fire, Q and E to switch, X or right mouse to launch your armour.';$('go').hidden=$('grid').hidden=$('arms').hidden=$('maps').hidden=false;drawMaps();
+$('msg').textContent=touchUser?'Hold the left or right side of the screen to steer. The throttle is automatic.':'Steer with the arrow keys or WASD. Hold Shift or Space to boost; keep holding when it is empty to overboost, which costs health. In the air, throttle pushes the nose down for speed. Brake pulls it up: you hang longer, but too long and you stall. Miss the landing and you fall. C switches camera, R restarts a solo race, Esc leaves a race together, M mutes, N turns off the music. Weapons: F or left mouse to fire, Q and E to switch, X or right mouse to launch everything your magnet caught at whoever is behind you.';$('go').hidden=$('grid').hidden=$('arms').hidden=$('maps').hidden=false;drawMaps();
 if(!/[#]test/.test(location.hash))requestAnimationFrame(t=>{last=t;requestAnimationFrame(tick)});
 }
 </script></body></html>
