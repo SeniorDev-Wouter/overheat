@@ -216,7 +216,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}
 // under water: turquoise near the surface, blue on the way down, and in the deep dark but never black. uWh: inside the whale, uOut: above the surface
 vec3 water(vec3 d){float y=d.y;vec3 a=mix(mix(vec3(.050,.46,.54),vec3(.030,.24,.30),smoothstep(0.,-.7,y)),vec3(.42,1.55,1.65),smoothstep(.05,.95,y));
- vec3 b=mix(vec3(.008,.075,.160),vec3(.035,.33,.56),smoothstep(-.3,.95,y)),c=mix(vec3(.006,.022,.040),vec3(.012,.055,.095),smoothstep(-.4,1.,y));
+ vec3 b=mix(vec3(.008,.075,.160),vec3(.035,.33,.56),smoothstep(-.3,.95,y)),c=mix(vec3(.0012,.0045,.009),vec3(.002,.010,.019),smoothstep(-.4,1.,y));
  vec3 w=uDp<.5?mix(a,b,uDp*2.):mix(b,c,uDp*2.-1.);w=mix(w,vec3(.040,.010,.011)+vec3(.040,.007,.009)*uBeat,uWh);
  if(uOut>0.){vec3 k=mix(vec3(1.15,1.35,1.45),vec3(.16,.46,1.05),sqrt(max(y,0.)));if(y>.02)k=mix(k,vec3(1.9,1.85,1.75),smoothstep(.52,.75,fbm(d.xz/(y+.12)*.9+uTime*.004))*.8*smoothstep(.02,.2,y));if(y<0.)k=mix(vec3(.55,.95,1.05),vec3(.02,.25,.33),smoothstep(0.,-.4,y));k+=vec3(14.,12.,9.)*smoothstep(.9985,.9992,dot(d,uSun));w=mix(w,k*.8,uOut);}
  return w;}
@@ -253,7 +253,7 @@ vec3 sky(vec3 d){if(uMap==3){vec3 c=water(d);if(d.y>.05&&uOut<1.){vec2 q=d.xz/d.
  return mix(haze(vec3(d.x,.0,d.z))*vec3(.5,.42,.48),c,smoothstep(m-.002,m+.002,d.y));}
 // light under water: the sun with moving ripples, the glow of the water itself, and in the dark the lamps of your own ship
 vec3 lit(vec3 al,vec3 n,vec3 P,vec3 v,float t){float r=(1.-smoothstep(0.,.6,uDp))*exp(-t/260.);vec3 c=al*(vec3(5.6,2.3,.95)*uLt*max(dot(n,uSun),0.)*(.75+2.2*caust(P.xz+P.y*.3)*r)+vec3(.24,.32,.36)*uAm*(.7+.3*n.y));
- return c+al*mix(vec3(1.5,2.1,2.3),vec3(2.4,1.7,1.4),uWh)*(.25+.75*max(dot(n,-v),0.))*(exp(-t/140.)*1.4+exp(-t/420.)*.35)*max(uDp,uWh);}
+ return c+al*mix(vec3(1.5,2.1,2.3),vec3(2.4,1.7,1.4),uWh)*(.25+.75*max(dot(n,-v),0.))*(exp(-t/mix(95.,140.,uWh))*1.4+exp(-t/420.)*mix(.10,.35,uWh))*max(uDp,uWh);}
 vec3 fog(vec3 c,vec3 d,float t){if(uMap==3)return mix(c,water(d),1.-exp(-t*mix(mix(mix(.00125,.00150,uDp),.00165,uWh),.00015,uOut)));return mix(c,haze(vec3(d.x,abs(d.y)*.4,d.z)),1.-exp(-t*.00030));}
 vec3 railGlow(float side){return side<0.?uRG[0]:uRG[1];}
 vec3 rail(float side,float y,float s){
@@ -482,7 +482,7 @@ function raiseSea(){const Z=(m,a,b)=>{m.zone=[a,b];return m},K=VOL,H=SEAFLOOR,TA
  const fishy=(()=>{const b=shape();b.tube([[0,0,1.5],[0,.05,.9],[0,.05,0],[0,0,-1],[0,0,-1.35]],[.05,.42,.62,.2,.12],5,(w,a)=>{const k=Math.sin(w*22)>.3?1:.55;return[k,k,k,.12,0]},.42);const i=b.v(0,0,-1.2,[.9,.9,.9,.1,0]);b.v(0,.85,-2.1,[1,1,1,.1,0]);b.v(0,-.85,-2.1,[1,1,1,.1,0]);b.ix.push(i,i+1,i+2);return b})(),fish=[];
  near(-600,K.mouth-250,95,16,90,(x,z,f)=>{const n=16+rnd()*16,c=any([[1,.75,.15],[.25,.55,1],[1,.38,.2],[.8,.9,1],[1,.9,.35]]),R=9+rnd()*14,y=f.p.y+2+rnd()*18,v=(rnd()<.5?-1:1)*(.35+rnd()*.3);if(!free(x,z,y-8,y+8,R+7))return;for(let i=0;i<n;i++)fish.push([x+(rnd()-.5)*7,Math.min(y+(rnd()-.5)*8,SEA-6),z+(rnd()-.5)*7,.9+rnd()*1.1,v,R+(rnd()-.5)*5,rnd()*TAU,1,...c])});prop(fishy,fish,-900,K.mouth);
  const jelly=(()=>{const b=shape();b.tube([[0,2.4,0],[0,2.2,0],[0,1.2,0],[0,0,0],[0,.3,0]],[.05,1.3,2.5,2.9,2.3],12,w=>[1,1,1,.35+.6*(1-w),0]);for(let i=0;i<8;i++){const a=i*.785,x=Math.cos(a)*(i%2?2:1),z=Math.sin(a)*(i%2?2:1);b.tube([0,.35,.7,1].map(w=>[x*(1-w*.3),.3-w*(i%2?8:11),z*(1-w*.3)]),[.16,.13,.09,.03],3,w=>[1,1,1,.8*(1-w),.10*w])}return b})(),jl=[],glowy=[[.25,.75,1],[.85,.3,1],[.3,1,.75],[1,.4,.65]];
- near(K.down-500,K.arm+500,55,14,170,(x,z,f)=>{const y=Math.max(f.p.y+6+rnd()*90,H(x,z)+20),g=1.1+rnd()*2;if(free(x,z,y-12*g,y+4*g,6*g))jl.push([x,y,z,g,rnd()*TAU,0,rnd(),2,...any(glowy)])});prop(jelly,jl,K.up,K.arm+1100);
+ near(K.down-500,K.arm+500,210,26,170,(x,z,f)=>{const y=Math.max(f.p.y+6+rnd()*90,H(x,z)+20),g=1.1+rnd()*2;if(free(x,z,y-12*g,y+4*g,6*g))jl.push([x,y,z,g,rnd()*TAU,0,rnd(),2,...any(glowy)])});prop(jelly,jl,K.up,K.arm+1100);
  // ---- the vents: chimneys that glow at the top, and tube worms around them
  const deep=[K.up+300,K.arm+300],ch=shape(),wm=shape(),cs=[],ws=[],smoke=[];
  ch.tube(Array.from({length:11},(_,i)=>[Math.sin(i*1.7)*1.3*(i/10),i*4,Math.cos(i*2.1)*1.3*(i/10)]).concat([[0,39.4,0]]),[9.5,7.4,6.2,5.9,4.6,4.9,3.9,4.1,3.1,3.4,2.7,1.2],10,(w,a)=>{const k=.55+.45*Math.sin(a*3+w*24)*Math.sin(w*37+a);return w>.90?[1,.42,.10,3.6,0]:[.085*k+.012+.10*ss(.72,.93,w),.075*k+.012,.070*k+.014,w>.7?5*(w-.7):0,0]});
@@ -561,7 +561,7 @@ function raiseSquid(Z){const K=VOL,see=[K.vent-300,L-40],b=shape(),skinc=(k,g=0,
   vec3 c=lit(al*(.25+.75*f)*mix(.8,.55,sp),m,P,v,t);float skin=step(.6,gl)*step(gl,.95);c+=skin*(vec3(.06,.85,1.05)*sp*(.10+1.15*wave)+vec3(.95,.12,.55)*big*(.05+.22*wave))*(.25+.75*uDp);c+=(1.-skin)*al*gl*(.4+.6*uDp);c+=water(vec3(0.,1.,0.))*.22*pow(1.-max(dot(-v,m),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`)),...see)}
 // where the camera is on the lap decides how deep the water looks, and which animals have to be drawn
 function sea(){const K=VOL,s=mod(S.s-8),o=D.look,wh=ss(K.mouth+20,K.mouth+190,s)*(1-ss(K.up+190,K.up+300,s)),out=cp.y>SEA&&(s>K.leap||s<600)?1:0,dp=s<K.up+200?ss(K.cliff-60,K.mouth,s)*.60:1-ss(K.squid+250,K.leap-250,s),beat=t=>Math.exp(-(((t-.10)/.055)**2))+.7*Math.exp(-(((t-.34)/.07)**2)),d=wh>.5?1:dp;
- U.uWh.value=wh;U.uOut.value=out;U.uDp.value=d;U.uBeat.value=beat(time*1.15%1);const k=1-ss(0,.85,d);U.uLt.value.set(...o.light).multiplyScalar((.03+.97*k)*(1-wh));U.uAm.value.set(mix(mix(.55,o.amb[0],k),1.5,wh),mix(mix(1.05,o.amb[1],k),.75,wh),mix(mix(1.6,o.amb[2],k),.70,wh));
+ U.uWh.value=wh;U.uOut.value=out;U.uDp.value=d;U.uBeat.value=beat(time*1.15%1);const k=1-ss(0,.85,d);U.uLt.value.set(...o.light).multiplyScalar((.03+.97*k)*(1-wh));U.uAm.value.set(mix(mix(.16,o.amb[0],k),1.5,wh),mix(mix(.32,o.amb[1],k),.75,wh),mix(mix(.50,o.amb[2],k),.70,wh));
  for(const m of WORLDS[MAP]?.made||[])if(m.zone){const[a,b]=m.zone;m.visible=mod(s-a)<=mod(b-a)||b-a>=L}}
 // switch to a map; it is built the first time and kept after that
 function setMap(k){if(!MAPS[k])k=0;const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
