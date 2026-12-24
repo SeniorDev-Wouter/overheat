@@ -78,21 +78,21 @@ const W=14, WH=1.7, N=4400;
    air: hot air above a gap: [jump, metres into the gap, sideways, half width, length, lift, push]
    look: colours for sky, light, rails, gates */
 /* The volcano stands at 0,0. cone(r) is the height of its slope; the rim is at 430 m with an opening of 235 m, and inside it only gets wider.
-   This is its part of the track: up the slope, over the rim, three widening circles down, through the middle of the shaft straight up, and out onto the slope again */
-const RIM=235,cone=r=>60+370*Math.pow(clamp(1-(r-250)/1150,0,1),1.6),shaft=y=>RIM+Math.max(0,330-y)*.89;
+   This is its part of the track: up the slope, over the rim, three widening circles down, and straight across the bottom. That last piece is the slab: it is blasted up out of the crater
+   while you race on it. The points jump from its end down here to where that end is when you leave it (TIP), and from there you fly to the slope outside */
+const RIM=235,cone=r=>60+370*Math.pow(clamp(1-(r-250)/1150,0,1),1.6),shaft=y=>RIM+Math.max(0,330-y)*1.1,TIP=[330,711,25*Math.PI/180];
 function intoCrater(){const o=[],m={},Y=85,put=(x,z,y,q)=>o.push([x,z,y-Y,q]),X=-150;
  for(let z=-1350;z<-440;z+=65)put(X,z,cone(Math.hypot(X,z))+23);
  m.rim=o.length;put(X,-370,378);put(X,-300,394);put(X,-230,387);put(X,-150,367);put(X,-75,346);
- const end=-70/180*Math.PI,d=[Math.cos(end),Math.sin(end)],turn=(753.13+360)/180*Math.PI,M=170;m.circle=o.length;
- for(let i=0;i<=M;i++){const a=Math.PI-turn*i/M,g=i/M,q=150+210*(g<.12?g*g/.24:g-.06)/.94;put(Math.cos(a)*q,Math.sin(a)*q,330-240*i/M)}
+ const end=-70/180*Math.PI,d=[Math.cos(end),Math.sin(end)],turn=1124.63/180*Math.PI,M=170;m.circle=o.length;
+ for(let i=0;i<=M;i++){const a=Math.PI-turn*i/M,g=i/M,q=150+250*(g<.12?g*g/.24:g-.06)/.94;put(Math.cos(a)*q,Math.sin(a)*q,330-240*i/M)}
  // a tighter bend out of the last circle, so that the track points at the middle
  const a=Math.PI-turn,e=[Math.cos(a),Math.sin(a)],h=[e[1],-e[0]],Q=[-d[1],d[0]];
- for(let i=1;i<=10;i++){const b=i/10*2.2143,u=225+135*Math.cos(b),v=135*Math.sin(b);put(e[0]*u+h[0]*v,e[1]*u+h[1]*v,90,i==10?Q:null)}
- const at=(t,y)=>put(d[0]*t,d[1]*t,y,Q);at(-155,90);m.up=o.length;at(-130,90);
- for(let i=1;i<=6;i++){const b=i/6*Math.PI/2;at(-130+130*Math.sin(b),220-130*Math.cos(b))}
- for(let y=270;y<=620;y+=50)at(0,y);
- const E=cone(900)+25;for(let i=1;i<=18;i++){const w=i/18,k=1-w,a=k**4,b=4*k**3*w,c=6*k*k*w*w,f=4*k*w**3,g=w**4;at(c*330+f*560+g*900,a*620+b*880+c*960+f*(E+110)+g*E)}m.down=o.length-1;
- for(let t=965;t<=1400;t+=62)at(t,cone(t)+25);const l=o[o.length-1];l[3]=null;return{o,y:Y,y1:Y+l[2],marks:m}}
+ for(let i=1;i<=10;i++){const b=i/10*2.0137,u=280+120*Math.cos(b),v=120*Math.sin(b);put(e[0]*u+h[0]*v,e[1]*u+h[1]*v,90,i==10?Q:null)}
+ const at=(t,y)=>put(d[0]*t,d[1]*t,y,Q);m.slab=o.length;for(let t=-235;t<420;t+=45)at(t,90);at(418,90);at(428,90);m.up=o.length;at(430,90);
+ const[tx,ty,tp]=TIP,E=cone(1000)+25;for(const l of[0,2,12,30])at(tx+l*Math.cos(tp),ty+l*Math.sin(tp));
+ const X9=l=>tx+l*Math.cos(tp),Y9=l=>ty+l*Math.sin(tp);for(let i=1;i<=18;i++){const w=i/18,k=1-w,a=k**3,b=3*k*k*w,c=3*k*w*w,f=w**3;at(a*X9(30)+b*X9(240)+c*640+f*1000,a*Y9(30)+b*Y9(240)+c*(E+180)+f*E)}m.down=o.length-1;
+ for(let t=1062;t<=1400;t+=62)at(t,cone(t)+25);const l=o[o.length-1];l[3]=null;return{o,y:Y,y1:Y+l[2],marks:m}}
 /* Abyss, drawn as straights (metres, climb), turns (degrees, radius, climb) and arcs up or down (new slope in degrees, radius): over the reef,
    a leap out of the water into the blowhole, down through the whale, out of its mouth, over the ocean floor and up again on the squid */
 const SEA=437;
@@ -120,11 +120,11 @@ const MAPS=[
  spins:[[3,120,3,430,1],[5,250,5,520,.5],[6,330,6,600,.5]],
  jumps:[[null,470,90,45,2.5,4,.85],[2,75,75,40,2,3.5,.75]],air:[],
  look:{sun:[-.42,.40,.80],h:[[.030,.085,.125],[.10,.20,.30],[.010,.034,.070],[.03,.07,.13],[.002,.008,.024],[.10,.18,.28]],light:[.30,1.05,3.6],amb:[.55,.95,1.5],rails:[[.08,1.45,.95],[.85,.25,1.75]],gate:[1.7,2.6,3.2],rays:[.25,.4,.55],dust:[.8,1.05,1.3]}},
-{name:'Convection',text:'Race to the volcano, circle down into its crater, and let the hot air shoot you back out.',start:[-150,85,-2600],volcano:true,path:intoCrater,strip:32,walls:120,low:.3,
+{name:'Convection',text:'Race to the volcano, ride the hot air up its slope, and circle down into the crater until it erupts underneath you.',start:[-150,85,-2600],volcano:true,path:intoCrater,strip:32,walls:120,low:.3,
  corners:[[0,0,85,150,19],[581.4,-1597.4,80,250,20],[581.4,-3000,80,165,19],[-150,-3000,85,165,20]],
  startWide:[[0,22],[60,22],[420,18]],loops:{},loopCorner:{},rolls:[],spins:[],
- jumps:[[null,180,105,45,2.5,4.5,.85],[null,515,105,45,2.5,4.5,.85],[null,880,430,80,8,18,2.3],['rim',0,140,55,3,6,1.1],['up',0,'down',45,3,8,5.5],[1,230,130,50,3,6,1.1],[1,820,110,45,2.5,4.5,.85]],
- air:[[2,110,-7,7.5,150,12,32],[5,20,6,6.5,80,7,22]],
+ jumps:[[null,180,105,45,2.5,4.5,.85],[null,515,105,45,2.5,4.5,.85],[null,880,430,80,8,18,2.3],[null,1610,440,60,3,6,1.16],['rim',0,140,55,3,6,1.1],['up',0,'down',45,3,8,4.5],[1,230,130,50,3,6,1.1],[1,820,110,45,2.5,4.5,.85]],
+ air:[[2,110,-7,7.5,150,12,32],[3,95,5,11,150,44,25,1],[6,20,6,6.5,80,7,22]],
  look:{sun:[-.06,.17,.98],h:[[.20,.052,.030],[1.05,.25,.055],[.060,.024,.022],[.26,.075,.034],[.028,.016,.020],[1.0,.27,.06]],light:[.55,.36,.26],amb:[.80,.58,.52],rails:[[1.45,.72,.07],[1.75,.10,.04]],gate:[2.9,1.9,1.1],rays:[1,.45,.2],dust:[2.2,.8,.2]}},
 {name:'Abyss',text:'Jump into a whale\'s blowhole, dive to the ocean floor and ride a giant squid back up to the reef.',start:[0,400,0],abyss:true,path:intoAbyss,
  corners:[[0,0,400,150,19]],startWide:[[0,22],[60,22],[420,18]],loops:{},loopCorner:{},rolls:[],spins:[],
@@ -133,7 +133,7 @@ const MAPS=[
  look:{sun:[.35,.86,.37],h:[[.03,.3,.4],[.05,.4,.5],[.03,.3,.4],[.05,.4,.5],[.02,.2,.3],[0,0,0]],light:[.55,1.9,4.2],amb:[1.5,1.8,2],rails:[[.08,1.35,1.25],[1.65,.38,.75]],gate:[2,2.8,3],rays:[.4,.9,1],dust:[.7,1.1,1.2]}}];
 let MAP=0,D=MAPS[0],L=1,G=1,F=[],SPIN=[],JUMPS=[],PADS=[],AIR=[],boxes=[],ref=[],curve=null,VOL=null,SEAFLOOR=null;
 const at=i=>F[(i%N+N)%N],WORLDS=[];
-// One heavy gravity for every jump; only the leap into the whale and the volcano's stream follow a curve of their own.
+// One heavy gravity for every jump; only the leap into the whale and the flight out of the volcano follow a curve of their own.
 // The ramp is as steep as the take-off needs
 const GR=50;
 function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],rolls=[],from={},to={};seed=7;ref=[];F=[];boxes=[];
@@ -159,36 +159,48 @@ function layTrack(k){D=MAPS[k];let marks={};const n=D.corners.length,wkeys=[],ro
    put(V(e[0]+u[0]*gap/2+sx,a.y,e[1]+u[1]*gap/2+sz));wkeys.push([P.length,13]);for(const g of o)put(V(q[0]+g[0]+sx,a.y+g[2],q[1]+g[1]+sz),V(g[3][0],0,g[3][1]));wkeys.push([P.length-1,13]);e=[q[0]+u[0]*al,q[1]+u[1]*al];off+=shift}
   line(e,b.o[0],a.y,b.y,off)});
  return new THREE.CatmullRomCurve3(P,true,'centripetal')})();
- curve.arcLengthDivisions=9000;L=curve.getLength();G=L/Math.round(L/260);
+ curve.arcLengthDivisions=9000;const gap9=marks.slab?from[0]+marks.up:-1;
+ if(gap9>0){const l=curve.getLengths(),a=Math.floor(gap9/ref.length*9000),b=Math.ceil((gap9+1)/ref.length*9000),d=l[b]-l[a];for(let i=a+1;i<=9000;i++)l[i]=i<b?l[a]+(i-a)*1e-6:l[i]-d} // the jump from the slab to its tip costs no distance
+ L=curve.getLength();G=L/Math.round(L/260);
  const NP=ref.length,atPoint=i=>curve.getLengths()[Math.round(i/NP*9000)],after=(c,m)=>(typeof c=='string'?atPoint(from[0]+marks[c]):c===null||c<0?0:atPoint(to[c]))+m;
  SPIN=[...D.spins.map(([a,m,b,o,t])=>[after(a,m),after(b,o),t]),...rolls.map(([a,b,d])=>[atPoint(a),atPoint(b),d])];
  for(let i=0;i<N;i++){const t=curve.getUtoTmapping(i/N),x=t*NP,k=Math.floor(x),a=ref[k%NP],b=ref[(k+1)%NP];F.push({p:curve.getPoint(t),q:a&&b?a.clone().lerp(b,x-k):null})}
- for(let i=0;i<N;i++){const f=F[i];f.t=at(i+1).p.clone().sub(at(i-1).p).normalize();f.r0=f.q?f.q.addScaledVector(f.t,-f.q.dot(f.t)).normalize():V().crossVectors(f.t,V(0,1,0)).normalize();f.u0=V().crossVectors(f.r0,f.t)}
+ // on both sides of that jump the road is straight, and neither side looks at the other
+ const k1=gap9>0?Math.floor(atPoint(gap9)/L*N+1e-4):-9,k0=k1>0?Math.round(after('slab',0)/L*N):-9,nx=i=>i===k1?i:i+1,pv=i=>i===k1+1?i:i-1;
+ if(k1>0)for(const[i,a,b]of[[k1-1,k1-3,k1-2],[k1,k1-2,k1-1],[k1+2,k1+4,k1+3],[k1+1,k1+3,k1+2]])F[i].p.copy(F[b].p).multiplyScalar(2).sub(F[a].p);
+ for(let i=0;i<N;i++){const f=F[i];f.t=at(nx(i)).p.clone().sub(at(pv(i)).p).normalize();f.r0=f.q?f.q.addScaledVector(f.t,-f.q.dot(f.t)).normalize():V().crossVectors(f.t,V(0,1,0)).normalize();f.u0=V().crossVectors(f.r0,f.t)}
  const WK=[...D.startWide,...wkeys.map(([i,w])=>[atPoint(i),w]),...(D.strip?[[-260,19],[-30,D.strip],[330,D.strip],[640,19]].map(([m,w])=>[after('down',m),w]):[]),[L,22]].sort((a,b)=>a[0]-b[0]);
  F.forEach((f,i)=>{const s=i/N*L;let k=0;while(k<WK.length-2&&s>=WK[k+1][0])k++;f.w=mix(WK[k][1],WK[k+1][1],ss(WK[k][0],WK[k+1][0],s))});
  F.forEach((f,i)=>f.ws=(at(i+1).w-at(i-1).w)*N/(2*L));
- for(let i=0;i<N;i++)F[i].c=at(i+1).t.clone().sub(at(i-1).t).multiplyScalar(N/(2*L));
+ for(let i=0;i<N;i++)F[i].c=at(nx(i)).t.clone().sub(at(pv(i)).t).multiplyScalar(N/(2*L));
  for(let i=0;i<N;i++){let k=0;for(let j=-20;j<=20;j++)k+=at(i+j).c.dot(at(i+j).r0)/41;const f=F[i],s=i/N*L,bank=clamp(k*150,-.9,.9);
   let a=0;for(const[b,e,d]of SPIN)a+=d*ss(b,e,s)*Math.PI*2;a+=D.flipBank?bank*Math.cos(a):bank; // upside down, the bank has to lean the other way
   f.u=f.u0.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.r0,Math.sin(a));
   f.r=V().crossVectors(f.t,f.u).normalize()}
  for(const f of F){f.kx=f.c.dot(f.r);f.ky=f.c.dot(f.u)}
  // jumps: a ramp, a gap without road, and the landing on the other side. Gates that would be in the way are left out
- JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T])=>{const launch=c=='up',s=after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);const own=launch||c=='cliff',air=T*(big?.93:1),up=own?4*top/T:GR*air/2;return{pull:c=='cliff',a:q(s),e,r0:q(s-ramp),lip:own?lip:Math.max(lip,+(up*ramp/410).toFixed(1)),g:launch?3.4:own?8*top/T/T:GR,up,big,launch,ng:big?k?e+450:L+1:e+5}});
- AIR=D.air.map(([j,m,u,r,len,lift,push])=>({j:JUMPS[j],s:JUMPS[j].a+m,u,r,len,lift,push}));
+ JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T],n)=>{const launch=c=='up',s=launch?k1/N*L:after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);const own=launch||c=='cliff',air=T*(big?.93:1),up=own?4*top/T:GR*air/2;return{pull:c=='cliff',need:D.air.some(a=>a[0]==n&&a[7]),a:q(s),e,r0:q(s-ramp),lip:own?lip:Math.max(lip,+(up*ramp/410).toFixed(1)),g:launch?3.4:own?8*top/T/T:GR,up,big,launch,ng:big?k?e+450:L+1:e+5}});
+ AIR=D.air.map(([j,m,u,r,len,lift,push,need])=>({j:JUMPS[j],s:JUMPS[j].a+m,u,r,len,lift,push,need}));
  // boost pads are spread evenly, but never on a ramp or a gap
  PADS=[...Array(9)].map((_,i)=>{let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50))c+=20;return c});
  VOL=D.volcano?[after('circle',0),after('down',-90)]:D.abyss?Object.fromEntries(Object.keys(marks).map(k=>[k,after(k,0)])):null;
+ if(D.volcano)VOL.slab={k0,k1,st:L/N,s0:k0/N*L,s1:k1/N*L};
  buildings()}
 /* In Abyss the road lies in and on animals that swim. RID holds how they move right now: a wave that runs through the body, and the place of the squid while it isn't under the jump yet.
    Everything that asks for a place on the road gets the moved one; the shaders do the same with RIDE. It is only for the eye: speed, corners and jumps don't change */
-let RID=null;const WVK=.0055;
+let RID=null;const WVK=.0055,ERU={T:0,E:0,bang:[],pl:{value:new THREE.Vector4()},ce:{value:new THREE.Vector4(0,445,43,0)},ax:{value:new THREE.Vector2(1,0)}};
 const ridden=(s,f)=>{const[a,b,c,d]=RID.a,A=RID.w*ss(a,a+350,s)*(1-ss(b-500,b-90,s))+RID.q*ss(c,c+500,s)*(1-ss(d-500,d-120,s)),[e,g,h,k]=RID.b,w=RID.m?ss(e,g,s)*(1-ss(h,k,s)):0;
  if(w>0){const d=RID.hd-s,k=RID.wh*ss(40,720,d)*(1-ss(860,900,d));if(k){f.p.x+=k*95*Math.sin(RID.wp-d*.0062);f.p.y+=k*62*Math.sin(RID.wp*.77-d*.0071+1)}f.p.lerp(f.p.clone().applyMatrix4(RID.m),w);for(const v of[f.t,f.u])v.lerp(v.clone().transformDirection(RID.m),w)}
  if(A){f.p.y+=A*Math.sin(s*WVK+RID.ph);f.t.y+=A*WVK*Math.cos(s*WVK+RID.ph);const q=s*WVK+RID.ph*.7,b=A*.75;f.p.x+=b*Math.sin(q+1);f.p.z+=b*Math.sin(q+2.6);f.t.x+=b*WVK*Math.cos(q+1);f.t.z+=b*WVK*Math.cos(q+2.6)}
  if(w>0||A){f.t.normalize();f.u.addScaledVector(f.t,-f.u.dot(f.t)).normalize();f.r.crossVectors(f.t,f.u)}return f};
-function frame(s){const f=still(s);return RID?ridden(((s%L)+L)%L,f):f}
-function still(s){s=((s%L)+L)%L;const x=s/L*N,i=Math.floor(x),w=x-i,a=at(i),b=at(i+1),l=k=>a[k].clone().lerp(b[k],w);
+/* the slab in the volcano. LIFT.m moves the whole piece from the bottom to where it is now, off is how far its tip still has to go (whoever just left it moves along),
+   and drop is how far the circles behind it have sunk into the lava */
+let LIFT=null;
+function lifted(s,f){const{s0,s1,st}=VOL.slab,q=LIFT;
+ if(s>s0&&s<s1-1e-3){const w=Math.min(1,(s-s0)/st);f.p.lerp(f.p.clone().applyMatrix4(q.m),w);for(const v of[f.t,f.u])v.lerp(v.clone().transformDirection(q.m),w).normalize();f.r.crossVectors(f.t,f.u)}
+ else if(s>=s1-1e-3)f.p.addScaledVector(q.off,1-ss(0,250,s-s1));else if(q.drop)f.p.y-=q.drop*ss(q.c0,q.c1,s);return f}
+function frame(s){const f=still(s);return RID?ridden(((s%L)+L)%L,f):LIFT?lifted(((s%L)+L)%L,f):f}
+function still(s){s=((s%L)+L)%L;const x=s/L*N+(VOL?.slab?1e-7:0),i=Math.floor(x),w=x-i,b=at(i+1),a=i===VOL?.slab?.k1?{...b,p:b.p.clone().addScaledVector(b.t,-L/N)}:at(i),l=k=>a[k].clone().lerp(b[k],w);
   const t=l('t').normalize(),u=l('u');u.addScaledVector(t,-u.dot(t)).normalize();
   return{p:l('p'),t,u,r:V().crossVectors(t,u),kx:mix(a.kx,b.kx,w),ky:mix(a.ky,b.ky,w),w:mix(a.w,b.w,w),ws:mix(a.ws,b.ws,w)}}
 const mod=s=>((s%L)+L)%L,inGap=s=>{s=mod(s);return JUMPS.find(j=>s>=j.a-.01&&s<j.e-.01)};
@@ -217,12 +229,12 @@ for(let s=1500;s<L-250;s+=610){const f=frame(s),y=Math.atan2(f.t.x,f.t.z),c=Math
 
 /* ---------- Shared GLSL: sky, materials and the ray tracer ---------- */
 const NB=32, NR=5, SUN=V(.16,.15,.95).normalize(),NJ=12;
-const U={uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
-const RIDE=`uniform vec4 uRa,uRb;uniform vec3 uWv;uniform vec4 uWp;uniform mat4 uRM;
+const U={uFar:{value:0},uRa:{value:new THREE.Vector4(1e6,1e6+900,2e6,2e6+900)},uRb:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,1e6+3)},uWv:{value:new THREE.Vector3()},uWp:{value:new THREE.Vector4(0,0,1e6,0)},uCo:{value:new THREE.Vector4(1e6,1e6+1,1e6+2,0)},uRM:{value:new THREE.Matrix4()},uIn:{value:0},uDp:{value:0},uWh:{value:0},uOut:{value:0},uBeat:{value:0},LEN:{value:1},G:{value:1},uMap:{value:0},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
+const RIDE=`uniform vec4 uRa,uRb,uCo;uniform vec3 uWv;uniform vec4 uWp;uniform mat4 uRM;
 vec3 whip(float s){float d=uWp.z-s,w=uWp.x*smoothstep(40.,720.,d)*(1.-smoothstep(860.,900.,d));return w*vec3(95.*sin(uWp.y-d*.0062),62.*sin(uWp.y*.77-d*.0071+1.),0.);}
 float wvA(float s){return uWv.x*smoothstep(uRa.x,uRa.x+350.,s)*(1.-smoothstep(uRa.y-500.,uRa.y-90.,s))+uWv.y*smoothstep(uRa.z,uRa.z+500.,s)*(1.-smoothstep(uRa.w-500.,uRa.w-120.,s));}
 float rw(float s){return smoothstep(uRb.x,uRb.y,s)*(1.-smoothstep(uRb.z,uRb.w,s));}
-vec3 ride(vec3 p,float s,float w){vec3 q=mix(p,(uRM*vec4(p+whip(s),1.)).xyz,w);q.y+=wvA(s)*sin(s*.0055+uWv.z);float b=wvA(s)*.75;q.xz+=b*vec2(sin(s*.0055+uWv.z*.7+1.),sin(s*.0055+uWv.z*.7+2.6));return q;}
+vec3 ride(vec3 p,float s,float w){vec3 q=mix(p,(uRM*vec4(p+whip(s),1.)).xyz,w);q.y+=wvA(s)*sin(s*.0055+uWv.z);q.y-=uCo.w*smoothstep(uCo.x,uCo.y,s)*step(s,uCo.z);float b=wvA(s)*.75;q.xz+=b*vec2(sin(s*.0055+uWv.z*.7+1.),sin(s*.0055+uWv.z*.7+2.6));return q;}
 `;
 const LIB=`
 precision highp float;precision highp int;
@@ -355,7 +367,7 @@ function raiseWorld(){
 /* track surface */
 {const p=[],r=[],u=[],l=[],k=[],ix=[],X=[-1,-.5,0,.5,1];
 for(let i=0;i<=N;i++){const f=at(i),h=rise(i),n=f.u.clone().addScaledVector(f.t,-slope(i/N*L)).normalize();for(const xx of X){const x=xx*f.w,q=f.p.clone().addScaledVector(f.r,x).addScaledVector(f.u,h);p.push(q.x,q.y,q.z);r.push(...f.r);u.push(...n);l.push(x,i/N*L);k.push(f.kx,f.ky,f.w,f.ws)}
- if(i<N&&!inGap((i+.5)/N*L))for(let j=0;j<4;j++){const a=i*5+j;ix.push(a,a+1,a+5,a+1,a+6,a+5)}}
+ if(i<N&&i!==VOL?.slab?.k0&&!inGap((i+.5)/N*L))for(let j=0;j<4;j++){const a=i*5+j;ix.push(a,a+1,a+5,a+1,a+6,a+5)}}
 add(geo({position:[p,3],aR:[r,3],aU:[u,3],aL:[l,2],aK:[k,4]},ix),mat(RIDE+`attribute vec3 aR,aU;attribute vec2 aL;attribute vec4 aK;varying vec3 P,R,N;varying vec2 l,K,w2;void main(){float w=rw(aL.y);P=ride(position,aL.y,w);R=mix(aR,mat3(uRM)*aR,w);N=mix(aU,mat3(uRM)*aU,w);{float A=wvA(aL.y),q=aL.y*.0055+uWv.z*.7;vec3 T=cross(N,R),e=A*.0055*vec3(.75*cos(q+1.),cos(aL.y*.0055+uWv.z),.75*cos(q+2.6));N-=T*dot(e,N);R-=T*dot(e,R);}l=aL;K=aK.xy;w2=aK.zw;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`
 varying vec3 P,R,N;varying vec2 l,K,w2;
 void under(inout vec3 c,mat4 M,float bo){vec3 sp=(M*vec4(P,1.)).xyz;if(abs(sp.y)>6.||dot(sp.xz,sp.xz)>500.)return;c*=1.-.75*exp(-dot(sp.xz/vec2(2.6,4.6),sp.xz/vec2(2.6,4.6))*1.4);
@@ -396,7 +408,7 @@ void main(){W=w2.x;Ws=w2.y;vec3 n=normalize(N),r=normalize(R),t=cross(n,r),v=P-u
 {const prof=[[-W,0],[-W,WH],[-W-.9,WH+.1],[-W-1.6,-.6],[-W*.5,-2.6],[0,-3.2],[W*.5,-2.6],[W+1.6,-.6],[W+.9,WH+.1],[W,WH],[W,0]];
 const p=[],l=[],ix=[],n=prof.length;
 for(let i=0;i<=N;i++){const f=at(i);for(const[x,y]of prof){const q=f.p.clone().addScaledVector(f.r,Math.abs(x)<W?x*f.w/W:x+Math.sign(x)*(f.w-W)).addScaledVector(f.u,y+rise(i));p.push(q.x,q.y,q.z);l.push(x,y,i/N*L)}
- if(i<N&&!inGap((i+.5)/N*L))for(let j=0;j<n-1;j++){const a=i*n+j;ix.push(a,a+1,a+n,a+1,a+n+1,a+n)}}
+ if(i<N&&i!==VOL?.slab?.k0&&!inGap((i+.5)/N*L))for(let j=0;j<n-1;j++){const a=i*n+j;ix.push(a,a+1,a+n,a+1,a+n+1,a+n)}}
 add(geo({position:[p,3],aL:[l,3]},ix),mat(RIDE+`attribute vec3 aL;varying vec3 P,l;void main(){P=ride(position,aL.z,rw(aL.z));l=aL;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`
 varying vec3 P,l;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 n=normalize(cross(dFdx(P),dFdy(P)));if(dot(n,v)>0.)n=-n;vec3 c;
  if(abs(l.x)<W+.02&&l.y>=0.)c=rail(sign(l.x),l.y,l.z);
@@ -423,7 +435,7 @@ varying vec3 P,l;flat varying vec3 n,wn,h;flat varying float id;void main(){vec3
 vec3 c=mono(l,n,wn,h,id,sh);float f=pow(1.-clamp(dot(-v,wn),0.,1.),5.);c+=(uQ>1?sky(reflect(v,wn)):haze(reflect(v,wn)))*(.04+.5*f);gl_FragColor=vec4(fog(c,v,t),1.);}`,{side:THREE.FrontSide}))}
 
 /* lava lakes under the jumps in the valley: a long oval with an irregular shore. at(a,m) is the point m metres outside the shore, r(x,z) is below 1 on the lake */
-const LAKES=!D.volcano?[]:JUMPS.filter(j=>!j.launch&&frame(j.a).p.y<200).map((j,k)=>{const a=frame(j.a-20).p,b=frame(j.e+20).p,l=Math.hypot(b.x-a.x,b.z-a.z),tx=(b.x-a.x)/l,tz=(b.z-a.z)/l,cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,A=l/2+(j.big?40:60),B=j.big?135:118,y=Math.min(a.y,b.y)-(j.big?62:44),w=k*2.4,pw=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e);
+const LAKES=!D.volcano?[]:JUMPS.filter(j=>!j.launch&&!j.need&&frame(j.a).p.y<200).map((j,k)=>{const a=frame(j.a-20).p,b=frame(j.e+20).p,l=Math.hypot(b.x-a.x,b.z-a.z),tx=(b.x-a.x)/l,tz=(b.z-a.z)/l,cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,A=l/2+(j.big?40:60),B=j.big?135:118,y=Math.min(a.y,b.y)-(j.big?62:44),w=k*2.4,pw=(x,e)=>Math.sign(x)*Math.pow(Math.abs(x),e);
  const edge=t=>1+.09*Math.sin(2*t+w)+.075*Math.sin(3*t+w*1.7+1)+.05*Math.sin(5*t+w*.6)+.03*Math.sin(9*t+w*2.2)+.018*Math.sin(17*t+w)+.012*Math.sin(29*t+w*3);
  return{y,at(t,m,q=1){const e=edge(t)*q,u=pw(Math.cos(t),.8)*A*e,v=pw(Math.sin(t),.8)*B*e,h=Math.hypot(u/A/A,v/B/B)||1,U=u+u/A/A/h*m,W=v+v/B/B/h*m;return[cx+tx*U-tz*W,cz+tz*U+tx*W]},
   r(x,z){const u=pw(((x-cx)*tx+(z-cz)*tz)/A,1.25),v=pw((-(x-cx)*tz+(z-cz)*tx)/B,1.25);return Math.pow(Math.hypot(u,v),.8)/edge(Math.atan2(v,u))}}});
@@ -457,11 +469,16 @@ if(D.volcano){const p=[],l=[],ix=[],A=160,hs=(x,y)=>{const n=Math.sin(x*127.1+y*
    else{Y+=crown*Math.pow(1-ss(RIM,RIM+950,q),1.4);const g=vn(c*13+40,n*13+40)*.6+vn(c*31+70,n*31+70)*.4;Y+=mix(rim,(g-.55)*95*ss(1450,700,q)+(vn(c*q*.012+80,n*q*.012+80)-.5)*26,ss(RIM,RIM+130,q))-ss(1250,1530,q)*70}
    const x=c*Q,z=n*Q;p.push(x,y>300||!inside?under(x,z,Y):Y,z);l.push(inside)}
   if(k)for(let i=0;i<A;i++){const b=k*(A+1)+i,d=b-A-1;ix.push(d,b,d+1,d+1,b,b+1)}});
- add(geo({position:[p,3],aI:[l,1]},ix),mat(`attribute float aI;varying float I;varying vec3 P;void main(){P=position;I=aI;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying float I;varying vec3 P;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 n=normalize(cross(dFdx(P),dFdy(P)));if(dot(n,v)>0.)n=-n;
+ {const o=[],x=[],NA=64,rows=[];for(let i=0;i<=16;i++)rows.push([i/16,0]);for(let i=1;i<=8;i++)rows.push([1,i/8]);rows.forEach(([r,v],k)=>{for(let i=0;i<=NA;i++){o.push(r,i/NA*6.28318,v);if(k&&i<NA){const b=k*(NA+1)+i,d=b-NA-1;x.push(d,b,d+1,d+1,b,b+1)}}});
+  const m=add(geo({position:[o,3]},x),mat(`uniform vec4 pl,ce;uniform vec2 ax;uniform float uTime;varying vec3 P;varying float K;void main(){float R=ce.y*(1.+.35*position.z);vec2 q=vec2(cos(position.y),sin(position.y))*position.x*R*(1.+.05*sin(position.y*7.+uTime*3.)*position.x);
+   float a=q.x+ce.x,y=min(ce.z+q.x*pl.z*.7,pl.y+(a-pl.x)*pl.z-26.);y+=ce.w*smoothstep(38.,105.,abs(q.y))*(1.+.35*sin(a*.03-uTime*3.))-24.*smoothstep(.75,1.,position.x)*pl.w;y+=pl.w*(9.*sin(a*.045+uTime*5.)*sin(q.y*.055-uTime*4.)+6.*sin(a*.11-uTime*7.+q.y*.09));y=max(mix(y,40.,position.z),40.);
+   P=vec3(ax.x*a-ax.y*q.y,y,ax.y*a+ax.x*q.y);K=position.z;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform vec4 pl;varying vec3 P;varying float K;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec2 q=K>0.?vec2(atan(P.x,P.z)*170.,P.y-uTime*170.):P.xz+vec2(uTime*30.,0.);
+   float n=fbm(q*vec2(.03,.022));vec3 c=lava(q*1.6)*(1.1+1.6*pl.w)+vec3(3.2,.62,.05)*pl.w*smoothstep(.42,.72,n)+vec3(5.,2.2,.4)*pl.w*smoothstep(.66,.80,n);gl_FragColor=vec4(fog(c,v,t*.6),1.);}`,{uniforms:{pl:ERU.pl,ce:ERU.ce,ax:ERU.ax}}));m.surge=true}
+ add(geo({position:[p,3],aI:[l,1]},ix),mat(`attribute float aI;varying float I;varying vec3 P;void main(){P=position;I=aI;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform vec4 pl,ce;varying float I;varying vec3 P;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 n=normalize(cross(dFdx(P),dFdy(P)));if(dot(n,v)>0.)n=-n;
   float a=abs(atan(P.x,P.z)),b=vn(vec2(P.y*.085+vn(vec2(a*14.,P.y*.02))*2.4,a*3.)),g=vn(vec2(a*46.,P.y*.012+length(P.xz)*.004));vec3 al=mix(vec3(.024,.019,.021),vec3(.070,.052,.050),b*.55+g*.45),c;
-  if(I>.5){float d=max(P.y-45.,0.);c=al*(vec3(5.2,1.05,.17)*(exp(-d/95.)*1.5+.42)*(.75-.45*n.y)+vec3(.55,.42,.40)*smoothstep(230.,430.,P.y)*(.4+.6*max(n.y,0.)));}
+  if(I>.5){float d=max(P.y-45.,0.);c=al*(vec3(5.2,1.05,.17)*(exp(-d/95.)*1.5+.42)*(.75-.45*n.y)+vec3(6.5,1.45,.20)*pl.w*exp(-abs(P.y-ce.z)/150.)+vec3(.55,.42,.40)*smoothstep(230.,430.,P.y)*(.4+.6*max(n.y,0.)));}
   else{c=al*(vec3(5.2,2.0,.8)*uLt*max(dot(n,uSun),0.)+vec3(.30,.27,.30)*uAm*(.45+.55*n.y)+vec3(2.4,.56,.10)*smoothstep(375.,640.,P.y));}
-  gl_FragColor=vec4(fog(c,v,t*(I>.5?1.:.62)),1.);}`));
+  gl_FragColor=vec4(fog(c,v,t*(I>.5?1.:.62)),1.);}`,{uniforms:{pl:ERU.pl,ce:ERU.ce}}));
  const q=[],qx=[],quad=(pts)=>{const b=q.length/3;for(const e of pts)q.push(...e);for(let i=1;i<pts.length-1;i++)qx.push(b,b+i,b+i+1)};
  quad(Array.from({length:48},(_,i)=>[Math.cos(i/48*6.2832)*500,42,Math.sin(i/48*6.2832)*500]));
 const sh=q.map(()=>0).filter((_,i)=>i%3==0),bp=[],bh=[],bx=[],NA=160;
@@ -719,7 +736,37 @@ function sway(){if(calm)return;const K=VOL,s=mod(S.s),a=ss(K.in-60,K.in+200,s)*(
  cam.rotateZ(a*(.12*Math.sin(w*.5)+.03*Math.sin(w*1.3))+b*.085*Math.sin(time*1.25));cam.rotateX(a*(.032*Math.sin(w)-.012)+l*(-.035+.012*Math.sin(time*31))+b*(.050*st-.012));cam.rotateX(.13*ss(K.vent+480,K.vent+800,s)*(1-ss(JUMPS[6].a-260,JUMPS[6].a-40,s)));cam.fov+=l*7+b*st*6}
 // switch to a map; it is built the first time and kept after that
 let warm=null;
-function setMap(k){if(!MAPS[k])k=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
+/* The eruption. Everybody sees their own: it starts when you drive onto the slab and keeps pace with you, or runs ahead if you are slow, so that the slab is at the top when you jump.
+   POSE: how far you are along the slab, where its beginning is (metres from the middle of the crater, height) and how steep it stands */
+const POSE=[[0,-235,90,0],[.05,-235,90,0],[.15,-238,97,8],[.30,-268,112,38],[.45,-240,165,50],[.65,-238,255,48],[.85,-262,350,35],[1,-272,430,25]];
+const slabAt=x=>{x=clamp(x,0,1);let i=0;while(i<POSE.length-2&&x>POSE[i+1][0])i++;const m=(j,k)=>{const a=POSE[Math.max(0,j-1)],b=POSE[Math.min(POSE.length-1,j+1)];return(b[k]-a[k])/(b[0]-a[0])},A=POSE[i],B=POSE[i+1],h=B[0]-A[0],w=(x-A[0])/h;
+ return[1,2,3].map(k=>{const a=A[k],b=B[k],flat=i<1;return flat?a:(2*w**3-3*w*w+1)*a+(w**3-2*w*w+w)*h*(i==1?0:m(i,k))+(3*w*w-2*w**3)*b+(w**3-w*w)*h*m(i+1,k)})};
+function erupt(){const V9=VOL.slab,s=mod(S.s),q=ERU,x=(s-V9.s0)/(V9.s1-V9.s0),dt=clamp(time-(q.lt??time),0,.1),j=JUMPS.find(j=>j.launch);q.lt=time;
+ const on=s>V9.s0-10&&s<j.e+250;if(!on){q.T=q.E=0}else{if(x>.05)q.T+=dt;q.E=x>=1?1:Math.max(q.E,x,x>.05?Math.min(1,.05+q.T/3.4):0)}
+ const E=q.E,pre=ss(V9.s0-900,V9.s0,s)*(s<j.e?1:0),A=F[V9.k0+1],len=V9.s1-V9.s0,d=q.d||=V(),[t,y,deg]=slabAt(E),p=deg*Math.PI/180;d.copy(A.t).setY(0).normalize();q.vis=pre;
+ const m=q.m||=new THREE.Matrix4(),roll=calm?0:.075*Math.sin(E*10)*Math.sin(E*Math.PI),X=q.X||=[new THREE.Matrix4(),new THREE.Matrix4()];
+ // tilt around the beginning of the slab, then put that beginning in its place
+ m.makeRotationAxis(V().crossVectors(d,V(0,1,0)).normalize(),p).multiply(X[0].makeRotationAxis(d,roll)).multiply(X[1].makeTranslation(-d.x*-235,-90,-d.z*-235)).premultiply(X[0].makeTranslation(d.x*t,y,d.z*t));
+ // the numbers above end within a few metres of the tip; this takes away the rest
+ const tip=still(V9.s1).p,end=F[V9.k1].p;if(!q.fix){const[t1,y1,d1]=slabAt(1),a=d1*Math.PI/180,l=end.x*d.x+end.z*d.z+235;q.fix=tip.clone().sub(V(d.x*(t1+l*Math.cos(a)),y1+l*Math.sin(a)+(end.y-90)*Math.cos(a),d.z*(t1+l*Math.cos(a))))}
+ m.premultiply(X[0].makeTranslation(...q.fix.clone().multiplyScalar(E).toArray()));
+ if(on||pre>0){LIFT=LIFT||{off:V()};LIFT.m=m;LIFT.off.copy(end).applyMatrix4(m).sub(tip);if(E===1)LIFT.off.set(0,0,0);LIFT.drop=330*ss(.05,.2,E);LIFT.c0=VOL[0]+250;LIFT.c1=VOL[0]+500;if(!E)LIFT.off.set(0,0,0)}else LIFT=null;
+ U.uRM.value.copy(m);U.uRb.value.set(V9.s0+.2,V9.s0+V9.st-.2,V9.s1+.2,V9.s1+.6);U.uCo.value.set(VOL[0]+250,VOL[0]+500,V9.s0+1,LIFT?LIFT.drop:0);
+ const g=ss(.05,.2,E);q.g=g;q.pl.value.set(t,y,Math.tan(p),g);q.ce.value.set(mix(0,t+Math.cos(p)*len*.5,g),mix(445,185,ss(.05,.3,E)),mix(43+16*pre,y+Math.sin(p)*len*.5-28,g),62*g*(1-ss(.62,.95,E)));q.ax.value.set(d.x,d.z);
+ for(const o of WORLDS[MAP]?.made||[])if(o.surge)o.visible=pre>.01;
+ // the ground trembles on the way down, and jumps when it goes
+ if(!S.dead&&race.mode!='demo'){const k=ss(VOL[0],V9.s0,s)*(x<.05?1:0);S.shake=Math.max(S.shake,k*(.05+.10*Math.max(0,Math.sin(time*1.9))),x<1&&E>.05?.10+.35*Math.exp(-q.T*2.5):0)}
+ if(E>.05&&!(q.was>.05)){S.shake=1;for(let i=0;i<9;i++){const f=still(V9.s0+60+i*70).p,e=i%2?1:-1;q.bang.push([i*.05,V(f.x-d.z*e*(45+i*9),60,f.z+d.x*e*(45+i*9)),55+i*5])}}
+ if(E>.27&&!(q.was>.27))for(let i=0;i<7;i++){const a=i*.9;q.bang.push([i*.04,V(Math.cos(a)*225,425,Math.sin(a)*225),45+(i%3)*16])} // through the opening at the top
+ q.bang=q.bang.filter(b=>{if((b[0]-=dt)>0)return true;if(race.mode!='demo'||play){booms.push({p:b[1],t:0,size:b[2],col:[9,2.6,.45]})}return false});q.was=E}
+function drawEruption(dt){const q=ERU,V9=VOL.slab,s=mod(S.s),E=q.E,vy=(cp.y-(q.cy??cp.y))/Math.max(dt,.004);q.cy=cp.y;
+ // lava shoots up on both sides of the slab and falls away behind it
+ if(E>.05&&s<V9.s1){const k=q.g;for(let i=0;i<58;i++){const t=(time*(.55+.35*((i*.618)%1))+i*.377)%1,x=s-10+((i*47.3)%430);if(x>V9.s1-5)continue;const f=frame(x),e=i%2?1:-1,a=e*(f.w+7+46*((i*.5698)%1)*(1+t*.5)),up=95+75*((i*.29)%1),h=-34+up*2.1*t-up*2.5*t*t,h2=h+(up*2.1-up*5*t)*.055,b=f.p.addScaledVector(f.r,a).addScaledVector(f.u,h),g=k*Math.min(1,t*9)*(1-t)*1.5;beam(b,b.clone().addScaledVector(f.u,h2-h).addScaledVector(f.r,e*1.2),.35+1.5*((i*.755)%1),7*g,1.9*g,.25*g)}}
+ // glowing ash hangs in the shaft, so you see how fast you go up
+ if(q.vis>0&&Math.hypot(cp.x,cp.z)<560)for(let i=0;i<70;i++){const a=i*2.4,r=26+175*Math.sqrt((i*.5698)%1),H=560,y=cp.y-H/2+((((i*.618)%1)*H-cp.y+time*(14+20*((i*.29)%1)))%H+H)%H,b=V(cp.x*.5+Math.cos(a)*r,y,cp.z*.5+Math.sin(a)*r),e=ss(H/2,H/3,Math.abs(y-cp.y))*(y<900?1:0)*(.35+.65*E);beam(b,b.clone().setY(y+1.5+Math.abs(vy)*.035),.14+.12*((i*.755)%1),6*e,1.8*e,.3*e)}
+ // big lumps of lava fly far out of the crater. They never come near the road
+ if(E>.25&&q.T<9){for(let i=0;i<22;i++){const t=q.T-.75-i*.09;if(t<0)continue;const a=Math.atan2(q.d.z,q.d.x)+(i%2?1:-1)*(.62+2.3*((i*.618)%1)),v=70+95*((i*.5698)%1),w=250+130*((i*.29)%1),at=t=>V(Math.cos(a)*(150+v*t),430+w*t-46*t*t,Math.sin(a)*(150+v*t));let p=null;if(at(t).y<150)continue;for(let n=0;n<=5;n++){const b=at(Math.max(0,t-n*.13)),e=(1-n/6)*(1-n/6);if(p)beam(p,b,3.6*(1-n*.13)+1,5*e,1.35*e,.16*e);p=b}}}}
+function setMap(k){if(!MAPS[k])k=0;RID=null;U.uWv.value.set(0,0,0);U.uWp.value.set(0,0,1e6,0);U.uRM.value.identity();LIFT=null;U.uCo.value.set(1e6,1e6+1,1e6+2,0);U.uRb.value.set(1e6,1e6+1,1e6+2,1e6+3);const w=WORLDS[k];for(const o of WORLDS)if(o)for(const m of o.made)m.visible=false;
  if(w){for(const m of w.made)m.visible=true;({D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR}=w)}else{layTrack(k);made=[];U.LEN.value=L;raiseWorld();WORLDS[k]={D,L,G,F,SPIN,JUMPS,PADS,AIR,boxes,VOL,SEAFLOOR,made};made=null}
  MAP=k;U.uMap.value=k;U.LEN.value=L;U.G.value=G;const o=D.look;SUN.set(...o.sun).normalize();o.h.forEach((c,i)=>U.uH.value[i].set(...c));U.uLt.value.set(...o.light);U.uAm.value.set(...o.amb);o.rails.forEach((c,i)=>U.uRG.value[i].set(...c));U.uGC.value.set(...o.gate);
  for(let i=0;i<NJ;i++){const j=JUMPS[i];U.uJ.value[i].set(...(j?[j.r0,j.a,j.e,j.ng]:[-9,-9,-9,-9]))}U.uPad.value=[...PADS];nBox();if(!w)warm=WORLDS[k]}
@@ -1006,6 +1053,8 @@ function thud(to,f,dur,vol,wait){const{ac}=snd,t=ac.currentTime+wait,out=snd.gai
  n.buffer=snd.noise;n.loop=true;b.type='lowpass';b.frequency.value=170;b.Q.value=.5;n.connect(b);b.connect(h);h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(1.1,t+.012);h.gain.setTargetAtTime(0,t+.02,.022);
  for(const o of src){o.start(t);o.stop(t+dur*1.6)}snd.live++;n.onended=()=>{snd.live--;out.disconnect()}}
 const SFX={
+ rumble:(o,x)=>{burst(o,'lowpass',90+90*x,55,.6,1.9,.5+1.1*x);tone(o,'sine',44,31,1.7,.35+.5*x)},
+ erupt:o=>{tone(o,'sine',120,22,2.6,1.9);burst(o,'lowpass',3800,60,.7,2.4,2.1);burst(o,'bandpass',900,120,.6,3.4,1.1,.12);tone(o,'sine',58,26,3,1.0,.25);burst(o,'lowpass',420,90,.6,3.6,1.5,.3)},
  heart:o=>{thud(o,46,.26,1.25,.16);thud(o,56,.19,.95,.52)},
  whale:o=>{voice(o,{f:[58,66,84,60,41],cut:[130,260,430,240,110],dur:3.6,vol:.62,rough:.12,breath:.10})},
  roar:o=>{voice(o,{f:[62,98,88,58,36],cut:[180,620,520,300,120],dur:2.9,vol:.72,rough:.5,breath:.7,rise:.14});tone(o,'sine',58,28,2.2,.25)},
@@ -1050,10 +1099,10 @@ const SFX={
  end:(o,x)=>(x==1?[523,659,784,1047,1319]:x<=3?[523,659,784,1047]:[392,523,659]).forEach((f,i)=>tone(o,'triangle',f,f,.5,.34,i*.13))};
 const GAP={gun:.035,tick:.05,grab:.03,clang:.05,hit:.05,wall:.18,boom:.05,pass:.09};
 // plays a sound where it happens: quieter with distance and panned to the side it comes from
-function sfx(name,from,x){const wild=/^(whale|roar|heart|splash)$/.test(name);if(!snd||race.mode=='demo'||snd.live>70&&!wild)return; // the animals always get through, however busy the fight is
+function sfx(name,from,x){const wild=/^(whale|roar|heart|splash)$/.test(name);if(!snd||race.mode=='demo'||snd.live>70&&!wild&&name!='erupt')return; // the animals always get through, however busy the fight is
  const t=snd.ac.currentTime,own=!from||from===S,key=name+(own?'':'*');if(t-(snd.last[key]??-9)<(GAP[name]||0))return;
  let g=1,p=0;if(!own){const d=wrap(from.s-S.s),e=from.u-S.u,far=Math.hypot(d,e);if(far>300)return;g=.85/(1+Math.pow(far/42,1.7));p=clamp(e/(9+Math.abs(d)*.35),-.9,.9)}
- snd.last[key]=t;const pan=snd.ac.createStereoPanner(),out=snd.gain(g,pan);pan.pan.value=p;if(wild&&name!='splash'){const h=name=='heart';if(!h||t>snd.hush)snd.hushK=h?.75:.5;snd.hush=Math.max(snd.hush,t+(h?1.1:name=='whale'?3.2:2.6))}pan.connect(!wild?snd.fx:/heart|splash/.test(name)?snd.chest:snd.beast);if(/boom|rocket|launch|gun|wall|end|go|boost$|magOn|pulse|turbo|land/.test(name))pan.connect(snd.echo);SFX[name](out,x);setTimeout(()=>{pan.disconnect()},5000)}
+ snd.last[key]=t;const pan=snd.ac.createStereoPanner(),out=snd.gain(g,pan);pan.pan.value=p;if(wild&&name!='splash'){const h=name=='heart';if(!h||t>snd.hush)snd.hushK=h?.75:.5;snd.hush=Math.max(snd.hush,t+(h?1.1:name=='whale'?3.2:2.6))}pan.connect(!wild?snd.fx:/heart|splash/.test(name)?snd.chest:snd.beast);if(/boom|erupt|rocket|launch|gun|wall|end|go|boost$|magOn|pulse|turbo|land/.test(name))pan.connect(snd.echo);SFX[name](out,x);setTimeout(()=>{pan.disconnect()},5000)}
 // the sounds that never stop, and events that are easiest to spot by comparing with the previous frame
 const was={};
 // under water you hear the animals: a call before the whale swallows you, its heart from the inside, and a splash at the surface
@@ -1061,7 +1110,8 @@ let sea0=null,called={};function seaSounds(){const K=VOL,s=S.s,o=U.uOut.value,b=
  // the three calls: once per lap each. They wait for you if you are out, so a crash or a hiccup can't make you miss one
  if(race.mode!='race')called={};else if(!S.dead)for(const[x,n]of[[K.r3+140,'whale'],[K.mouth-430,'roar'],[JUMPS[6].a-FIGHT[1]+215,'whale']])if(s>=x&&s<x+600&&called[x]!==S.lap){called[x]=S.lap;sfx(n)}
  if(at(K.mouth-60))sfx('lift');if(at(K.squid-150))say('Jump onto the squid!');if(U.uWh.value>.5&&b<sea0.b)sfx('heart');if(o>.5!=sea0.o>.5&&Math.abs(s-sea0.s)<60&&!(s>K.hole-150&&s<K.in+80))sfx('splash')}sea0=z}
-function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();const q=snd.set,on=race.mode!='demo',v=S.v,b=S.boost,dead=S.dead>0,quiet=race.mode=='done'?.35:1;q(snd.mixer.gain,1.1*quiet,.3);const hush=snd.ac.currentTime<snd.hush;q(snd.engines.gain,hush?snd.hushK:1,hush?.06:.35);
+let shook=0,blew=0;function fireSounds(dt){const s=mod(S.s),V9=VOL.slab,x=ss(VOL[0]-100,V9.s0,s);if(!S.dead&&race.mode=='race'){if(x>0&&ERU.E<=.05&&s<V9.s1&&(shook-=dt)<=0){shook=1.35-.5*x;sfx('rumble',null,x)}if(ERU.E>.05&&blew<=.05&&s<V9.s1)sfx('erupt')}blew=ERU.E}
+function soundTick(dt){if(!snd)return;if(D.abyss&&VOL)seaSounds();if(D.volcano&&VOL)fireSounds(dt);const q=snd.set,on=race.mode!='demo',v=S.v,b=S.boost,dead=S.dead>0,quiet=race.mode=='done'?.35:1;q(snd.mixer.gain,1.1*quiet,.3);const hush=snd.ac.currentTime<snd.hush;q(snd.engines.gain,hush?snd.hushK:1,hush?.06:.35);
  // the engine sits in the background at a steady speed and comes forward when you accelerate or brake
  const pull=Math.abs(v-(was.v??v))/Math.max(dt,.004);was.v=v;was.load=mix(was.load||0,clamp(pull/70,0,1),1-Math.exp(-dt*5));const idle=race.mode=='count'?5*Math.sin(time*7)+8:0;
  snd.mine.set(40+v*.2+b*8+idle,190+v*1.5+was.load*320+b*300,on&&!dead?.17+was.load*.2:0,clamp((S.st||0)*.12,-.2,.2),clamp(v/900,0,.3)+was.load*.25);
@@ -1211,7 +1261,6 @@ function hurt(c,d,by,big,raw,gun){if(c.dead||c.inv>0||c.fin)return;
  if(by)by.hitT=.18;if(by===S)sfx('tick');if(c===S)sfx(d<=0?'clang':'hit');if(d<=0)return;
  if(by){c.foes.set(by,race.t);if(c.air||raw||big)c.thrown={by,t:race.t}}if(c===S)felt(Math.min(d,c.hp),by,raw?'Shockwave':big?'Rocket':gun?'Machine gun':'Rocket blast');
  c.hp-=d;c.quiet=0;if(big){c.v*=.72;c.yaw+=(Math.random()-.5)*.3;c.shake=Math.max(c.shake,.9)}else c.shake=Math.max(c.shake,.12);
- if(c.air?.launch)c.hp=Math.max(c.hp,1); // you cannot be destroyed while the volcano launches you
  if(c.hp<=0)destroy(c,by)}
 function destroy(c,by){NET.ev(3,c.id,by?by.id:-1);if(c===S){S.why=whyDead();S.whyT=5;S.killer=by?'Destroyed by '+by.name:'You overboosted';S.dmg=[]}boom(c.s,c.u,13,[9,3,.7],c.h);Object.assign(c,{hp:0,dead:2.2+(safe(c.s)-c.s)/205,thrown:null,burn:false,blown:false,v:0,boost:0,draft:0,armour:[],magOn:false,trig:false,chg:0,rep:false,hook:null,turbo:0,tb:0,jam:0});if(by){by.kills++;by.en=1;if(by===S){say('You took out '+c.name+'. Boost refilled!');sfx('kill')}}}
 function fire(c,k,o={}){const a=o.u??0;if(!o.mute&&!c.net){if(k=='b'){c.gunAt=race.t;c.gunTo=c.lock?c.lock.id:-1}else NET.ev(0,c.id,Math.round(c.s*10),Math.round(c.u*100),Math.round(c.yaw*1000),Math.round(c.v),o.lock?o.lock.id:-1)}if(!o.mute)sfx(k=='b'?'gun':'rocket',c);
@@ -1306,7 +1355,7 @@ function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
  for(const q of shots){const f=frame(q.s),d=q.back?f.t.clone().multiplyScalar(-1).addScaledVector(f.r,q.lat/(q.k=='b'?480:120)).normalize():f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
   if(q.k=='b')beam(p.clone().addScaledVector(d,-7),p,.13,9,5,1.3);
   else{X.crossVectors(d,f.u).normalize();if(nR<90)put3(rocketM,nR++,p,X,d,V().crossVectors(X,d));beam(p.clone().addScaledVector(d,-1.4),p.clone().addScaledVector(d,-7-Math.random()*2),.6,9,3.2,.6);beam(p.clone().addScaledVector(d,-7),p.clone().addScaledVector(d,-26),.3,1.6,.6,.25)}}
- if(inStream(S))S.off=false;else if(S.air&&!S.fall&&!S.dead&&play){let t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
+ if(S.air&&!S.fall&&!S.dead&&play){let t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
   for(let i=0;i<=16;i++){const w=i/16*6.2832,b=wpos(x+Math.cos(w)*14*k,u+Math.sin(w)*4.5,.5);if(a)beam(a,b,.35*k,...col);a=b}beam(wpos(x,u,0),wpos(x,u,14*k),.7*k,...col)}
  rings=rings.filter(g=>{if((g.t+=dt)>.42)return false;const P=g.c.P;if(!P)return true;const k=g.t/.42,R=3+(PULSE-1)*(1-(1-k)*(1-k)),e=(1-k)*(1-k);for(let j=0;j<3;j++){const rad=R-j*2.4;if(rad<2)continue;let a=null;for(let i=0;i<=30;i++){const w=i/30*6.2832,b=P.pos.clone().addScaledVector(P.rr,Math.cos(w)*rad).addScaledVector(P.fw,Math.sin(w)*rad).addScaledVector(P.up,-.6+j*.3);if(a)beam(a,b,.5-j*.13,2.6*e,9*e,13*e);a=b}}return true});
  for(const c of cars){if(!c.P||c.dead)continue;const{pos,rr,up:u,fw}=c.P;if(Math.abs(wrap(c.s-S.s))>600)continue;
@@ -1319,14 +1368,10 @@ function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
   else if(c.shock>0)bubble(pos,6.6,2.4*c.shock*4,1.3*c.shock*4,.4,1);
   c.armour.forEach((a,i)=>{const ang=a.a+time*(2.4+a.e*.5),R=mix(24,a.k=='b'?5.6:6.6,a.t)+a.e*.5,p=pos.clone().addScaledVector(rr,Math.cos(ang)*R).addScaledVector(fw,Math.sin(ang)*R*.95).addScaledVector(u,.5+a.e*1.3+Math.sin(ang*2+i)*.25),d=rr.clone().multiplyScalar(-Math.sin(ang)).addScaledVector(fw,Math.cos(ang));
    if(a.k=='b')beam(p.clone().addScaledVector(d,-1.1),p,.09,6,3.4,.9);else if(a.k=='r'){if(nR<90)put3(rocketM,nR++,p,V().crossVectors(d,u),d,u.clone().negate(),.8)}})}
- // the stream out of the volcano: wisps of hot air that whirl around its middle, and sparks that shoot along inside it
- for(const j of JUMPS)if(j.launch&&S.s>j.a-450&&S.s<topOf(j)+60){const at=(x,a,r)=>wpos(x,Math.cos(a)*r,6+Math.sin(a)*r*.8),lo=Math.max(j.a+15,S.s-20),hi=topOf(j)+90,put=(x,l,n,a,r,tw,w,c,e)=>{if(x<lo||x+l>hi)return;const k=e*ss(780,420,x-S.s)*ss(-8,30,x-S.s)*ss(hi,hi-160,x)*1.6;if(k<.004)return;let p=null;for(let i=0;i<=n;i++){const q=i/n,b=at(x+l*q,a+tw*q,r),g=k*Math.sin((i-.5)/n*Math.PI);if(p)beam(p,b,w,c[0]*g,c[1]*g,c[2]*g);p=b}};
-  // they have a fixed place in the air and drift forward, so you fly past them
-  const go=time*130;for(let i=0;i<64;i++){const x=S.s-20+(((i*10.3+go-S.s)%660)+660)%660,h=(i*.618)%1;put(x,80+50*h,8,((i*i*.3819)%1)*6.2832+S.s*.002,STREAM*(.85+.35*((i*.755)%1)),1.7,.8+.7*h,[1,.40,.14],.34)}
-  for(let i=0;i<60;i++){const x=S.s-20+(((i*13.7+time*210-S.s)%820)+820)%820,h=(i*.618)%1;put(x,9+9*h,2,((i*i*.2716)%1)*6.2832,STREAM*Math.sqrt((i*.57)%1),.2,.13,.17+.1*h>.2?[7,2.3,.45]:[7,3.2,.9],.9)}}
  for(const q of AIR){const d=wrap(q.s-S.s);if(d<-q.len-30||d>950)continue;const far=ss(950,600,d),f0=frame(q.s),base=-50;
-  for(let i=0;i<26;i++){const sp=.30+.22*((i*.618)%1),t=(time*sp+i*.377)%1,x=((i*.7548)%1)*q.len,w=(((i*.5698)%1)*2-1)*q.r,f=cell(q.s+x),tw=i*2.4,len=46+26*((i*.29)%1),e=Math.sin(t*Math.PI)*far*(.030+.026*((i*.81)%1));let a=null;
-   for(let j=0;j<=8;j++){const h=base+t*105+j*len/8,c=tw+h*.062+time*.9,o=3+1.6*Math.sin(tw+j*.4),b=f.p.clone().addScaledVector(f.r,q.u+w+Math.cos(c)*o).addScaledVector(f.t,Math.sin(c)*o*1.5).addScaledVector(f.u,h),g=e*Math.sin((j-.5)/8*Math.PI);if(a)beam(a,b,.75+.75*j/8,g,g*1.03,g*1.08);a=b}}}
+  for(let i=0;i<26;i++){const sp=.30+.22*((i*.618)%1),t=(time*sp+i*.377)%1,x=((i*.7548)%1)*q.len,w=(((i*.5698)%1)*2-1)*q.r,f=cell(q.s+x),tw=i*2.4,len=46+26*((i*.29)%1),e=Math.sin(t*Math.PI)*far*(.030+.026*((i*.81)%1))*(q.need?3.2:1);let a=null;
+   for(let j=0;j<=8;j++){const h=base+t*105+j*len/8,c=tw+h*.062+time*.9,o=3+1.6*Math.sin(tw+j*.4),b=f.p.clone().addScaledVector(f.r,q.u+w+Math.cos(c)*o).addScaledVector(f.t,Math.sin(c)*o*1.5).addScaledVector(f.u,h),g=e*Math.sin((j-.5)/8*Math.PI);if(a)beam(a,b,.75+.75*j/8,g,g*(q.need?.72:1.03),g*(q.need?.42:1.08));a=b}}
+  if(q.need)for(let i=0;i<34;i++){const t=(time*(.5+.4*((i*.618)%1))+i*.377)%1,c=i*2.4+t*4,o=q.r*Math.sqrt((i*.5698)%1),b=wpos(q.s+((i*.7548)%1)*q.len,q.u+Math.cos(c)*o,base+t*130),e=far*(1-t)*Math.min(1,t*8);beam(b,b.clone().addScaledVector(f0.u,4.5),.2,7*e,2.2*e,.35*e)}}
  if(D.abyss){const wh=U.uWh.value,out=U.uOut.value,dp=U.uDp.value;
   // the whale breathes out: a fountain that everybody can see from the reef
   const br=ss(.8,1,ANI.up||0)*(1-ss(VOL.hole-330,VOL.hole-170,S.s)),hx=ANI.ho.value.x;if(br>0)for(let i=0;i<120;i++){const t=(time*.36+.16*((i*.618)%1))%1,c=i*2.4,o=5+(10+44*((i*.5698)%1))*t,y=SEA+30+br*(300*t-235*t*t)*(.65+.35*((i*.29)%1)),b=V(hx+Math.cos(c)*o,y,HOLE[1]+Math.sin(c)*o),e=br*(1-t)*Math.min(1,t*9)*.5;beam(b,b.clone().setY(y+9*(1-t)+2),.7+2.4*t,1.1*e,1.4*e,1.5*e)}
@@ -1336,10 +1381,7 @@ function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
   {const s=mod(S.s),on=ss(VOL.body+60,VOL.body+400,s)*(1-ss(VOL.leap-300,VOL.leap-60,s)),q=(time*.62)%1,e0=Math.exp(-q*2.2)*ss(0,.12,q);ANI.run=(ANI.run||0)+dt*(60+230*e0);if(on>.02)for(let i=0;i<54;i++){const z=((i*61.8-ANI.run-S.s)%420+420)%420-12,sd=i%2?1:-1,f=frame(S.s+z),a=sd*(f.w+5+34*((i*.5698)%1)),h=-14+62*((i*.7548)%1),b=f.p.addScaledVector(f.r,a).addScaledVector(f.u,h),e=on*(.10+.5*e0)*ss(410,250,z)*ss(-12,14,z);beam(b,b.clone().addScaledVector(f.t,-(5+20*e0)),.10+.16*((i*.29)%1),.55*e,1.25*e,1.4*e)}}
   // bubbles from everybody's engines
   if(!out&&wh<.5)for(const c of cars){if(!c.P||c.dead||Math.abs(wrap(c.s-S.s))>260)continue;for(let i=0;i<7;i++){const t=(time*1.4+i*.31+c.id*.17)%1,b=c.P.pos.clone().addScaledVector(c.P.fw,-6-t*34).addScaledVector(c.P.rr,(i%2?2.4:-2.4)+Math.sin(i*5+time*3)*1.3*t).addScaledVector(c.P.up,t*3.4),e=(1-t)*.5;beam(b,b.clone().addScaledVector(c.P.up,.5),.16+.22*t,.5*e,1.2*e,1.3*e)}}}
- if(D.volcano&&Math.hypot(cp.x,cp.z)<520){
-  for(let i=0;i<72;i++){const sp=.20+.16*((i*.618)%1),t=(time*sp+i*.377)%1,tw=i*2.4,R=7+27*Math.sqrt((i*.5698)%1),len=80+60*((i*.29)%1),e=Math.sin(t*Math.PI)*(.045+.05*((i*.81)%1));let a=null;if(Math.abs(40+t*640+len/2-cp.y)>620)continue;
-   for(let j=0;j<=13;j++){const y=40+t*640+j*len/13,c=tw+y*.020+time*.8,o=R*(1+y*.0007)+3*Math.sin(tw+j*.6),b=V(Math.cos(c)*o,y,Math.sin(c)*o),g=e*Math.sin((j-.5)/13*Math.PI)*ss(12,90,b.distanceTo(cp));if(a)beam(a,b,1.3+1.3*j/13,g,g*.97,g*.95);a=b}}
-  for(let i=0;i<46;i++){const t=(time*(.22+.2*((i*.618)%1))+i*.377)%1,c=i*2.4+t*5,o=5+36*((i*.5698)%1),y=45+t*600,b=V(Math.cos(c)*o,y,Math.sin(c)*o),e=(1-t)*Math.min(1,t*9);beam(b,b.clone().setY(y+3.5),.16,6*e,1.7*e,.25*e)}}
+ if(D.volcano)drawEruption(dt);
  booms=booms.filter(b=>{if((b.t+=dt)>.55)return false;const k=b.t/.55,i=(1-k)*(1-k);bubble(b.p,b.size*(.25+.75*Math.sqrt(k)),b.col[0]*i*.5,b.col[1]*i*.5,b.col[2]*i*.5,0);bubble(b.p,b.size*1.7*Math.sqrt(k),b.col[0]*i*.12,b.col[1]*i*.12,b.col[2]*i*.12,1);return true});
  bits=bits.filter(b=>{if((b.l-=dt)<=0)return false;b.p.addScaledVector(b.v,dt);const k=Math.min(1,b.l*3);beam(b.p.clone().addScaledVector(b.v,-.02),b.p,.09,b.col[0]*k,b.col[1]*k,b.col[2]*k);return true});if(bits.length>400)bits.splice(0,bits.length-400);
  beams.instanceCount=nBeam;bubbles.instanceCount=nBub;for(const g of[beams,bubbles])for(const k in g.attributes)if(k[0]=='i')g.attributes[k].needsUpdate=true;
@@ -1349,11 +1391,11 @@ $('load').innerHTML=Object.entries(WEAPONS).map(([k,w])=>`<button id="w-${k}"><s
 $('load').onclick=e=>{const k=e.target.closest('button')?.id.slice(2);if(!k)return;const i=myLoad.indexOf(k);if(i>=0)myLoad.splice(i,1);else if(myLoad.length<SLOTS)myLoad.push(k);drawLoad()};$('armed').onclick=()=>{armed=NET.mine=!armed;drawLoad()};
 const human=()=>({st:(K('ArrowRight','KeyD')?1:0)-(K('ArrowLeft','KeyA')?1:0)+touch,th:K('ArrowUp','KeyW')||touchUser?1:0,br:K('ArrowDown','KeyS')?1:0,bo:K('ShiftLeft','ShiftRight','Space')});
 // the AI looks ahead, takes the inside of corners, boosts on straighter parts and steers around the other ship
-function brain(c,dt){const q=c.sk||0;const f=frame(c.s),a=(frame(c.s+c.v*.3).kx+frame(c.s+c.v*.6).kx)/2,m=f.w-5;let aim=clamp(a*160,-1,1)*m*.72*skill('line',q)+(c.lane||0)*m/22+Math.sin(c.s*.004+(c.ph||0))*1.5+(Math.sin(c.s*.011+(c.ph||0)*3)+Math.sin(c.s*.0173+(c.ph||0)*5))*skill('sway',q)*.7,lo=-m,hi=m,block=null,bd=55,tow=null,td=62,th=1-skill('lift',q)*Math.min(1,Math.abs(a)/.006);
+function brain(c,dt){const q=c.sk||0;const f=frame(c.s),a=(frame(c.s+c.v*.3).kx+frame(c.s+c.v*.6).kx)/2,m=f.w-5;let aim=clamp(a*160,-1,1)*m*.72*skill('line',q)+(c.lane||0)*m/22+Math.sin(c.s*.004+(c.ph||0))*1.5+(Math.sin(c.s*.011+(c.ph||0)*3)+Math.sin(c.s*.0173+(c.ph||0)*5))*skill('sway',q)*.7,lo=-m,hi=m,block=null,need9=null,bd=55,tow=null,td=62,th=1-skill('lift',q)*Math.min(1,Math.abs(a)/.006);
  // decide once per boost pad whether to go for it
  let pn=PADS.findIndex(p=>p+22>c.s);const pd=pn<0?PADS[0]+L-c.s:PADS[pn]-c.s;if(pn<0)pn=0;if(c.pad9!==pn){c.pad9=pn;c.luck+=skill('pads',q);c.goPad=c.luck>=1;if(c.goPad)c.luck-=1}if(c.goPad&&pd<230)aim=clamp(aim,-4.5,4.5);
  // hot air above the next gap: line up for it before the ramp already
- if(AIR.length){const q=AIR.find(q=>{const d=q.s+q.len*.7-c.s;return d>0&&d<q.s-q.j.r0+q.len+190});if(c.airJ!==q){c.airJ=q;c.goAir=Math.random()<skill('wind',c.sk||0)}if(q&&c.goAir)aim=clamp(aim,q.u-3,q.u+3)}
+ if(AIR.length){const q=AIR.find(q=>{const d=q.s+q.len*.7-c.s;return d>0&&d<q.s-q.j.r0+q.len+(q.need?430:190)});if(c.airJ!==q){c.airJ=q;c.goAir=q?.need||Math.random()<skill('wind',c.sk||0)}if(q&&c.goAir){aim=clamp(aim,q.u-3,q.u+3);if(q.need){need9=q;lo=Math.max(lo,q.u-9);hi=Math.min(hi,q.u+9)}}}
  // now and then it misjudges a corner and runs wide into the wall
  if(c.slip>0)c.slip-=dt;else if(Math.abs(a)>.003&&(c.err+=dt*2.2/skill('slip',q))>=1){c.err=Math.random()*.3-.15;c.slip=.6+Math.random()*.3}
  for(const o of cars){if(o===c||o.dead)continue;const d=wrap(o.s-c.s),e=o.u-c.u;
@@ -1362,14 +1404,14 @@ function brain(c,dt){const q=c.sk||0;const f=frame(c.s),a=(frame(c.s+c.v*.3).kx+
   else if(d>=10&&d<bd&&o.v<c.v+4&&Math.abs(o.u-aim)<7.6){bd=d;block=o}}                                    // someone slower in the way
  const sit=tow&&td>17+q*2&&c.v<tow.v+9&&!(c.slip>0);if(sit)aim=mix(aim,tow.u,.9-q*.2);
  if(block&&!sit){const l=block.u-8.2,h=block.u+8.2,okL=l>=lo,okH=h<=hi;if(okL&&(!okH||Math.abs(l-c.u)<Math.abs(h-c.u)))aim=l;else if(okH)aim=h;else if(bd<17&&c.v>block.v)th=Math.min(th,.8)}
- aim=lo>hi?(lo+hi)/2:clamp(aim,lo,hi);const wide=c.slip>0&&lo<=-m&&hi>=m;if(wide)aim=-Math.sign(a)*(f.w+6);if(c.air&&c.oops)aim=c.oops*(f.w+16);
+ aim=lo>hi?(lo+hi)/2:clamp(aim,lo,hi);if(need9)aim=clamp(aim,need9.u-7,need9.u+7);const wide=c.slip>0&&lo<=-m&&hi>=m;if(wide)aim=-Math.sign(a)*(f.w+6);if(c.air&&c.oops)aim=c.oops*(f.w+16);
  if(c.bo)c.wait=skill('wait',q)*(.85+Math.random()*.3);else if(c.en>.55)c.wait-=dt;
  // with turbo on board a bot saves up a full tank for it, but not for ever
  if(c.en>=.99)c.full+=dt;else if(c.en<.5)c.full=0;const save=armed&&c.load.includes('turbo')&&c.turboT<8&&c.hp>70&&race.mode=='race'&&!c.fin&&c.full<5;
  if(!save&&c.en>.55&&!(c.wait>0)&&Math.abs(a)<.0045)c.bo=true;if(c.en<.06&&!(race.mode=='race'&&!c.fin&&c.lap>=LAPS&&c.hp>40+q*8)||Math.abs(a)>.0075||th<=.8)c.bo=false;
  // hands are slower than eyes: the steering comes out a moment late
  const h=c.hands??=[],now=c.clock=(c.clock||0)+dt,late=skill('late',q);h.push([now,clamp((aim-c.u)*(wide?.12:.06)-c.yaw*2.7+f.kx*c.v*(D.slip?.7:.65)/(1.15+.2*Math.abs(f.kx*c.v)),-1,1)]);while(h.length>1&&h[1][0]<=now-late)h.shift();
- if(c.air?.launch)return{st:clamp((clamp(c.lane||0,-5,5)-c.u)*.05-c.yaw*2.2,-1,1),th:1,br:0,bo:c.bo&&!inStream(c)};
+ if(c.air?.launch)return{st:clamp((clamp(c.lane||0,-5,5)-c.u)*.05-c.yaw*2.2,-1,1),th:1,br:0,bo:c.bo};
  return{st:h[0][1],th,br:0,bo:c.bo}}
 function drive(dt){
  if(race.mode=='count'){race.c=NET.on?-NET.t():race.c-dt;if(race.c<=0){race.mode='race';race.c=0}return}
@@ -1395,24 +1437,21 @@ function results(){$('res').replaceChildren(...rank().map((c,i)=>{const l=docume
 function finish(){race.mode='done';play=false;const n=rank().indexOf(S)+1;sfx('end',null,n);$('title').textContent=n==1?'You won':ord(n)+' place';
  $('msg').textContent='Your time is '+fmt(S.fin)+' and your best lap '+fmt(S.best)+'.';results();$('res').hidden=cars.length<2;$('go').textContent='Race again';$('start').hidden=false;$('hud').hidden=true;NET.draw()}
 // in the air: gravity, less grip on the steering, no walls. You land if there is road below you, otherwise you fall into the canyon
-// how far from its middle you still fit into the blowhole; how wide the volcano's stream is
-const HOLER=36,STREAM=10;
-// the volcano's stream goes straight up and lets go of you where the way out is no longer vertical. From there you fly on your own
-const topOf=j=>{if(!j.top){let x=j.a,up=false;for(;x<j.e;x+=5){const y=frame(x).t.y;if(y>.95)up=true;else if(up&&y<.8)break}j.top=x}return j.top},inStream=c=>!!c.air?.launch&&c.s<topOf(c.air);
+// how far from its middle you still fit into the blowhole
+const HOLER=36;
 // nose down falls a bit faster than level flight. Nose up carries you, as long as there is speed. With road below you, you slam down unless you hold the nose up
-const pull9=(c,road)=>{const n=c.np||0,k=n>0?.88-.32*n*ss(110,200,c.v):.88-.12*n;return c.fall?GR:road?GR*(n<.3?1.7:k):c.air.g*k};
+const pull9=(c,road)=>{const n=c.np||0,k=n>0?.88-.32*n*ss(110,200,c.v):.88-.12*n;return c.fall?GR:road?GR*(n<.3||c.air.need?1.7:k):c.air.g*k};
 function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
- if(!c.air){if(g!==null)c.h=g;else{c.air=inGap(c.s);c.wind=null;c.vh=c.air.up;c.h=Math.max(c.h,0);c.oops=c!==S&&Math.random()<skill('miss',c.sk||0)?(Math.random()<.5?-1:1):0;
+ if(!c.air){if(g!==null)c.h=g;else{c.air=inGap(c.s);c.wind=null;c.cold=false;c.vh=c.air.up;c.h=Math.max(c.h,0);c.oops=c!==S&&Math.random()<skill('miss',c.sk||0)?(Math.random()<.5?-1:1):0;
    // now and then a bot takes off crooked
    if(c.oops)c.yaw=c.oops*clamp((cell(c.air.e).w+9-c.u*c.oops)/((c.air.e-c.air.a)*1.3),.1,.4);sfx('jump',c,c.air.big)}}
- else if(inStream(c)&&!c.fall){ // the stream carries you up and nobody can fall out of it: it straightens you and nudges you back to the middle, where it is fastest
-  const j=c.air,x=(c.s-j.a)/(j.e-j.a),w=cell(c.s).w,o=Math.abs(c.u),was=c.h;
-  if(c.wind!==j){c.wind=j;c.oops=0;sfx('lift',c);if(c===S)say('Hot air! Stay in the middle')}
-  if(o<STREAM){const top=400-70*o/STREAM;if(c.v<top)c.v+=(top-c.v)*Math.min(1,dt*1.8)}else if(c.v<250)c.v+=(250-c.v)*Math.min(1,dt*1.8);else c.v+=(250-c.v)*Math.min(1,dt*.9);
-  c.yaw*=Math.exp(-dt*3);if(o>5)c.u-=Math.sign(c.u)*(o-5)*Math.min(1,dt*1.6);
-  c.h+=((x<1?j.lip*Math.max(0,1-x*12)+5*ss(0,.06,x):0)-c.h)*Math.min(1,dt*5);c.vh=(c.h-was)/dt;to=0}
- else{if(c.air.launch&&!c.fall&&c.wind!=='free'){c.wind='free';c.vh=6;if(c===S)say('Aim for the road!')}
-  if(!c.fall)for(const q of AIR)if(q.j===c.air){const d=c.s-q.s;if(d>0&&d<q.len&&Math.abs(c.u-q.u)<q.r+1.5){const k=c.v*dt/q.len;c.vh+=q.lift*k;c.v+=q.push*k;if(c.wind!==q){c.wind=q;sfx('lift',c);if(c===S)say(D.abyss?'Vent boost!':'Hot air!')}}}
+ else{if(c.air.launch&&!c.fall&&c.wind!=='free'){c.wind='free';if(c===S)say('Aim for the road!')}
+  if(!c.fall)for(const q of AIR)if(q.j===c.air){const d=c.s-q.s;if(d>0&&d<q.len&&Math.abs(c.u-q.u)<q.r+1.5){const k=c.v*dt/q.len;c.vh+=q.lift*k*(q.need?Math.min(1,215/c.v)**1.7:1);c.v+=q.push*k;if(c.wind!==q){c.wind=q;sfx('lift',c);if(c===S)say(D.abyss?'Vent boost!':'Hot air!')}}}
+  // flying on over the next gap counts as taking that jump
+  if(g===null&&!c.fall){const j=inGap(c.s);if(j&&j!==c.air){c.air=j;c.wind=null;c.cold=false;c.vh=Math.max(c.vh,j.up*.8)}}
+  // some jumps can't be made without the hot air
+  if(c.air.need&&!c.fall){const q=AIR.find(q=>q.j===c.air);if(c.s>q.s+q.len&&c.wind!==q){c.cold=true;c.vh-=90*dt}}
+  if(c.air.launch&&!c.fall&&c.v<170)c.v+=(170-c.v)*dt*2;
   if(c.air.pull&&!c.fall){c.u*=Math.exp(-dt*.12); // the whale breathes in, a little
    if(c.s>=VOL.hole&&c.wind!=='hole'){c.wind='hole';if(Math.hypot(c.u,c.h-15)>HOLER){missed(c);if(c===S)S.why='You missed the blowhole. Aim for the middle of it.';return}}
    if(c.wind==='hole'&&Math.abs(c.u)>14)c.u-=Math.sign(c.u)*(Math.abs(c.u)-14)*Math.min(1,dt*3)} // the throat narrows down to the road
@@ -1425,14 +1464,14 @@ function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
  c.pt+=(to-c.pt)*Math.min(1,dt*7)}
 // whoever hit you just before gets the credit. Otherwise you come back with an empty boost bar
 function missed(c){const short=c.fall==2,by=c.thrown&&race.t-c.thrown.t<4?c.thrown.by:null,rest=c.air?.launch?Math.max(0,c.air.e-c.s)/330:0;destroy(c,by);if(c.dead)c.dead+=rest;if(!by)c.blown=true;
- if(c===S){S.killer=by?by.name+' threw you off the track':'You missed the landing';S.why=short?'You were too slow to reach the other side. Keep the throttle down: nose down gives you speed.':'You came down next to the track. Take off straight, and keep steering in the air.'}}
+ if(c===S){S.killer=by?by.name+' threw you off the track':'You missed the landing';S.why=c.cold?'You missed the hot air. Steer into the rising air to get high enough.':short?'You were too slow to reach the other side. Keep the throttle down: nose down gives you speed.':'You came down next to the track. Take off straight, and keep steering in the air.'}}
 const BURN=20; // health per second for boosting on an empty tank
 function step(S,{st,th,br,bo},dt){const f=frame(S.s);
  const tur=S.turbo>0;bo=bo&&S.v>30&&!S.rep&&!tur&&!(S.jam>0);S.burn=bo&&S.en<=.001&&(S.burn||S.hp>5)&&race.mode=='race'&&!S.fin;if(S.en<=.001&&!S.burn)bo=false;
  if(S.burn){S.hp-=BURN*dt;if(S===cars[cars.length-1]){const l=S.dmg[S.dmg.length-1];if(l&&l.k=='Overboosting')l.d+=BURN*dt;else S.dmg.push({k:'Overboosting',d:BURN*dt})}S.quiet=0;S.shake=Math.max(S.shake,.14);if(S.air?.launch)S.hp=Math.max(S.hp,1);if(S.hp<=0){destroy(S,null);S.blown=true;return}}
  S.tb+=((tur?1:0)-S.tb)*Math.min(1,dt*(tur?9:3));S.en=clamp(S.en+(bo?-.3:tur?0:.11*(1+1.5*(S.behind||0)))*dt,0,1);const lit=bo||tur||S.pad>0;if(lit&&!S.lit&&S.boost<.2)S.shake=Math.max(S.shake,.45);S.lit=lit;S.boost+=((lit?1:0)-S.boost)*Math.min(1,dt*(lit?10:7));
  if(PADS.some(p=>Math.abs(S.s-p)<22)&&!S.air&&Math.abs(S.u)<6){if(S.pad<=0)sfx('pad',S);S.pad=.7}S.pad-=dt;
- const fly9=S.air&&!inStream(S)&&!S.fall;if(fly9&&br)th=0;const top=(th*205+S.boost*95+S.tb*47.2)*S.pace*(1+DRAFT*S.draft*th);S.np=(S.np||0)+((fly9?br?1:th?-1:0:0)-(S.np||0))*Math.min(1,dt*6);
+ const fly9=S.air&&!S.fall;if(fly9&&br)th=0;const top=(th*205+S.boost*95+S.tb*47.2)*S.pace*(1+DRAFT*S.draft*th);S.np=(S.np||0)+((fly9?br?1:th?-1:0:0)-(S.np||0))*Math.min(1,dt*6);
  if(fly9){S.v+=top>S.v?(top-S.v)*dt*(.55+S.boost*.6+S.tb*1.2+S.draft*.5):-(S.v-top)*dt*(br?.17:th?.12:.06);S.v+=Math.max(0,-S.np)*16*dt;if(S.air.pull||S.air.launch)S.v-=40*f.t.y*dt}
  else S.v+=(top-S.v)*dt*(top>S.v?.55+S.boost*.6+S.tb*1.2+S.draft*.5:.28+br*1.2);
  S.st=mix(S.st,st,Math.min(1,dt*9));
@@ -1455,7 +1494,7 @@ function place(S,dt,ph){if(first)S.vy=S.yaw;S.vy+=(S.yaw-S.vy)*(1-Math.exp(-dt*1
  G.matrixAutoUpdate=false;G.matrix.makeBasis(rr,up,fw.clone().negate()).setPosition(pos);G.updateMatrixWorld(true);S.si.value.copy(G.matrix).invert();S.ub.value=S.boost;S.trail.push(G.matrix,up.clone());S.tag=pos.clone().addScaledVector(up,2.9);S.P={pos,rr,up,fw};const seen=!S.dead&&!(S.inv>0&&Math.sin(time*40)>.3);G.visible=seen;S.trail.mesh.visible=!S.dead;if(S.dead)S.si.value.makeTranslation(0,9999,0);
  const d=G.userData;d.fR.value.copy(f.r);d.fU.value.copy(f.u);d.fT.value.copy(f.t);d.fL.value.copy(f.p);d.uS.value=S.s;d.uKK.value.set(f.kx,f.ky);d.uWW.value.set(f.w,f.ws);
  return{f,fw,up,rr,pos}}
-function pose(dt){if(D.abyss)swim();if(first){EYE.look=S.yaw;EYE.v=S.v;EYE.h=EYE.l=S.h;EYE.a=0}const ease=k=>1-Math.exp(-dt*k);EYE.look+=(S.yaw-EYE.look)*ease(4.5);EYE.v+=(S.v-EYE.v)*ease(3);if(!S.dead){EYE.h+=(Math.max(S.h,-5)-EYE.h)*ease(S.air?(S.vh<0?24:14):16);EYE.a+=((S.air&&!S.fall?1:0)-EYE.a)*ease(S.air?5:4);EYE.l+=(mix(Math.max(S.h,-24)*.72,S.h+1,EYE.a)-EYE.l)*ease(S.vh<-30?15:9)}else if(S.dead<.1)EYE.h=EYE.l=0;const lift=Math.max(EYE.h,ground(S.s-11)||0);
+function pose(dt){if(D.abyss)swim();if(D.volcano)erupt();if(first){EYE.look=S.yaw;EYE.v=S.v;EYE.h=EYE.l=S.h;EYE.a=0}const ease=k=>1-Math.exp(-dt*k);EYE.look+=(S.yaw-EYE.look)*ease(4.5);EYE.v+=(S.v-EYE.v)*ease(3);if(!S.dead){EYE.h+=(Math.max(S.h,-5)-EYE.h)*ease(S.air?(S.vh<0?24:14):16);EYE.a+=((S.air&&!S.fall?1:0)-EYE.a)*ease(S.air?5:4);EYE.l+=(mix(Math.max(S.h,-24)*.72,S.h+1,EYE.a)-EYE.l)*ease(S.vh<-30?15:9)}else if(S.dead<.1)EYE.h=EYE.l=0;const lift=Math.max(EYE.h,ground(S.s-11)||0);
  for(const c of cars)if(c!==S)place(c,dt,c.ph);
  // only the rivals closest to the player take part in reflections and shadows
  const near=cars.filter(c=>c!==S&&!c.dead).map(c=>[wrap(c.s-S.s),c]).filter(q=>q[0]>-45&&q[0]<260).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])).slice(0,[1,3,5][quality]);
@@ -1465,7 +1504,7 @@ function pose(dt){if(D.abyss)swim();if(first){EYE.look=S.yaw;EYE.v=S.v;EYE.h=EYE
  if(nose){cp.copy(pos).addScaledVector(fw,5.9).addScaledVector(up,.35);cu.copy(up);look.copy(cp).add(fw)}
  else{cp.copy(g.p).addScaledVector(g.r,S.u*.84).addScaledVector(g.u,4.5+lift+EYE.a*2.2);cu.lerp(g.u.clone().addScaledVector(g.r,S.roll*.16),k).normalize();const a=frame(S.s+26);look.copy(a.p).addScaledVector(a.r,S.u*.7+EYE.look*9).addScaledVector(a.u,1.7+EYE.l)}
  if(!calm){const q=S.boost*.035+sp*.012,z=S.shake*.16;cp.addScaledVector(rr,(Math.random()-.5)*q+Math.sin(time*47)*z).addScaledVector(up,(Math.random()-.5)*q+Math.sin(time*61)*z)}
- const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));if(D.abyss&&(S.s>VOL.leap||S.s>VOL.cliff-60&&S.s<VOL.hole-120)&&Math.abs(cp.y-SEA)<.5)cp.y=SEA+(cp.y<SEA?-.5:.5);/* never so close to the surface that the camera can't see it */cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);if(D.abyss)sway();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=ss(330,80,cp.y);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();
+ const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));if(D.abyss&&(S.s>VOL.leap||S.s>VOL.cliff-60&&S.s<VOL.hole-120)&&Math.abs(cp.y-SEA)<.5)cp.y=SEA+(cp.y<SEA?-.5:.5);/* never so close to the surface that the camera can't see it */cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);if(D.abyss)sway();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=Math.max(ss(330,80,cp.y),ERU.E<1?ERU.g*.9:0);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();
  // nearest monoliths, favouring those ahead
  const a=V().subVectors(look,cp).normalize();for(const b of boxes){const x=b.a[0]-cp.x,y=b.a[2]-cp.z,l=Math.hypot(x,y);b.d=l-b.r-(x*a.x+y*a.z)*.45}
  boxes.sort((x,y)=>x.d-y.d);for(let i=0;i<NB;i++){U.uA.value[i].fromArray(boxes[i].a);U.uBx.value[i].fromArray(boxes[i].b)}
