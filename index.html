@@ -142,10 +142,18 @@ function intoSwarm(){const o=[],m={},Y=60;let x=0,z=0,y=Y,h=0,pt=0;const RAD=Mat
  const fwd=(l,b)=>{x+=Math.sin(h)*Math.cos(b)*l;z+=Math.cos(h)*Math.cos(b)*l;y+=Math.sin(b)*l},arc=(to,R)=>{const b=to*RAD,n=Math.max(2,Math.ceil(Math.abs(b-pt)*R/24)),d=(b-pt)/n;for(let i=0;i<n;i++){pt+=d;fwd(Math.abs(d)*R,pt-d/2);put(x,z,y,side())}},climb=l=>{const n=Math.ceil(l/40);for(let i=0;i<n;i++){fwd(l/n,pt);put(x,z,y,side())}};
  // round the antlion: a bend to the right around one middle point, that moves outwards on the way
  const ring=(deg,r0,r1,up)=>{const cx=x-Math.cos(h)*r0,cz=z+Math.sin(h)*r0,h0=h,y0=y,n=Math.ceil(deg*RAD*(r0+r1)/2/28);for(let i=1;i<=n;i++){const w=i/n,r=mix(r0,r1,ss(0,1,w));h=h0-deg*RAD*w;x=cx+Math.cos(h)*r;z=cz-Math.sin(h)*r;put(x,z,y=y0+up*even(w))}};
+ // a corkscrew along the wall of a tunnel,  starts wide and every roll is shorter and closer to the middle than the last one.
+ // m.cork: for every point the middle of the tunnel, how far the road is from it, and how far it has rolled
+ const cork=(len,up,rolls)=>{const n=150,y0=y,r0=48,r1=15,rate=w=>ss(0,.20,w)*(1-ss(.84,1,w))*(1+2.2*Math.pow(w,1.4)),A=[0];for(let i=1;i<=4000;i++)A.push(A[i-1]+rate((i-.5)/4000));const i0=o.length,Q=[],S=side();
+  for(let i=0;i<=n;i++){const w=i/n,W=w*4000,k=Math.min(3999,Math.floor(W)),f=mix(A[k],A[k+1],W-k)/A[4000]*rolls*2*Math.PI,r=mix(r0,r1,ss(.05,1,w)),X=x+Math.sin(h)*len*w,Z=z+Math.cos(h)*len*w,Y=y0+r0+(up+r1-r0)*ss(0,1,w);Q.push([X,Y,Z,r,f,h,w]);
+   if(i){put(X+S[0]*r*Math.sin(f),Z+S[1]*r*Math.sin(f),Y-r*Math.cos(f),S);o[o.length-1].push([-S[0]*Math.sin(f),Math.cos(f),-S[1]*Math.sin(f)])}}x+=Math.sin(h)*len;z+=Math.cos(h)*len;y=y0+up;m.cork=[i0-1,Q]};
  go(420);weave(30,220);mark('water');go(340);turn(55,240,8);go(200,20);turn(-40,240,-12);mark('dune');go(380,14);turn(68,220,6);go(200,8);mark('edge');
  go(240);go(280,-128);turn(67,170,-66);ring(212.3,264.6,600,160);turn(-107.7,140,-112);mark('bottom');go(233,-70);o[o.length-1][3]=side();mark('fall');arc(-80,95);climb(62);arc(-24,170);mark('down');arc(0,170);pt=0;mark('mound');
- go(120);weave(26,200,4);mark('fungus');weave(18,320,8);mark('t1');snake(1,12);mark('nursery');weave(-18,300,10);mark('t2');snake(-1,6);mark('queen');go(270);turn(-82,240);go(70);mark('shaft');turn(432,132,436);mark('top');go(250,14);mark('gate');
- go(900,-10);weave(-32,240,-8);go(Math.max(60,z+380));turn(90,200);go(x-200,60-y);turn(90,200);o.forEach((q,i)=>{if(i>m.gate+40)q[0]-=x*ss(m.gate+40,o.length-1,i)});x=0;go(-z-60);
+ go(120);weave(26,200,4);
+ // every part of the mound has a turn of its own: wide S-bends, quick corners, one long bend around the babies, a corkscrew that gets tighter and tighter, a horseshoe around the queen, and the climb
+ mark('fungus');go(30);weave(32,320,50);go(30);mark('t1');snake(-1,50);mark('nursery');go(50);turn(100,400,70);go(30);mark('t2');cork(880,-150,3);go(30);turn(-124,190);go(230);mark('queen');go(174);turn(-54.2,130,6);turn(232.2,205,10);mark('nest');go(60);turn(-46,200);go(330);mark('shaft');turn(432,132,436);mark('top');go(250,14);mark('gate');
+ // home: over the battle, between the towers, and one bend onto the start
+ go(560,-12);turn(-40,230,-8);turn(22,230,-10);{const R=240,a=-Math.atan2(Math.sin(h),Math.cos(h));go(-(x+R*(Math.cos(h)-1))/Math.sin(h),60-y);turn(a/RAD,R);h=0}x=0;go(-z-60);
  return{o,y:Y,y1:Y,marks:m}}
 const MAPS=[
 {name:'Redline',text:'Sunset canyon. Tight corners, one loop and a giant jump over the finish.',start:[0,60,-1500],
@@ -193,7 +201,7 @@ function layTrack(k){D=MAPS[k];let marks={},side=null;const n=D.corners.length,w
  // straights. "off" eases a sideways offset back to zero
  const line=(p,q,y0,y1,off=0)=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),m=Math.max(2,Math.round(l/45)),d=dir(p,q);for(let j=1;j<m;j++){const w=j/m,e=off*(1-ss(0,1,w));put(V(mix(p[0],q[0],w)-d[1]*e,mix(y0,y1,ss(0,1,w)),mix(p[1],q[1],w)+d[0]*e))}};
  put(V(...D.start));line(S0,A[0].o[0],D.start[1],A[0].y);
- A.forEach((a,i)=>{from[i]=P.length;for(const q of a.o)put(V(q[0],a.y+q[2],q[1]),q[3]&&V(q[3][0],0,q[3][1]));to[i]=P.length-1;wkeys.push([from[i],C[i][4]],[P.length-1,C[i][4]]);let e=a.o[a.o.length-1];
+ A.forEach((a,i)=>{from[i]=P.length;for(const q of a.o){const r=q[3]&&V(q[3][0],0,q[3][1]);if(r&&q[4])r.up=V(...q[4]);put(V(q[0],a.y+q[2],q[1]),r)};to[i]=P.length-1;wkeys.push([from[i],C[i][4]],[P.length-1,C[i][4]]);let e=a.o[a.o.length-1];
   for(const R of D.rolls)if(R[1]==i)rolls.push([from[R[0]],P.length-1,R[2]]);
   if(i==n-1){line(e,S0,a.y1,D.start[1]);return}
   const b=A[i+1];if(!D.loops[i]){line(e,b.o[0],a.y1,b.y);return}
@@ -212,26 +220,33 @@ const q=[e[0]+u[0]*gap,e[1]+u[1]*gap],o=loop(u,0,shift,LR),f=o[o.length-1],al=f[
  L=curve.getLength();G=L/Math.round(L/260);
  const NP=ref.length,atPoint=i=>curve.getLengths()[Math.round(i/NP*9000)],after=(c,m)=>(typeof c=='string'?atPoint(from[0]+marks[c]):c===null||c<0?0:atPoint(to[c]))+m;
  SPIN=[...D.spins.map(([a,m,b,o,t])=>[after(a,m),after(b,o),t]),...rolls.map(([a,b,d])=>[atPoint(a),atPoint(b),d])];
- for(let i=0;i<N;i++){const t=curve.getUtoTmapping(i/N),x=t*NP,k=Math.floor(x),a=ref[k%NP],b=ref[(k+1)%NP];F.push({p:curve.getPoint(t),q:a&&b?a.clone().lerp(b,x-k):null})}
+ for(let i=0;i<N;i++){const t=curve.getUtoTmapping(i/N),x=t*NP,k=Math.floor(x),a=ref[k%NP],b=ref[(k+1)%NP];F.push({p:curve.getPoint(t),q:a&&b?a.clone().lerp(b,x-k):null,up:a&&b&&a.up&&b.up?a.up.clone().lerp(b.up,x-k):null})}
+ // through the mound the road is drawn as one flowing line: no kinks where one bend meets the next, and slopes that begin and end gently
+ if(D.swarm){const a=after('mound',30),b=after('top',90),d=L/N,i0=Math.floor(a/d),i1=Math.ceil(b/d),cs=after('t2',0),ce=atPoint(from[0]+marks.cork[0]+marks.cork[1].length-1),O=F.map(f=>f.p.clone()),soft=(i,q,k)=>{const n=Math.ceil(q*2.6/d);let v=0,g=0;for(let j=-n;j<=n;j++){const w=Math.exp(-((j*d/q)**2)/2);v+=O[((i+j)%N+N)%N][k]*w;g+=w}return v/g};
+  for(let i=i0;i<=i1;i++){const s=i*d,e=ss(a,a+90,s)*(1-ss(b-90,b,s)),h=mix(30,11,ss(cs-40,cs+60,s)*(1-ss(ce-60,ce+40,s))),p=F[i].p;p.x=mix(p.x,soft(i,13,'x'),e);p.z=mix(p.z,soft(i,13,'z'),e);p.y=mix(p.y,soft(i,h,'y'),e)}}
  // on both sides of that jump the road is straight, and neither side looks at the other
  const k1=gap9>0?Math.floor(atPoint(gap9)/L*N+1e-4):-9,k0=k1>0?Math.round(after('slab',0)/L*N):-9,nx=i=>i===k1?i:i+1,pv=i=>i===k1+1?i:i-1;
  if(k1>0)for(const[i,a,b]of[[k1-1,k1-3,k1-2],[k1,k1-2,k1-1],[k1+2,k1+4,k1+3],[k1+1,k1+3,k1+2]])F[i].p.copy(F[b].p).multiplyScalar(2).sub(F[a].p);
  for(let i=0;i<N;i++){const f=F[i];f.t=at(nx(i)).p.clone().sub(at(pv(i)).p).normalize();f.r0=f.q?f.q.addScaledVector(f.t,-f.q.dot(f.t)).normalize():V().crossVectors(f.t,V(0,1,0)).normalize();f.u0=V().crossVectors(f.r0,f.t)}
- const WK=[...D.startWide,...wkeys.map(([i,w])=>[atPoint(i),w]),...(D.strip?[[-260,19],[-30,D.strip],[330,D.strip]].map(([m,w])=>[after('down',m),w]):[]),...(D.swarm?[['fungus',-60,24],['fungus',110,37],['t1',-190,37],['t1',10,11],['nursery',-10,11],['nursery',120,37],['t2',-190,37],['t2',10,11],['queen',-10,11],['queen',90,30],['queen',190,30],['queen',320,19]].map(([k,m,w])=>[after(k,m),w]):[]),[L,22]].sort((a,b)=>a[0]-b[0]);
+ const WK=[...D.startWide,...wkeys.map(([i,w])=>[atPoint(i),w]),...(D.strip?[[-260,19],[-30,D.strip],[330,D.strip]].map(([m,w])=>[after('down',m),w]):[]),...(D.swarm?[['fungus',-60,24],['fungus',110,37],['t1',-170,37],['t1',10,11],['nursery',-10,11],['nursery',130,31],['t2',-130,31],['t2',90,17],['queen',-300,15],['queen',-60,15],['queen',130,30],['nest',-60,29],['shaft',-60,19]].map(([k,m,w])=>[after(k,m),w]):[]),[L,22]].sort((a,b)=>a[0]-b[0]);
  F.forEach((f,i)=>{const s=i/N*L;let k=0;while(k<WK.length-2&&s>=WK[k+1][0])k++;f.w=mix(WK[k][1],WK[k+1][1],ss(WK[k][0],WK[k+1][0],s))});
+ const nu=D.swarm?[after('nursery',0),after('t2',0)]:[0,0]; // the nursery is one big banked bend
  F.forEach((f,i)=>f.ws=(at(i+1).w-at(i-1).w)*N/(2*L));
  for(let i=0;i<N;i++)F[i].c=at(nx(i)).t.clone().sub(at(pv(i)).t).multiplyScalar(N/(2*L));
+ const lean9=w=>Math.min(1,(20/w)**1.5)*(1-.55*ss(17,12,w)),thin=D.swarm?[[after('t1',-170),after('t1',10),37,11],[after('nursery',-10),after('nursery',130),11,31]]:[],lean=(s,w)=>{for(const[a,b,u,v]of thin)if(s>a&&s<b)return mix(lean9(u),lean9(v),ss(a,b,s));return lean9(w)}; // where a room narrows into a tunnel it goes straight from the one lean to the other
  for(let i=0;i<N;i++){let k=0;for(let j=-20;j<=20;j++)k+=at(i+j).c.dot(at(i+j).r0)/41;const f=F[i],s=i/N*L,bank=clamp(k*150,-.9,.9);
-  let a=0;for(const[b,e,d]of SPIN)a+=d*ss(b,e,s)*Math.PI*2;a+=D.flipBank?bank*Math.cos(a):D.swarm?bank*Math.min(1,(20/f.w)**1.5)*(1-.55*ss(17,12,f.w)):bank; /* a very wide road leans less, or it would hide what comes next. In the tunnels too: there you have to steer yourself */ // upside down, the bank has to lean the other way
+  let a=0;for(const[b,e,d]of SPIN)a+=d*ss(b,e,s)*Math.PI*2;a+=D.flipBank?bank*Math.cos(a):D.swarm?bank*lean(s,f.w)*(1+.35*ss(nu[0],nu[0]+160,s)*(1-ss(nu[1]-160,nu[1],s))):bank; /* a very wide road leans less, or it would hide what comes next. In the tunnels too: there you have to steer yourself */ // upside down, the bank has to lean the other way
   f.u=f.u0.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.r0,Math.sin(a));
+  if(f.up){const c=marks.cork,s0=atPoint(from[0]+c[0]),s1=atPoint(from[0]+c[0]+c[1].length-1);f.u.lerp(f.up.clone().multiplyScalar(.02).add(f.c).normalize(),ss(s0,s0+150,s)*(1-ss(s1-150,s1,s)));f.u.addScaledVector(f.t,-f.u.dot(f.t)).normalize()}
   f.r=V().crossVectors(f.t,f.u).normalize()}
  for(const f of F){f.kx=f.c.dot(f.r);f.ky=f.c.dot(f.u)}
  // jumps: a ramp, a gap without road, and the landing on the other side. Gates that would be in the way are left out
  JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T],n)=>{const launch=c=='up'||c=='fall',s=c=='up'?k1/N*L:after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);const own=launch||c=='cliff',air=T*(big?.93:1),up=own?4*top/T:GR*air/2;return{pull:c=='cliff',need:D.air.some(a=>a[0]==n&&a[7]),a:q(s),e,r0:q(s-ramp),lip:own?lip:Math.max(lip,+(up*ramp/410).toFixed(1)),g:launch?3.4:own?8*top/T/T:GR,up,big,launch,ng:big?k?e+450:L+1:e+5}});
  AIR=D.air.map(([j,m,u,r,len,lift,push,need])=>({j:JUMPS[j],s:JUMPS[j].a+m,u,r,len,lift,push,need}));
  // boost pads are spread evenly, but never on a ramp or a gap
- PADS=[...Array(9)].map((_,i)=>{let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50)||D.swarm&&['t1','t2'].some((k,n)=>c>after(k,-320)&&c<after(['nursery','queen'][n],30)))c+=20;return c});
- VOL=D.volcano?[after('circle',0),after('down',-90)]:D.abyss||D.swarm?Object.fromEntries(Object.keys(marks).map(k=>[k,after(k,0)])):null;
+ PADS=[];for(let i=0;i<9;i++){let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50)||D.swarm&&(PADS.some(p=>Math.abs(p-c)<300)||['t1','t2'].some((k,n)=>c>after(k,-320)&&c<after(['nursery','queen'][n],30))))c+=20;PADS.push(c)}
+ VOL=D.volcano?[after('circle',0),after('down',-90)]:D.abyss||D.swarm?Object.fromEntries(Object.keys(marks).filter(k=>k!='cork').map(k=>[k,after(k,0)])):null;
+ if(marks.cork){const[i0,Q]=marks.cork,X=Q.map((_,i)=>atPoint(from[0]+i0+i));VOL.cork={a:X[0],b:X.at(-1),at:s=>{let i=0;while(i<X.length-2&&s>=X[i+1])i++;const w=clamp((s-X[i])/(X[i+1]-X[i]),0,1),m=k=>mix(Q[i][k],Q[i+1][k],w);return{c:V(m(0),m(1)+D.start[1]*0,m(2)),r:m(3),f:m(4),h:m(5),w:m(6)}}}}
  if(side)VOL={side:side.map(atPoint)};
  if(D.volcano)VOL.slab={k0,k1,st:L/N,s0:k0/N*L,s1:k1/N*L};
  buildings()}
@@ -818,7 +833,7 @@ function drawEruption(dt){const q=ERU,V9=VOL.slab,s=mod(S.s),E=q.E,vy=(cp.y-(q.c
  if(E>.25&&q.T<9){for(let i=0;i<22;i++){const t=q.T-.75-i*.09;if(t<0)continue;const a=Math.atan2(q.d.z,q.d.x)+(i%2?1:-1)*(.62+2.3*((i*.618)%1)),v=70+95*((i*.5698)%1),w=250+130*((i*.29)%1),at=t=>V(Math.cos(a)*(150+v*t),430+w*t-46*t*t,Math.sin(a)*(150+v*t));let p=null;if(at(t).y<150)continue;for(let n=0;n<=5;n++){const b=at(Math.max(0,t-n*.13)),e=(1-n/6)*(1-n/6);if(p)beam(p,b,3.6*(1-n*.13)+1,5*e,1.35*e,.16*e);p=b}}}}
 /* ---------- Everything that lives in Swarm ----------
    DES holds what changes while you race: sk opens the sand under the antlion, aM places it, aP moves its jaws and head. SAND is the height of the desert */
-const DES={tA:{value:new THREE.Vector3()},tB:{value:new THREE.Vector3()},tp:{value:-1},wash:{value:0},thr:[],sk:{value:0},aM:{value:new THREE.Matrix4()},aS:{value:28},aP:{value:new THREE.Vector4()},pin:{value:new THREE.Vector3()},pd:{value:new THREE.Vector3()},pout:{value:new THREE.Vector3()},po:{value:new THREE.Vector3()},glue:[]};let SAND=null;
+const DES={tA:{value:new THREE.Vector3()},tB:{value:new THREE.Vector3()},tp:{value:-1},wash:{value:0},thr:[],av:{value:Array.from({length:7},()=>new THREE.Vector4())},sl:[],sk:{value:0},aM:{value:new THREE.Matrix4()},aS:{value:28},aP:{value:new THREE.Vector4()},pin:{value:new THREE.Vector3()},pd:{value:new THREE.Vector3()},pout:{value:new THREE.Vector3()},po:{value:new THREE.Vector3()},glue:[]};let SAND=null;
 // insects: legs walk in two groups of three, jaws open and close. iA: place and size, iB: the stretch it walks and its speed, iC: which way is up and its own rhythm, iD.x: 0 walks, 1 fights, 2 stands still, 4 lies dead on its back
 const BUGV=`attribute vec3 aC;attribute vec2 aX,iD;attribute vec4 iA,iB,iC;varying vec3 P,n,al;varying float gl;uniform float uTime,age;
 void main(){float L=length(iB.xyz),ph=iC.w,m=iD.x,t=uTime,own=step(iD.x,-.5),d=own>.5?0.:m<.5?min(1.,age*iB.w/L):0.,sd=iD.y<.5?-1.:1.,fx=fract(t/(1.5+ph*.6)+ph*7.),lk=smoothstep(.27,.33,fx)*(1.-smoothstep(.84,.90,fx)),w=(own>.5?iB.w:m<.5?min(age,L/iB.w)*iB.w*2.1/iA.w:m>3.5?sin(t*1.3+ph*30.)*.25:t*(m<1.5?mix(5.,lk*(sd<0.?24.:9.),step(.27,fx)):7.))+ph*50.;
@@ -836,10 +851,19 @@ void main(){float L=length(iB.xyz),ph=iC.w,m=iD.x,t=uTime,own=step(iD.x,-.5),d=o
  else l.x+=.07*sin(w+l.z*1.4)*l.z;
  float s=iA.w;P=iA.xyz+iB.xyz*d+(r*l.x+u*l.y+f*l.z)*s;n=r*q.x+u*q.y+f*q.z;al=aC*iD.y;gl=max(own,step(.5,m)*step(50.,iB.w));gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
 BUGF=`varying vec3 P,n,al;varying float gl;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float sd=dot(m,uSun);vec3 c=lit(al*(1.+uWh*mix(2.6,.15,smoothstep(.10,.45,al.r))),normalize(m-uSun*max(sd,0.)*.999+vec3(0.,.001,0.)),P,v,t);c+=al*vec3(5.6,2.7,1.35)*uLt*.60*pow(sd*.5+.5,1.7);float fr=pow(1.-max(dot(-v,m),0.),3.);
- c+=vec3(5.,2.8,1.2)*uLt*pow(max(dot(reflect(v,m),uSun),0.),24.)*.35+mix(vec3(.10,.09,.08),vec3(.20,.10,.04),uWh)*fr+vec3(1.,.55,.25)*pow(max(reflect(v,m).y,0.),14.)*.10*uWh;gl_FragColor=vec4(fog(c,v,t),1.-gl);}`,
+ c+=vec3(5.,2.8,1.2)*uLt*pow(max(dot(reflect(v,m),uSun),0.),24.)*.35+mix(vec3(.10,.09,.08),vec3(.20,.10,.04),uWh)*fr+vec3(1.,.55,.25)*pow(max(reflect(v,m).y,0.),14.)*.10*uWh+step(.93,al.r)*uWh*vec3(.20,.105,.045)*(.35+1.5*fr);gl_FragColor=vec4(fog(c,v,t),1.-gl);}`,
 // the walls inside the mound: pressed earth full of holes, with warm light shining through the thin spots. aT: colour of the light in this chamber
-WALLF=`uniform vec3 pin,pd,pout,po,ax;varying vec3 P,n,T;varying vec2 l;void main(){
+WALLF=`uniform vec3 pin,pd,pout,po,ax;uniform vec4 hc;uniform vec2 he;varying vec3 P,n,T;varying vec2 l;
+ #ifdef HOLE
+ uniform vec3 mc[2],mt[2],mr[2],mu[2],mw[2];
+ #endif
+ void main(){
+ #ifdef HOLE
+ for(int i=0;i<2;i++){vec3 a=P-mc[i];float x=dot(a,mt[i]);vec2 q=vec2(dot(a,mr[i])/mw[i].x,dot(a,mu[i])/mw[i].y);float A=atan(q.y,q.x),s9=mw[i].z+x;if(abs(x)<130.&&length(q)<.985*(1.+.05*sin(A*5.+s9*.021)+.035*sin(A*11.-s9*.047)))discard;}
+ #endif
  #ifdef TUN
+ {float y=P.y-hc.y;vec2 a=P.xz-hc.xz;float r=length(a);if(y<169.&&r<hc.w*1.05){float th=atan(-dot(a,vec2(he.y,-he.x)),-dot(a,he)),q=asin(clamp((y-40.)/130.,0.,1.)),h=y<40.?.2*clamp((y+10.)/50.,0.,1.):.2+.8*q/1.5708,o=(40.-max(y,-10.))/50.;
+  if(r<hc.w*(y<40.?1.-.05*o*o:pow(max(cos(q),0.),.8))*(1.+.018*sin(th*5.)+.009*sin(th*11.+h*7.))-1.5)discard;}}
  if(length(P.xz-ax.xz)<(P.y<0.?184.:150.))discard;
  #endif
  #ifdef CUT
@@ -857,7 +881,7 @@ SANDG=`vec3 dune(vec3 al,vec3 n,vec3 P,vec3 v,float t,vec2 q,float k){float a=vn
 `;
 // close the seam along each part, so the light runs smoothly around it
 function weld(g){const q=g.attributes.position,m=g.attributes.normal,at={};for(let i=0;i<q.count;i++)(at[[q.getX(i),q.getY(i),q.getZ(i)].map(v=>Math.round(v*2000))]??=[]).push(i);for(const k in at)if(at[k].length>1){const v=V();for(const i of at[k])v.add(V(m.getX(i),m.getY(i),m.getZ(i)));v.normalize();for(const i of at[k])m.setXYZ(i,v.x,v.y,v.z)}return g}
-const insect=kind=>{const b=shape(),qu=kind=='queen',tube=b.tube,ant=kind=='ant',sol=kind=='soldier',body=ant?[.085,.024,.016]:sol?[.66,.36,.13]:qu?[.40,.165,.050]:[.80,.60,.36],head=ant?[.12,.030,.018]:sol?[.42,.115,.024]:qu?[.34,.120,.032]:[.60,.30,.10],leg=ant?[.10,.030,.018]:[.34,.150,.050],c=(k,m=1)=>[k[0]*m,k[1]*m,k[2]*m,0,0];
+const insect=kind=>{const b=shape(),baby=kind=='baby',qu=kind=='queen',tube=b.tube,ant=kind=='ant',sol=kind=='soldier',body=ant?[.085,.024,.016]:sol?[.66,.36,.13]:qu?[.40,.165,.050]:baby?[.98,.74,.50]:[.80,.60,.36],head=ant?[.12,.030,.018]:sol?[.42,.115,.024]:qu?[.34,.120,.032]:baby?[.97,.62,.36]:[.60,.30,.10],leg=ant?[.10,.030,.018]:baby?[.95,.66,.42]:[.34,.150,.050],c=(k,m=1)=>[k[0]*m,k[1]*m,k[2]*m,0,0];
  // the queen is seen up close: the same shape with four times as many rings
  if(qu)b.tube=(P,Q,seg,col,sq)=>{const c=new THREE.CatmullRomCurve3(P.map(v=>V(...v))),m=(P.length-1)*4,A=[],B=[];for(let i=0;i<=m;i++){const x=i/m*(P.length-1),k=Math.min(P.length-2,Math.floor(x));A.push(c.getPoint(i/m).toArray());B.push(mix(Q[k],Q[k+1],ss(0,1,x-k)))}tube(A,B,seg*2,col,sq)};
  // the abdomen in rings, a waist, and a chest where the legs are attached
@@ -896,8 +920,8 @@ function raiseDesert(){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any=a=>a[Math.floor(r
  const bowl=(x,z)=>{const r=Math.hypot(x-C.x,z-C.z);let a=1e-9,b=0,d0=1e9;for(const[u,v,y,rx,rz,sl]of PR){const dx=x-u,dz=z-v,d=dx*dx+dz*dz;if(d>40000)continue;d0=Math.min(d0,d);const w=Math.exp(-d/500);a+=w;b+=w*(y+sl*clamp(dx*rx+dz*rz,-34,34))}
   const cone=yb+(yr-yb)*Math.max(0,r-215)/445;let h=r<660?cone:mix(yr+3,wild(x,z),ss(660,960,r));if(a>1e-6)h=mix(h,b/a,1-ss(26,82,Math.sqrt(d0)));return r>1000?mix(h,land(x,z),ss(1000,1090,r)):h};
  K.C=C;K.bowl=bowl;SAND=land;
- {const M=264,S=4700,p=[],nn=[],ix=[],ax=u=>S*(.36*u+.64*u*u*u),X=[],Zs=[];for(let i=0;i<=M;i++){X.push(500+ax(i/M*2-1));Zs.push(750+ax(i/M*2-1))}
-  const gone=(i,j)=>[[i,j],[i+1,j],[i,j+1],[i+1,j+1]].every(([a,b])=>Math.hypot(X[a]-C.x,Zs[b]-C.z)<1020)||[[i,j],[i+1,j+1]].every(([a,b])=>Math.hypot(X[a]-AX.x,Zs[b]-AX.z)<205);
+ {const M=312,S=4700,p=[],nn=[],ix=[],ax=u=>S*(.36*u+.64*u*u*u),X=[],Zs=[];for(let i=0;i<=M;i++){X.push(500+ax(i/M*2-1));Zs.push(750+ax(i/M*2-1))}
+  const gone=(i,j)=>[[i,j],[i+1,j],[i,j+1],[i+1,j+1]].every(([a,b])=>Math.hypot(X[a]-C.x,Zs[b]-C.z)<1020)||[[i,j],[i+1,j+1]].every(([a,b])=>Math.hypot(X[a]-AX.x,Zs[b]-AX.z)<226);
   const h=new Float32Array((M+1)**2);for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const x=X[i],z=Zs[j];const r=Math.hypot(x-C.x,z-C.z),y=r<1090?bowl(x,z)-7:land(x,z);h[j*(M+1)+i]=y}
   for(let j=0;j<=M;j++)for(let i=0;i<=M;i++){const a=j*(M+1),g=(i0,i1,j0,j1)=>h[j1*(M+1)+i1]-h[j0*(M+1)+i0],i0=Math.max(0,i-1),i1=Math.min(M,i+1),j0=Math.max(0,j-1),j1=Math.min(M,j+1),q=V(-g(i0,i1,j,j)/(X[i1]-X[i0]),1,-g(i,i,j0,j1)/(Zs[j1]-Zs[j0])).normalize();p.push(X[i],h[a+i],Zs[j]);nn.push(q.x,q.y,q.z);if(i<M&&j<M&&!gone(i,j))ix.push(a+i,a+M+1+i,a+i+1,a+i+1,a+M+1+i,a+M+2+i)}
   Z(add(geo({position:[p,3],aN:[nn,3]},ix),mat(`attribute vec3 aN;varying vec3 P,n;void main(){P=position;n=aN;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform vec3 gm;`+SANDG+`varying vec3 P,n;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);vec2 d=normalize(m.xz+vec2(.001));
@@ -907,13 +931,22 @@ function raiseDesert(){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any=a=>a[Math.floor(r
  {const A=240,Rn=122,p=[],nn=[],k=[],ix=[],at=j=>j/Rn*1125,W=A+1,P=(j,i)=>{const a=(j*W+i)*3;return[p[a],p[a+1],p[a+2]]};
   for(let j=0;j<=Rn;j++)for(let i=0;i<=A;i++){const a=i%A/A*TAU,r=at(j),x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;p.push(x,bowl(x,z)-26*ss(1092,1125,r),z);k.push(i/A,r);if(j&&i<A){const b=j*W+i,d=b-W;ix.push(d,b,d+1,d+1,b,b+1)}}
   for(let j=0;j<=Rn;j++)for(let i=0;i<=A;i++){const e=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],u=e(P(Math.min(Rn,j+1),i),P(Math.max(1,j)-1,i)),jj=Math.max(1,j),v=e(P(jj,(i+1)%A),P(jj,(i+A-1)%A)),q=V(...v).cross(V(...u)).normalize();if(q.y<0)q.negate();nn.push(q.x,q.y,q.z)}
-  Z(add(geo({position:[p,3],aN:[nn,3],aK:[k,2]},ix),mat(`attribute vec3 aN;attribute vec2 aK;varying vec3 P,n;varying vec2 k;void main(){P=position;n=aN;k=aK;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform float sk;uniform vec3 hole;varying vec3 P,n;varying vec2 k;
-   float ring(float f,float y,float o){float x=k.x*f;return mix(vn(vec2(x+o,y)),vn(vec2(x-f+o,y)),smoothstep(.85*f,f,x));}
+  Z(add(geo({position:[p,3],aN:[nn,3],aK:[k,2]},ix),mat(`attribute vec3 aN;attribute vec2 aK;varying vec3 P,n;varying vec2 k;uniform vec4 av[7];
+   // av: where around the pit, how wide, how far down the front has come, how strong. x: how much of a sheet lies here, y: how close to its front, z and w: a place in the sheet, that moves along with it
+   vec4 slip(vec2 k){vec4 o=vec4(0.);for(int i=0;i<7;i++){vec4 a=av[i];if(a.w<.01)continue;float d=(fract(k.x-a.x+.5)-.5)*6.28318*k.y,u=d/a.y;if(abs(u)>1.3)continue;float w=sin(d*.09+a.x*40.)*.09+sin(d*.21+k.y*.03)*.05,b=k.y-a.z-u*u*80.-w*70.,m=smoothstep(1.02,.80,abs(u)+w)*smoothstep(-4.,7.,b)*smoothstep(330.,120.,b)*a.w;if(m>o.x)o=vec4(m,exp(-max(b,0.)/16.),d,b);}return o;}
+   void main(){P=position;n=aN;k=aK;vec4 q=slip(k);P.y+=q.x*(1.+3.6*q.y);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform float sk;uniform vec3 hole;varying vec3 P,n;varying vec2 k;
+   uniform vec4 av[7];
+   // av: where around the pit, how wide, how far down the front has come, how strong. x: how much of a sheet lies here, y: how close to its front, z and w: a place in the sheet, that moves along with it
+   vec4 slip(vec2 k){vec4 o=vec4(0.);for(int i=0;i<7;i++){vec4 a=av[i];if(a.w<.01)continue;float d=(fract(k.x-a.x+.5)-.5)*6.28318*k.y,u=d/a.y;if(abs(u)>1.3)continue;float w=sin(d*.09+a.x*40.)*.09+sin(d*.21+k.y*.03)*.05,b=k.y-a.z-u*u*80.-w*70.,m=smoothstep(1.02,.80,abs(u)+w)*smoothstep(-4.,7.,b)*smoothstep(330.,120.,b)*a.w;if(m>o.x)o=vec4(m,exp(-max(b,0.)/16.),d,b);}return o;}
+      float ring(float f,float y,float o){float x=k.x*f;return mix(vn(vec2(x+o,y)),vn(vec2(x-f+o,y)),smoothstep(.85*f,f,x));}
    void main(){if(length(P.xz-hole.xz)<50.*sk)discard;vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);float sl=smoothstep(.997,.95,m.y),T=uTime;
    // the sand runs down to the middle: fine streams, and now and then a broad layer that slips
    float a=ring(230.,k.y*.030+T*1.3,0.),b=ring(70.,k.y*.013+T*.62,40.),w=ring(17.,k.y*.0052+T*.30,90.),e=smoothstep(.52,.70,w);vec2 d=normalize(m.xz+vec2(1e-4));
    vec3 q=normalize(m+vec3(-d.y,0.,d.x)*(a-.5)*.20*sl*exp(-t/500.)+vec3(d.x,0.,d.y)*((b-.5)*.16+(e-.5)*.10)*sl),al=vec3(.60,.35,.165)*(.90+.12*a*sl+.12*e*sl+.06*vn(P.xz*1.3));
-   vec3 c=lit(al,q,P,v,t)+al*vec3(1.5,.75,.32)*uLt*.22*pow(1.-max(dot(-v,q),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`,{uniforms:{sk:DES.sk,hole:{value:H}}})),K.dune+300,K.fall+260,1);
+   vec4 S=slip(k);if(S.x>.01){float A=vn(S.zw*vec2(.10,.060))*.55+vn(S.zw*vec2(.9,.55))*.45,B=vn(S.zw*vec2(.34,.20)+7.)*.6+vn(S.zw*vec2(2.1,1.3))*.4,g=vn(vec2(S.z*.22,k.y*.02+T*2.2));vec3 u=vec3(d.x,0.,d.y);q=normalize(mix(q,normalize(m+u*(S.y*1.1+(A-.5)*1.1+(B-.5)*.6)+vec3(-d.y,0.,d.x)*((B-.5)*.9+(g-.5)*.7)),S.x));
+    al=mix(al,mix(vec3(.27,.125,.045),vec3(.86,.54,.27),clamp((A*.6+B*.4-.5)*1.5+.36+S.y*.55,0.,1.)),S.x);}
+   vec3 c=lit(al,q,P,v,t)+al*vec3(1.5,.75,.32)*uLt*.22*pow(1.-max(dot(-v,q),0.),3.);gl_FragColor=vec4(fog(c,v,t),1.);}`,{uniforms:{sk:DES.sk,av:DES.av,hole:{value:H}}})),K.dune+300,K.fall+260,1);
+  K.sand=(a,r)=>{const j=clamp(r/1125*Rn,1,Rn-1.01),J=Math.floor(j),i=((a/TAU%1)+1)%1*A,I=Math.floor(i),y=(q,w)=>p[(q*W+w)*3+1];return mix(mix(y(J,I),y(J,I+1),i-I),mix(y(J+1,I),y(J+1,I+1),i-I),j-J)};
   // the edge of the hole that opens at the end
   const q=[],h=[],x2=[];for(let j=0;j<=6;j++)for(let i=0;i<=48;i++){const a=i%48/48*TAU;q.push(Math.cos(a),-j*26,Math.sin(a));h.push(i/48,j);if(j&&i<48){const b=j*49+i,d=b-49;x2.push(d,b,d+1,d+1,b,b+1)}}
   const top=bowl(H.x,H.z)+1;Z(add(geo({position:[q,3],aK:[h,2]},x2),mat(`attribute vec2 aK;varying vec3 P,n;varying vec2 k;uniform float sk;uniform vec3 hole,hd;void main(){k=aK;n=-vec3(position.x,0.,position.z);float dp=-position.y;P=vec3(hole.x,hole.y-dp*min(sk*2.,1.),hole.z)+vec3(position.x,0.,position.z)*(50.+dp*.12)*sk+hd*dp*.28;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform float sk;varying vec3 P,n;varying vec2 k;void main(){if(sk<.02)discard;vec3 v=P-uCam;float t=length(v);v/=t;float f=k.x*40.,a=mix(vn(vec2(f,k.y*.8-uTime*4.)),vn(vec2(f-40.,k.y*.8-uTime*4.)),smoothstep(34.,40.,f));vec3 al=mix(vec3(.22,.11,.05),vec3(.62,.36,.17),a)*mix(1.,.45,k.y/6.);gl_FragColor=vec4(fog(lit(al,normalize(n),P,v,t)+al*vec3(1.6,.9,.45)*.6,v,t),1.);}`,{uniforms:{sk:DES.sk,hole:{value:V(H.x,top,H.z)},hd:{value:ff.t.clone().setY(0).normalize()}}})),K.bottom-400,K.fall+400,1)}
@@ -933,7 +966,7 @@ function raiseDesert(){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any=a=>a[Math.floor(r
   const l=[];for(let i=0;i<5200&&l.length<900;i++){const x=-530+rnd()*1050,z=-420+rnd()*1580,k=lake(x,z);if(k<.95||k>1.16||vnoise(x*.018,z*.018)<.5||!free(x,z,3))continue;l.push([x,land(x,z)-.4,z,.7+rnd()*1.1,rnd()*TAU,0,rnd(),0,.8+rnd()*.5,.85+rnd()*.3,.7+rnd()*.6])}for(const[a,b1]of[[-700,350],[350,1400]])prop(b,l.filter(q=>q[2]>=a&&q[2]<b1),...oas)}
  // rocks, and arches of sandstone over the road in the desert
  {const b=shape();b.ball(0,1.4,0,5,4.4,4,6,(x,y,z)=>{const k=.72+.28*Math.sin(y*13+x*3);return[.46*k,.24*k,.125*k,0,0]});for(let i=0;i<b.p.length;i+=3){const k=1+.22*Math.sin(b.p[i]*1.7+b.p[i+2]*.9)+.12*Math.sin(b.p[i+1]*3+b.p[i]);b.p[i]*=k;b.p[i+2]*=k}
-  const l=[];for(let i=0;i<900&&l.length<70;i++){const x=-900+rnd()*3000,z=-900+rnd()*3700,g=1+rnd()*rnd()*7;if(lake(x,z)<1.2||!free(x,z,6*g)||Math.hypot(x-C.x,z-C.z)<1130||Math.hypot(x-AX.x,z-AX.z)<290)continue;l.push([x,land(x,z)-g,z,g,rnd()*TAU,0,0,0,1,1,1])}prop(b,l,0,L);
+  const l=[];for(let i=0;i<900&&l.length<70;i++){const x=-900+rnd()*3000,z=-900+rnd()*3700,g=1+rnd()*rnd()*7;if(lake(x,z)<1.2||Math.hypot(x-GM.x,z-GM.z)<330||!free(x,z,6*g)||Math.hypot(x-C.x,z-C.z)<1130||Math.hypot(x-AX.x,z-AX.z)<290)continue;l.push([x,land(x,z)-g,z,g,rnd()*TAU,0,0,0,1,1,1])}prop(b,l,0,L);
   const A=shape();for(const s of[K.dune+620]){const f=still(s),l0=lft(f),R0=f.w+40+rnd()*12;A.tube(Array.from({length:40},(_,i)=>{const a=-.2+i/39*(Math.PI+.4),w=1+.05*Math.sin(i*.31+s);return[f.p.x+l0.x*Math.cos(a)*R0*w,f.p.y-10+Math.sin(a)*R0*.95*w,f.p.z+l0.z*Math.cos(a)*R0*w+Math.sin(i*.4)*5]}),Array.from({length:40},(_,i)=>19-9*Math.sin(i/39*Math.PI)+Math.sin(i*.52+s)*2),16,(w,a)=>{const k=.80+.2*Math.sin(w*34+Math.sin(a*2)*1.2);return[.56*k,.30*k,.145*k,0,0]})}prop(A,[[0,0,0,1,0,0,0,0,1,1,1]],K.water-300,K.edge+500)}
  // dragonflies over the water
 {const l=[],near=(x,z)=>T.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[3]+260);for(let i=0;i<9000&&l.length<13;i++){const[a,c,p,q]=any(lakes),x=a+(rnd()-.5)*p*1.7,z=c+(rnd()-.5)*q*1.7;if(lake(x,z)>1.1||!free(x,z,122)||!near(x,z)||l.some(e=>Math.hypot(e[0]-x,e[2]-z)<80))continue;l.push([x,66+rnd()*18,z,3.6+rnd()*1.5,rnd(),55,rnd()*9,0,...any([[.03,.30,.78],[.03,.30,.78],[.78,.07,.025],[.10,.48,.10]])])}
@@ -968,7 +1001,7 @@ vec3 body(vec3 l,inout vec3 m){if(iB.w>.5){float a=iB.w-1.,c=cos(a),s=sin(a);l.x
     // beside the road, well clear of it, and as near the middle of your view as that allows
     for(let a=190;a<=300;a+=10)for(let e=75;e<=170;e+=5)for(const d of[1,-1]){const x=f.p.x+t.x*a+r.x*e*d,z=f.p.z+t.z*a+r.z*e*d;if(!free(x,z,72))continue;const c=e/a+Math.abs(a-230)/400+(d<0?.25:0);if(!best||c<best.c)best={c,x,z,t,side:r.clone().multiplyScalar(d),out:t.clone().multiplyScalar(.85).addScaledVector(r,d*.5).normalize()}}
     best??={x:f.p.x+t.x*230+r.x*150,z:f.p.z+t.z*230+r.z*150,out:r,t,side:r};const{x,z,out,side}=best;return{x,z,out,side,t9:t,at:at+45,y:Math.max(land(x,z)+40,f.p.y+34),ph:i*7.3,t:0,p:null,yaw:0,roll:0}})}}
- raiseAntlion(Z);raiseMound(Z,{prop,land,yb,AX})}
+ raiseAntlion(Z);raiseMound(Z,{prop,land,yb,AX,free,lake});raiseSpider(Z)}
 // The antlion. aX.y says which part a point belongs to: 1 head, 2 and 3 the jaws, 4 legs. It looks along +z
 function raiseAntlion(Z){const K=VOL,b=shape(),sm=(a,b,x)=>ss(a,b,x),br=(k,p=0)=>[.185*k,.118*k,.070*k,0,p];
  // a fat, flat body in rings, with dark spots in rows
@@ -997,20 +1030,44 @@ function raiseAntlion(Z){const K=VOL,b=shape(),sm=(a,b,x)=>ss(a,b,x),br=(k,p=0)=
   Z(add(g,mat(`attribute vec4 iA;varying vec2 q;varying float a,id,big;varying vec3 P;uniform vec3 tA,tB;uniform float tp,uTime;void main(){float d=step(.45,iA.w),lag=iA.y*mix(.16,.30,d),w=clamp((tp-lag*.6)/(1.-lag*.6),0.,1.),e=clamp(tp-1.,0.,1.);q=position.xy;id=iA.x;big=d;
    vec3 o=vec3(cos(iA.x)*sqrt(1.-iA.z*iA.z),iA.z,sin(iA.x)*sqrt(1.-iA.z*iA.z)),c=mix(tA,tB,w);c.y+=w*(1.-w)*4.*mix(70.,54.,iA.y);c+=o*(3.+17.*w)*(.3+iA.y);c+=vec3(o.x*46.,abs(o.y)*42.*(1.-e*.8)-e*e*14.,o.z*46.)*pow(e,.6);
    a=smoothstep(0.,.05,w)*(1.-smoothstep(.15,1.,e));float s=mix(1.5+1.9*iA.w,7.+9.*w+20.*e,d);vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);P=c+(r*q.x+u*q.y)*s;gl_Position=tp<=0.||tp>=2.?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec2 q;varying float a,id,big;varying vec3 P;void main(){float r=length(q),n=fbm(q*1.6+id*3.),k=big>.5?smoothstep(1.,.1,r+(n-.5)*1.2)*a*.62:smoothstep(1.,.8,r+(n-.5)*.7)*a;if(k<.01)discard;vec3 v=P-uCam;float t=length(v);v/=t;gl_FragColor=vec4(fog(vec3(.98,.55,.24)*(.40+.8*n+.25*q.y)*mix(.75,1.15,big)*(.8+uLt*.5),v,t),k*smoothstep(6.,34.,t));}`,{uniforms:{tA:DES.tA,tB:DES.tB,tp:DES.tp},p:{transparent:true,depthWrite:false}})),K.edge-100,K.fall,1)}
+ // dust and clods that tumble along with the front of a sheet
+ {const n=7*46,g=inst(new THREE.PlaneGeometry(2,2),n,[['iA',4],['iB',4]]);g.instanceCount=n;K.dust={a:g.attributes.iA,b:g.attributes.iB,n:46,r:Array.from({length:n},()=>[rnd()*2-1,rnd(),rnd(),rnd()])};K.dust.a.setUsage(THREE.DynamicDrawUsage);
+  K.dust.r.forEach((q,i)=>g.attributes.iB.setXYZW(i,q[1]*40,q[2]>.42?1:0,q[3],0));
+  Z(add(g,mat(`attribute vec4 iA,iB;varying vec2 q;varying float a,id,big;varying vec3 P;void main(){q=position.xy;a=iA.w;id=iB.x;big=iB.y;float s=mix(1.+1.5*iB.z,11.+13.*iB.z,big);vec3 r=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),u=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);P=iA.xyz+(r*q.x+u*q.y)*s;gl_Position=a<.01?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec2 q;varying float a,id,big;varying vec3 P;void main(){float r=length(q),n=fbm(q*1.6+id*3.),k=big>.5?smoothstep(1.,.1,r+(n-.5)*1.2)*a*.60:smoothstep(1.,.8,r+(n-.5)*.7)*a;if(k<.01)discard;vec3 v=P-uCam;float t=length(v);v/=t;gl_FragColor=vec4(fog(vec3(.98,.55,.24)*(.42+.7*n+.22*q.y)*mix(.7,1.1,big)*(.8+uLt*.5),v,t),k*smoothstep(10.,50.,t));}`,{p:{transparent:true,depthWrite:false}})),K.edge+1000,K.fall+100,1).frustumCulled=false}
  // one throw hits you: sand slides over the screen for a moment
  {const m=Z(add(new THREE.PlaneGeometry(2,2),mat(`varying vec2 q;void main(){q=position.xy;gl_Position=vec4(position.xy,0.,1.);}`,`uniform float wash;varying vec2 q;void main(){if(wash<.01)discard;float a=vn(vec2(q.x*7.,q.y*1.6+uTime*5.)),b=vn(vec2(q.x*34.,q.y*7.+uTime*13.)),g=vn(q*90.+uTime*30.),e=length(q*vec2(.8,1.))*.52;float k=smoothstep(1.26-wash*.56,1.52-wash*.38,a*.62+b*.30+e+.1*g);if(k<.01)discard;gl_FragColor=vec4(vec3(.98,.58,.27)*(.55+.45*a+.25*g),k*.80);}`,{uniforms:{wash:DES.wash},p:{transparent:true,depthWrite:false,depthTest:false}})),K.edge,K.fall,1);m.renderOrder=99}
  // when it throws and when it bites. Every throw: where on the road, which side (-1 is the inside), and whether it is meant for you
- DES.thr=[[K.edge+430,1.7,0],[K.edge+850,0,1],[K.edge+2090,1.6,0]].map(([s,k,you])=>{const f=still(s),l=V().crossVectors(V(0,1,0),f.t).normalize(),B=f.p.clone().addScaledVector(l,k*(f.w+14));B.y=K.bowl(B.x,B.z);return{s,you,B}});
- {const f=still(K.edge+1395),d=f.p.clone().sub(K.C).setY(0),r=d.length();K.bite=K.edge+1330;K.bd=d.normalize();K.br=r-f.w-262}}
-// The termite mound: tunnels and chambers follow the road, the shaft and the tower outside turn around one axis
-function raiseMound(Z,{prop,land,yb,AX}){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any=a=>a[Math.floor(rnd()*a.length)],bump=(s,a,b,e=80)=>ss(a,a+e,s)*(1-ss(b-e,b,s)),
- rooms=[[K.fungus+5,K.t1-5,95,78,40,[.06,.62,.48]],[K.nursery+5,K.t2-5,74,52,26,[1.15,.72,.22]],[K.queen+5,K.queen+590,150,96,48,[1.0,.13,.06]]],inn=[K.fall-260,K.gate+90];
- const size=s=>{let w=41,h=34,o=8,c=[.46,.18,.05];w+=12*(1-ss(K.down,K.mound+80,s));h+=8*(1-ss(K.down,K.mound+60,s));for(const[a,b,x,y,z,q]of rooms){const k=bump(s,a,b);w+=x*k;h+=y*k;o+=z*k;c=mixc(c,q,k)}for(const[a,b]of[[K.t1,K.nursery],[K.t2,K.queen]]){const k=bump(s,a-50,b+50);w-=15*k;h-=10*k;o-=1.5*k}return[w,h,o,c]};
- const mid=s=>{const f=still(s),u=Math.abs(f.t.y)>.4?f.u.clone():Y9.clone().addScaledVector(f.t,-f.t.y).normalize(),r=V().crossVectors(f.t,u),[w,h,o,c]=size(s);return{f,u,r,w,h,c:f.p.clone().addScaledVector(u,o),col:c}};
+ DES.thr=[[K.edge+430,1.7,0],[K.edge+850,0,1],[K.edge+2090,1.6,0],[K.edge+2700,1.5,0]].map(([s,k,you])=>{const f=still(s),l=V().crossVectors(V(0,1,0),f.t).normalize(),B=f.p.clone().addScaledVector(l,k*(f.w+14));B.y=K.bowl(B.x,B.z);return{s,you,B}});
+ {const f=still(K.edge+1395),d=f.p.clone().sub(K.C).setY(0),r=d.length();K.bite=K.edge+1330;K.bd=d.normalize();K.br=r-f.w-262;
+  // after its miss it kicks the slope loose under you, more often the deeper you get. Every sheet: where on the road, and how wide it is
+  DES.sl=[[250,95],[520,120],[760,105],[950,125],[1110,110],[1240,125],[1350,115]].map(([d,w],i)=>{const f=still(K.bite+d),x=f.p.x-K.C.x,z=f.p.z-K.C.z;return{s:K.bite+d,w,a:Math.atan2(z,x),r:Math.hypot(x,z),t:-1,i}})}}
+let SP9=0; // turns the bulges in the wall of the climb so that none sits at the exit
+function raiseMound(Z,{prop,land,yb,AX,free,lake}){{const p=still(VOL.top).p;SP9=.004-Math.atan2(p.z-AX.z,p.x-AX.x)}const K=VOL,TAU=6.28318,Y9=V(0,1,0),roll9=s=>s<K.cork.a?0:s<K.cork.b?K.cork.at(s).f:K.cork.at(K.cork.b-.01).f,any=a=>a[Math.floor(rnd()*a.length)],bump=(s,a,b,e=80)=>ss(a,a+e,s)*(1-ss(b-e,b,s)),
+ inn=[K.fall-260,K.gate+90],
+  // from, to, extra to the left, to the right, up, floor, colour, how fast it closes at the end
+  rooms=[[K.fungus+5,K.t1-5,95,95,78,40,[.06,.62,.48],80],[K.nursery+5,K.t2-5,125,70,66,34,[1.15,.72,.22],110]];
+ /* the queen's hall: one big round room with a dome. The road comes in, goes around her and leaves again on the same side.
+    qo: a place just before her, qe: the way you come in, ql: across, to the left. Ch: the middle of the hall. An angle th runs along the wall in the same direction as you drive, 0 is where you come from; h goes from the floor (0) to the top (1) */
+ const q8=still(K.queen+146),qe=V(q8.t.x,0,q8.t.z).normalize(),qo={p:q8.p.clone().addScaledVector(qe,120),t:qe},ql=V().crossVectors(Y9,qe),HR=350,
+  Cq=qo.p.clone().addScaledVector(qe,180).addScaledVector(ql,66),Ch=Cq.clone().addScaledVector(qe,-70),HN=(th,h)=>1+.018*Math.sin(th*5)+.009*Math.sin(th*11+h*7),HRy=y=>y<40?HR*(1-.05*((40-Math.max(y,-10))/50)**2):HR*Math.pow(Math.cos(Math.asin(clamp((y-40)/130,0,1))),.8),
+  HP=(th,h)=>{const y=h<.2?mix(-10,40,h/.2):40+130*Math.sin((h-.2)/.8*Math.PI/2),r=HRy(y)*HN(th,h);return Ch.clone().addScaledVector(qe,-Math.cos(th)*r).addScaledVector(ql,-Math.sin(th)*r).setY(qo.p.y+y)},
+  HU=(th,h)=>{const u=HP(th+.02,h).sub(HP(th-.02,h)).cross(HP(th,Math.min(h+.03,1)).sub(HP(th,Math.max(h-.03,0)))).normalize(),c=Ch.clone().setY(qo.p.y+30).sub(HP(th,h));return u.dot(c)<0?u.negate():u},
+  Hth=p=>{const x=p.x-Ch.x,z=p.z-Ch.z;return Math.atan2(-(x*ql.x+z*ql.z),-(x*qe.x+z*qe.z))},Hr=p=>Math.hypot(p.x-Ch.x,p.z-Ch.z),Hh=y=>y<40?.2*clamp((y+10)/50,0,1):.2+.8*Math.asin(clamp((y-40)/130,0,1))/(Math.PI/2),
+  hf=(x,z)=>qo.p.y-46+24*ss(148,190,Math.hypot(x-Cq.x,z-Cq.z))+1.2*Math.sin(x*.05+z*.03)*Math.sin(z*.06)+12*ss(HR-45,HR-4,Math.hypot(x-Ch.x,z-Ch.z));
+ let sIn=K.queen-150,sOut=K.nest;while(Hr(still(sIn).p)>HR)sIn+=3;while(Hr(still(sOut).p)<HR)sOut+=3;K.hall=[sIn,sOut];K.hin=p=>{const y=p.y-qo.p.y;return y<169&&Hr(p)<HRy(y)*HN(Hth(p),Hh(y))-1.5};
+ const size=s=>{let l=41,q9=41,h=34,o=8,c=[.46,.18,.05];const w0=12*(1-ss(K.down,K.mound+80,s));l+=w0;q9+=w0;h+=8*(1-ss(K.down,K.mound+60,s));for(const[a,b,x0,x1,y,z,q,e]of rooms){const k=ss(a,a+(e>200?140:80),s)*(1-ss(b-e,b,s));l+=x0*k;q9+=x1*k;h+=y*k;o+=z*k;c=mixc(c,q,k)}
+  c=mixc(c,[1.0,.13,.06],bump(s,sIn-190,sOut+190,140));
+  for(const[a,b]of[[K.t1,K.nursery],[K.t2,K.queen]]){const k=bump(s,a-50,b+20);l-=13*k;q9-=13*k;h-=10*k;o-=1.5*k}
+  {const e=still(s).w+18;l=Math.max(l,e);q9=Math.max(q9,e)}
+  return[(l+q9)/2,h,o,c,(q9-l)/2,1]};
+ const mid=s=>{const f=still(s);
+  // in the corkscrew the tunnel runs around the middle of the spiral, so it starts wide and ends narrow
+  if(s>K.cork.a&&s<K.cork.b){const q=K.cork.at(s),k=ss(0,.13,q.w)*(1-ss(.86,1,q.w)),t=V(Math.sin(q.h),0,Math.cos(q.h)),u=Y9,r=V().crossVectors(t,u),w=Math.max(41,q.r+33),[a,b,o,c]=size(s);return{f,u,r,w:mix(a,w,k),h:mix(b,w,k),e:1,c:f.p.clone().addScaledVector(u,o).lerp(q.c,k),col:c}}
+  const u=Math.abs(f.t.y)>.4?f.u.clone():Y9.clone().addScaledVector(f.t,-f.t.y).normalize(),r=V().crossVectors(f.t,u),[w,h,o,c,sh,e]=size(s);return{f,u,r,w,h,e,c:f.p.clone().addScaledVector(u,o).addScaledVector(r,sh),col:c}};
  // a point on the wall, k of the way out from the middle; a=0 is right, a quarter turn is the ceiling
- const wall=(s,a,k=1)=>{const M=mid(s),b=k*(1+.05*Math.sin(a*5+s*.021)+.035*Math.sin(a*11-s*.047));return M.c.addScaledVector(M.r,Math.cos(a)*M.w*b).addScaledVector(M.u,Math.sin(a)*M.h*b)};
- const PU={uniforms:{ax:{value:AX},pin:DES.pin,pd:DES.pd,pout:DES.pout,po:DES.po}},WV=`attribute vec3 aT;attribute vec2 aL;varying vec3 P,n,T;varying vec2 l;void main(){P=position;n=normal;T=aT;l=aL;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
- const tube=(a,b,k9=1,f='#define TUN\n'+WALLF)=>{const p=[],t=[],l=[],ix=[],n=44;let r=0;for(let s=a;s<=b;s+=9,r++){const c=size(s)[3];for(let i=0;i<=n;i++){const A=i%n/n*TAU,q=wall(s,A,k9);p.push(q.x,q.y,q.z);t.push(...c);l.push(i/n*(260),s);if(r&&i<n){const e=r*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}}const g=geo({position:[p,3],aT:[t,3],aL:[l,2]},ix);g.computeVertexNormals();return add(g,mat(WV,f,PU))};
+ const wall=(s,a,k=1)=>{const M=mid(s),b=k*(1+.05*Math.sin(a*5+s*.021)+.035*Math.sin(a*11-s*.047));x=Math.cos(a),y=Math.sin(a),p=v=>Math.sign(v)*Math.pow(Math.abs(v),M.e);return M.c.addScaledVector(M.r,p(x)*M.w*b).addScaledVector(M.u,p(y)*M.h*b)};
+ const PU={uniforms:{ax:{value:AX},pin:DES.pin,pd:DES.pd,pout:DES.pout,po:DES.po,hc:{value:new THREE.Vector4(Ch.x,qo.p.y,Ch.z,HR)},he:{value:new THREE.Vector2(qe.x,qe.z)}}},WV=`attribute vec3 aT;attribute vec2 aL;varying vec3 P,n,T;varying vec2 l;void main(){P=position;n=normal;T=aT;l=aL;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
+ const tube=(a,b,k9=1,f='#define TUN\n'+WALLF)=>{const p=[],t=[],l=[],ix=[],n=44;let r=0;for(let s=a;s<=b;s+=9,r++){const c=size(s)[3];for(let i=0;i<=n;i++){const A=(i%n/n-.25)*TAU,q=wall(s,A,k9);p.push(q.x,q.y,q.z);t.push(...c);l.push(i/n*(260),s);if(r&&i<n){const e=r*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}}const g=geo({position:[p,3],aT:[t,3],aL:[l,2]},ix);g.computeVertexNormals();return add(g,mat(WV,f,PU))};
  // the fall: sand pours down along the walls with you
  let s0=K.fall+40;while(still(s0).p.y>yb-72)s0+=3;
  Z(tube(s0,K.down+70,.972,SANDG+`varying vec3 P,n,T;varying vec2 l;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float a=vn(vec2(l.x*.55,l.y*.030-uTime*4.6)),b=vn(vec2(l.x*.17+5.,l.y*.014-uTime*2.7)),k=smoothstep(.34,.72,a*.6+b*.5);if(a*.6+b*.5<smoothstep(${(K.down-150).toFixed(1)},${(K.down+66).toFixed(1)},l.y)*1.1)discard;vec3 al=mix(vec3(.14,.07,.034),vec3(.70,.41,.19),k);
@@ -1018,7 +1075,7 @@ function raiseMound(Z,{prop,land,yb,AX}){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any
  Z(tube(K.down-160,K.shaft-35),...inn);Z(tube(K.top+35,K.gate+8),K.shaft-60,K.gate+90);
  // ---- the shaft
  const in9=y=>y<62?mix(172,196,ss(62,-60,y)):172*Math.pow(clamp(1-(y-62)/400,0,1),.75)+4,lo=still(K.shaft).p.y-64,hi=450;
- {const p=[],t=[],l=[],ix=[],n=90;let r=0;const row=(y,R)=>{for(let i=0;i<=n;i++){const a=i%n/n*TAU,q=R*(1+.035*Math.sin(a*7+y*.03)+.02*Math.sin(a*17-y*.05));p.push(AX.x+Math.cos(a)*q,y,AX.z+Math.sin(a)*q);t.push(...mixc([.60,.24,.07],[2.1,1.25,.55],ss(-260,240,y)));l.push(i/n*1190,y);if(r&&i<n){const e=r*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}r++};row(lo,0);row(lo,90);for(let y=lo;y<=hi;y+=11)row(y,in9(y));
+ {const p=[],t=[],l=[],ix=[],n=90;let r=0;const row=(y,R)=>{for(let i=0;i<=n;i++){const a=i%n/n*TAU,q=R*(1+.035*Math.sin((a+SP9)*7+y*.03)+.02*Math.sin((a+SP9)*17-y*.05));p.push(AX.x+Math.cos(a)*q,y,AX.z+Math.sin(a)*q);t.push(...mixc([.60,.24,.07],[2.1,1.25,.55],ss(-260,240,y)));l.push(i/n*1190,y);if(r&&i<n){const e=r*(n+1)+i,d=e-n-1;ix.push(d,e,d+1,d+1,e,e+1)}}r++};row(lo,0);row(lo,90);for(let y=lo;y<=hi;y+=11)row(y,in9(y));
   const g=geo({position:[p,3],aT:[t,3],aL:[l,2]},ix);g.computeVertexNormals();Z(add(g,mat(WV,'#define CUT\n'+WALLF,PU)),K.queen-160,K.gate+40);
   }
  // ---- the tower outside
@@ -1028,22 +1085,30 @@ function raiseMound(Z,{prop,land,yb,AX}){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any
   const g=geo({position:[p,3],aL:[l,2]},ix);g.computeVertexNormals();Z(add(g,mat(`attribute vec2 aL;varying vec3 P,n;varying vec2 l;void main(){P=position;n=normal;l=aL;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`uniform vec3 pout,po;varying vec3 P,n;varying vec2 l;void main(){{vec3 b=P-pout;float y=dot(b,po);if(y>20.&&length((b-po*y)*vec3(1.,1.15,1.))<39.)discard;}vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float g=vn(l*.33),q=vn(l*vec2(.9,1.1)),b=fbm(l*vec2(.03,.05));m=normalize(m+vec3(g-.5,q-.5,vn(l*.33+20.)-.5)*.7*exp(-t/500.));
    vec3 al=mix(vec3(.29,.125,.055),vec3(.56,.285,.135),b*.75+g*.25)*(.75+.35*q);vec2 c0=l/vec2(26.,21.);vec2 id=floor(c0),h=fract(c0)-.5;al*=1.-.85*step(.80,h12(id))*smoothstep(.20,.13,length(h));gl_FragColor=vec4(fog(lit(al,m,P,v,t),v,t),1.);}`,PU)),K.gate-60,K.fall,1);
   const f=still(K.gate+4),b=shape(),l0=V().crossVectors(Y9,f.t).normalize();b.tube(Array.from({length:30},(_,i)=>{const a=-.55+i/29*(Math.PI+1.1),w=1+.06*Math.sin(i*1.7);return[f.p.x+l0.x*Math.cos(a)*47*w,f.p.y+8+Math.sin(a)*42*w,f.p.z+l0.z*Math.cos(a)*47*w]}),Array.from({length:30},(_,i)=>11+2.4*Math.sin(i*1.9)),9,(w,a)=>{const k=.7+.3*Math.sin(w*50+a*2);return[.50*k,.25*k,.115*k,0,0]});prop(b,[[0,0,0,1,0,0,0,0,1,1,1]],K.gate-260,K.water,0)}
+ // ---- on the way home you race between the towers of other nests: every one with ribs, a lean and smaller tops of its own
+ {const kinds=[1,2,3,4].map(q=>{const b=shape(),n=26,m=17,cone=(cx,cz,R0,H,ph)=>{const o=b.p.length/3;for(let j=0;j<=m;j++){const k=j/m;for(let i=0;i<=n;i++){const a=i%n/n*TAU,r=R0*(Math.pow(1-k,.62)+.35*Math.exp(-k*14))*(1+.15*Math.sin(a*(4+q%3)+ph+k*2)*(1-k*.4)+.07*Math.sin(a*11+k*13+ph)+.05*Math.sin(k*31+a*3))+.15,g=.72+.20*Math.sin(a*(4+q%3)+ph+k*2)+.12*Math.sin(a*17+k*40);b.v(cx+Math.cos(a)*r+k*k*H*.10*Math.sin(ph*3),H*k-3,cz+Math.sin(a)*r+k*k*H*.10*Math.cos(ph*3),[.52*g,.255*g,.115*g,0,0]);if(i&&j){const e=o+j*(n+1)+i,d=e-n-1;b.ix.push(d-1,e-1,d,d,e-1,e)}}}};
+   cone(0,0,17,92,q);for(let i=0;i<2+q%3;i++){const a=q*1.9+i*2.2;cone(Math.cos(a)*13,Math.sin(a)*13,9+i%2*3,34+13*((i*q)%3),q+i*2.1)}return[b,[]]});let k=0;
+  for(let s=K.gate+640;s<K.gate+1700;s+=46)for(const e of[-1,1])for(const[d0,d1,g0]of[[26,30,.62],[95,120,1.05]]){const f=still(s+rnd()*30),l=V().crossVectors(Y9,f.t).normalize(),g=g0+rnd()*.75,p=f.p.clone().addScaledVector(l,e*(f.w+24*g+d0+rnd()*d1));if(!free(p.x,p.z,27*g)||lake(p.x,p.z)<1.35||kinds.some(q=>q[1].some(o=>Math.hypot(o[0]-p.x,o[2]-p.z)<22*(o[3]+g))))continue;const v=.85+rnd()*.3;kinds[k++%4][1].push([p.x,land(p.x,p.z),p.z,g,rnd()*TAU,0,0,0,v,v,v])}
+  for(const[b,l]of kinds)prop(b,l,K.top,K.water)}
  // ---- what stands in the chambers
  const floor=(s,a)=>{const q=wall(s,a,.97);return q},road=(q,r)=>{for(let s=K.down;s<K.shaft+40;s+=16){const e=F[Math.round(s/L*N)],f=e.p;if(Math.hypot(f.x-q.x,f.z-q.z)<e.w+3+r&&q.y+r*1.7>f.y-9-Math.max(0,e.w-19)*1.3)return true}return false};
  {const b=shape();b.ball(0,3.2,0,5,4.6,5,11,(x,y,z)=>{const k=.5+.5*Math.sin(x*15+Math.sin(z*11)*2.2)*Math.cos(z*14+Math.sin(y*10)*2.2);return[.20+.14*k,.25+.22*k,.17+.17*k,.03+.20*k,0]});for(let i=0;i<b.p.length;i+=3){const k=1+.10*Math.sin(b.p[i]*3+Math.sin(b.p[i+2]*2.4)*2)*Math.cos(b.p[i+2]*3);b.p[i]*=k;b.p[i+1]*=k;b.p[i+2]*=k}
   for(let i=0;i<22;i++){const a=i*2.4,q=.25+.7*Math.sqrt(i/22),x=Math.cos(a)*5*q,z=Math.sin(a)*5*q,y=3.2+4.6*Math.sqrt(Math.max(.02,1-q*q)),h=.8+rnd()*1.3;b.tube([[x,y-.4,z],[x*1.05,y+h,z*1.05]],[.14,.12],4,()=>[.30,.80,.62,.7,0]);b.ball(x*1.05,y+h,z*1.05,.55,.42,.55,3,()=>[.16,.95,.70,2.1,0])}
-  const l=[];for(let i=0;i<900&&l.length<95;i++){const s=K.fungus+35+rnd()*(K.t1-K.fungus-70),a=-Math.PI/2+(rnd()-.5)*2.5,g=1.6+rnd()*rnd()*7,q=floor(s,a);if(road(q,5*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*3.6))continue;l.push([q.x,q.y-1.5*g,q.z,g,rnd()*TAU,0,rnd(),0,1,1,1])}prop(b,l,K.down,K.nursery+200,0);
+  const l=[];for(let i=0;i<2600&&l.length<190;i++){const s=K.fungus+35+rnd()*(K.t1-K.fungus-70),a=-Math.PI/2+(rnd()-.5)*2.5,g=1.6+rnd()*rnd()*7,q=floor(s,a);if(road(q,5*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*3.6))continue;l.push([q.x,q.y-1.5*g,q.z,g,rnd()*TAU,0,rnd(),0,1,1,1])}prop(b,l,K.down,K.t1+340,0);
   // pillars of fungus up to the ceiling
-  const c=shape();for(let i=0;i<9;i++){const s=K.fungus+60+i*34,e=i%2?1:-1,A=wall(s,-Math.PI/2+e*(.62+.1*(i%3)),.98),B=wall(s+12,Math.PI/2-e*(.45+.1*(i%3)),.98);c.tube(Array.from({length:15},(_,k)=>{const w=k/14;return[mix(A.x,B.x,w)+4*Math.sin(w*5+i),mix(A.y,B.y,w),mix(A.z,B.z,w)+4*Math.cos(w*4+i)]}),Array.from({length:15},(_,k)=>6.5+9*(Math.abs(k/7-1))**2.2+1.2*Math.sin(k*2.1)),9,(w,a)=>{const k=.5+.5*Math.sin(w*55+a*4);return[.20+.10*k,.24+.24*k,.17+.19*k,.03+.30*k*k,0]})}prop(c,[[0,0,0,1,0,0,0,0,1,1,1]],K.down,K.nursery+200,0)}
+  const c=shape();for(let i=0;i<14;i++){const s=K.fungus+70+i*46,e=i%2?1:-1,A=wall(s,-Math.PI/2+e*(.62+.1*(i%3)),.98),B=wall(s+12,Math.PI/2-e*(.45+.1*(i%3)),.98);c.tube(Array.from({length:15},(_,k)=>{const w=k/14;return[mix(A.x,B.x,w)+4*Math.sin(w*5+i),mix(A.y,B.y,w),mix(A.z,B.z,w)+4*Math.cos(w*4+i)]}),Array.from({length:15},(_,k)=>6.5+9*(Math.abs(k/7-1))**2.2+1.2*Math.sin(k*2.1)),9,(w,a)=>{const k=.5+.5*Math.sin(w*55+a*4);return[.20+.10*k,.24+.24*k,.17+.19*k,.03+.30*k*k,0]})}prop(c,[[0,0,0,1,0,0,0,0,1,1,1]],K.down,K.t1+340,0)}
+ {const mk=(rows,f,def,u)=>{const p=[],t=[],l=[],ix=[],n=168;for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){const[q,b]=f(i%n/n*TAU,j/rows,i/n*TAU);p.push(q.x,q.y,q.z);t.push(1.0,.13,.06);l.push(...b);if(j&&i){const e=j*(n+1)+i,d=e-n-1;ix.push(d-1,e-1,d,d,e-1,e)}}const g=geo({position:[p,3],aT:[t,3],aL:[l,2]},ix);g.computeVertexNormals();Z(add(g,mat(WV,def+WALLF,{uniforms:{...PU.uniforms,...u}})),K.queen-600,K.shaft-60)};
+  const M=[mid(sIn),mid(sOut)],a=k=>({value:M.map(k)});mk(34,(th,h,q)=>[HP(th,h),[q*HR,40+h*330]],'#define HOLE\n',{mc:a(m=>m.c),mt:a(m=>m.f.t.clone().addScaledVector(m.u,-m.f.t.dot(m.u)).normalize()),mr:a(m=>m.r),mu:a(m=>m.u),mw:{value:[sIn,sOut].map((s,i)=>V(M[i].w,M[i].h,s))}});
+  mk(40,(th,h)=>{const q=HP(th,0),x=mix(Ch.x,q.x,h),z=mix(Ch.z,q.z,h);return[V(x,h==1?q.y:hf(x,z),z),[x-Ch.x+900,z-Ch.z+900]]},'',{})}
  // a forest of the mushrooms that termites grow
  {const b=shape(),n=16;b.tube([[0,-1,0],[.15,1,0],[.35,3.5,.1],[.30,6.5,.2],[0,9.2,.1]],[1.0,.72,.55,.50,.62],9,w=>[.62-.1*w,.44-.05*w,.26,.05+.25*w,w*.04]);
   // the cap: a rounded top, and glowing gills underneath
   const o=b.p.length/3,Q=[[.5,8.7,1],[2.2,8.5,1],[3.7,8.15,1],[4.15,8.35,0],[3.9,9.2,0],[3.0,10.2,0],[1.7,10.9,0],[.6,11.15,0],[0,11.2,0]],m=28;Q.forEach(([r,y,u],i)=>{for(let j=0;j<=m;j++){const a=j/m*TAU,g=j%2,q=r*(1+(u?0:.03*Math.sin(a*5)));b.v(Math.cos(a)*q,y+(u?g*.22:0),Math.sin(a)*q,u?[1,.62+.2*g,.22,.55+.75*g,.04]:[.56+.05*i,.24+.03*i,.085+.012*i,.02,.04]);if(i&&j){const k=o+i*(m+1)+j;b.ix.push(k-m-2,k-m-1,k-1,k-m-1,k,k-1)}}});
   for(let i=0;i<26;i++){const a=i*2.4,r=3.3*Math.sqrt((i+.5)/26),y=11.2-.21*r*r;b.ball(Math.cos(a)*r,y,Math.sin(a)*r,.22,.12,.22,3,()=>[.92,.74,.48,.10,.04])}
-  const l=[];for(let i=0;i<1600&&l.length<96;i++){const s=K.nursery+15+rnd()*(K.t2-K.nursery-25),a=-Math.PI/2+(rnd()-.5)*2.5,g=1.1+3.6*rnd()**2.2,q=floor(s,a);if(road(q,4.4*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*2.6))continue;const k=.8+rnd()*.35;l.push([q.x,q.y-.5,q.z,g,rnd()*TAU,0,rnd(),0,1,k,k*.95])}prop(b,l,K.fungus+150,K.queen+200,0)}
+  const l=[];for(let i=0;i<3000&&l.length<120;i++){const s=K.nursery+50+rnd()*(K.t2-K.nursery-25),a=-Math.PI/2+(rnd()-.5)*2.5,g=1.1+3.6*rnd()**2.2,q=floor(s,a);if(road(q,4.4*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*2.6))continue;const k=.8+rnd()*.35;l.push([q.x,q.y-.5,q.z,g,rnd()*TAU,0,rnd(),0,1,k,k*.95])}prop(b,l,K.t1+120,K.t2+500,0)}
  // the queen lies straight ahead of you, facing you, where the road bends away to the right. Her enormous body pumps slowly
- const qo=still(K.queen+270),qe=V(qo.t.x,0,qo.t.z).normalize(),ql=V().crossVectors(Y9,qe),at9=(a,x=0,y=0)=>qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,66+a*.10+x).setY(qo.p.y+20+y),qR=a=>62*Math.pow(Math.sin(Math.PI*clamp((a-52)/250*.93+.05,0,1)),.45);K.qa=at9(60,0,60);
- {const b=shape(),n=110,P=[],Rr=[],bar=w=>ss(.13,.07,Math.abs((w*9+.35)%1-.5));for(let i=0;i<=n;i++){const w=(i/n)**1.35,a=mix(38,302,w);P.push(at9(a,0,6*Math.sin(w*3)-15*(1-ss(0,.4,w))).toArray());Rr.push(Math.max(.5,qR(Math.max(56,a))*(1-.035*bar(w))*Math.sqrt(1-(1-Math.min(1,w/.11))**2)))}
+ const at9=(a,x=0,y=0)=>qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,66+a*.10+x).setY(qo.p.y+42+y),qR=a=>62*Math.pow(Math.sin(Math.PI*clamp((a-52)/250*.93+.05,0,1)),.45);K.qa=at9(60,0,60);
+ {const b=shape(),n=150,P=[],Rr=[],ay=w=>6*Math.sin(w*3)-15*(1-ss(0,.4,w))-20*ss(.55,1,w),ar=(a,w)=>qR(Math.max(56,a))*Math.sqrt(1-(1-Math.min(1,w/.11))**2)*Math.sqrt(Math.max(0,1-Math.max(0,(w-.86)/.14)**2)),bar=w=>ss(.13,.07,Math.abs((w*9+.35)%1-.5));for(let i=0;i<=n;i++){const w=(i/n)**1.35,a=mix(38,302,w);P.push(at9(a,0,ay(w)).toArray());Rr.push(Math.max(i==n?.01:.5,ar(a,w)*(1-.035*bar(w))))}
   // her swollen body: pale skin stretched tight, with the old dark plates as narrow bars across her back
   b.tube(P,Rr,44,(w,a)=>{const top=ss(.10,.42,Math.sin(a)),k=bar(w)*top,v=.92+.08*Math.sin(a*9+w*40);return[...mixc([.84*v,.60*v,.36*v],[.12,.035,.012],k),.09*(1-k),w*.99]});
   // head, chest and legs: the same animal as her workers, only far bigger. On the side of the road she keeps her legs close
@@ -1052,30 +1117,34 @@ function raiseMound(Z,{prop,land,yb,AX}){const K=VOL,TAU=6.28318,Y9=V(0,1,0),any
   // qnQ: how far she lunges, rears up, lifts her head and turns it. qnS: how hard she screams, how wide her jaws are. aL: the place on her body, aK: which part (legs, jaws -1, feelers -2), where that leg starts and how far down the leg
   Z(add(qg,mat(`attribute vec3 aC,aL,aK;attribute vec2 aX;varying vec3 P,n,al;varying float gl;uniform float uTime;uniform vec4 qnQ;uniform vec2 qnS;uniform vec3 qnO,qnE,qnF;
 void turn(inout vec3 l,inout vec3 m,float a,float y,float z){float c=cos(a),s=sin(a);l.yz=vec2(y+(l.y-y)*c+(l.z-z)*s,z+(l.z-z)*c-(l.y-y)*s);m.yz=vec2(m.y*c+m.z*s,m.z*c-m.y*s);}
-void main(){n=normal;al=aC;gl=aX.x;float w=aX.y,t=uTime;if(w<.999){float br=1.+1.1*qnS.x;P=position+normal*((3.6*sin(t*2.1-w*15.)+1.6*sin(t*3.7-w*27.))*br+2.*sin(t*1.3));}
+void main(){n=normal;al=aC;gl=aX.x;float w=aX.y,t=uTime;if(w<.999){float br=1.+1.1*qnS.x;P=position+normal*smoothstep(.985,.90,w)*((3.6*sin(t*2.1-w*15.)+1.6*sin(t*3.7-w*27.))*br+2.*sin(t*1.3));}
  else{vec3 l=aL,m=vec3(dot(n,qnF),n.y,-dot(n,qnE));float id=aK.x,z0=aK.y,hw=aK.z,e=sign(l.x),leg=step(.5,id),hd=(1.-leg)*smoothstep(.42,.56,l.z),k=leg>.5?(z0>.3?1.:z0>0.?1.-hw:.5*(1.-hw)):smoothstep(-.34,-.06,l.z);
   if(id<-.5&&id>-1.5){float a=e*(qnS.y*.75+.05*sin(t*2.6)),c=cos(a),s=sin(a),x=l.x-.17*e,z=l.z-.98;l.x=.17*e+c*x+s*z;l.z=.98+c*z-s*x;m.xz=vec2(c*m.x+s*m.z,c*m.z-s*m.x);}
   if(id<-1.5){float f=max(abs(l.x)-.2,0.);l.y+=f*(.42*sin(t*2.3+e*1.1)+.5*qnS.x*sin(t*17.+e));l.z+=f*.45*sin(t*1.7+e*2.);l.x+=f*.25*sin(t*1.9+e*.7);}
   if(hd>0.){float a=qnQ.w*hd,c=cos(a),s=sin(a),z=l.z-.48,x=l.x;l.x=c*x+s*z;l.z=.48+c*z-s*x;float q=m.x;m.x=c*q+s*m.z;m.z=c*m.z-s*q;turn(l,m,qnQ.z*hd,.66,.48);l.x+=qnS.x*.016*hd*sin(t*53.);l.y+=qnS.x*.012*hd*sin(t*67.);}
   if(leg>.5){float st=pow(max(sin(t*.8+z0*9.+id*2.6),0.),10.);l.y+=hw*st*.16;l.z+=hw*st*.08;if(z0>.3)turn(l,m,hw*qnQ.y*(.30+.26*sin(t*8.+id*2.4)),.52,.42);}
   turn(l,m,(qnQ.y*.36-qnQ.x*.05+.018*sin(t*1.7))*k,.55,-.32);l.z+=qnQ.x*.42*k;l.y+=(.012*sin(t*2.1)-qnQ.x*.08)*k;
-  float a=54.-(l.z+.34)*54.;P=qnO+qnE*a+qnF*(66.+a*.1+l.x*54.)+vec3(0.,l.y*54.-26.,0.);n=qnF*m.x-qnE*m.z+vec3(0.,m.y,0.);}
- gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P,n,al;varying float gl;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float g=vn(P.xz*.22+P.y*.2)*.6+vn(P.zy*.9)*.4;vec3 a=al*(.72+.45*g),c=lit(a,m,P,v,t)*1.2+a*gl*vec3(1.,.8,.6)+a*vec3(1.5,1.,.6)*pow(max(m.y*.5+.5,0.),2.)*1.1;c+=vec3(1.,.66,.36)*(pow(max(dot(reflect(v,m),normalize(vec3(.2,1.,.1))),0.),24.)*.5+pow(1.-max(dot(-v,m),0.),3.)*.35);gl_FragColor=vec4(fog(c,v,t),0.);}`,{uniforms:qu9})),K.nursery+200,K.shaft+60);
+  float a=54.-(l.z+.34)*54.;P=qnO+qnE*a+qnF*(66.+a*.1+l.x*54.)+vec3(0.,l.y*54.-4.,0.);n=qnF*m.x-qnE*m.z+vec3(0.,m.y,0.);}
+ gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P,n,al;varying float gl;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float g=vn(P.xz*.22+P.y*.2)*.6+vn(P.zy*.9)*.4;vec3 a=al*(.72+.45*g),c=lit(a,m,P,v,t)*1.2+a*gl*vec3(1.,.8,.6)+a*vec3(1.5,1.,.6)*pow(max(m.y*.5+.5,0.),2.)*1.1;c+=vec3(1.,.66,.36)*(pow(max(dot(reflect(v,m),normalize(vec3(.2,1.,.1))),0.),24.)*.5+pow(1.-max(dot(-v,m),0.),3.)*.35);gl_FragColor=vec4(fog(c,v,t),0.);}`,{uniforms:qu9})),K.queen-600,K.shaft+60);
   // where her jaws are right now: the same turns as in the drawing
-  const W=K.qn={u:qu9,ql,qe,run:0,jaw:()=>{const{x:lu,y:re,z:ti,w:tu}=qu9.qnQ.value,T=(y,z,a,p,q)=>[p+(y-p)*Math.cos(a)+(z-q)*Math.sin(a),q+(z-q)*Math.cos(a)-(y-p)*Math.sin(a)];let x=Math.sin(tu)*.84,[y,z]=T(.60,.48+Math.cos(tu)*.84,ti,.66,.48);[y,z]=T(y,z,re*.36-lu*.05,.55,-.32);z+=lu*.42;y-=lu*.08;const a=54-(z+.34)*54;return qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,66+a*.1+x*54).add(V(0,y*54-26,0))}};
+  const W=K.qn={u:qu9,ql,qe,run:0,jaw:()=>{const{x:lu,y:re,z:ti,w:tu}=qu9.qnQ.value,T=(y,z,a,p,q)=>[p+(y-p)*Math.cos(a)+(z-q)*Math.sin(a),q+(z-q)*Math.cos(a)-(y-p)*Math.sin(a)];let x=Math.sin(tu)*.84,[y,z]=T(.60,.48+Math.cos(tu)*.84,ti,.66,.48);[y,z]=T(y,z,re*.36-lu*.05,.55,-.32);z+=lu*.42;y-=lu*.08;const a=54-(z+.34)*54;return qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,66+a*.1+x*54).add(V(0,y*54-4,0))}};
   // where the ant broke in: a heap of fresh earth with a dark hole in it, just beside her
-  const gy=(a,l)=>{let b=null;for(let i=0;i<=60;i++){const q=wall(K.queen+270+a,-Math.PI*i/60,.97),d=Math.abs((q.x-qo.p.x)*ql.x+(q.z-qo.p.z)*ql.z-l);if(!b||d<b.d)b={d,y:q.y}}return b.y},HA=-62,HL=118,fy=gy(HA,HL),HH=qo.p.y+3-fy,hp=(a,l)=>{const r=Math.hypot((a-HA)/52,(l-HL)/74);return fy+HH*(r<1?Math.pow(Math.cos(r*1.5708),.8):0)},at8=(a,l)=>qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,l);
+  const HA=-62,HL=118,fy=hf(qo.p.x+qe.x*HA+ql.x*HL,qo.p.z+qe.z*HA+ql.z*HL),HH=qo.p.y+25-fy,hp=(a,l)=>{const r=Math.hypot((a-HA)/52,(l-HL)/74);return fy+HH*(r<1?Math.pow(Math.cos(r*1.5708),.8):0)},at8=(a,l)=>qo.p.clone().addScaledVector(qe,a).addScaledVector(ql,l);
   {const d=shape(),n=30,m=48;for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){const r=i/n*1.02,t=j%m/m*TAU,u=1+.07*Math.sin(t*5)+.05*Math.sin(t*11+i*.6),a=HA+Math.cos(t)*52*r*u,l=HL+Math.sin(t)*74*r*u,p=at8(a,l),k=.75+.25*Math.sin(i*2.1+t*9)*Math.sin(t*17-i);d.v(p.x,hp(HA+Math.cos(t)*52*r,HL+Math.sin(t)*74*r)+1.6*Math.sin(t*13+i*1.7)-(i==n?8:0),p.z,[.24*k,.115*k,.050*k,.03,0]);if(i&&j){const q=i*(m+1)+j;d.ix.push(q-m-2,q-1,q-m-1,q-m-1,q-1,q)}}
    const c=at8(HA-6,HL+22).setY(hp(HA-6,HL+22));d.ball(c.x,c.y-1,c.z,15,7,15,8,()=>[.006,.003,.002,0,0]);for(let i=0;i<26;i++){const t=i*2.4,r=15+(i%5)*3.2,p=at8(HA-6+Math.cos(t)*r,HL+22+Math.sin(t)*r),g=2.2+(i*.618%1)*3.4;p.y=hp(HA-6+Math.cos(t)*r,HL+22+Math.sin(t)*r);d.ball(p.x,p.y,p.z,g,g*.8,g*1.1,3,(x,y,z)=>{const k=.8+.25*y;return[.30*k,.145*k,.062*k,.03,0]})}
-   prop(d,[[0,0,0,1,0,0,0,0,1,1,1]],K.nursery+200,K.shaft+60,0)}
-  W.path=w=>{const a=mix(HA-6,HA-3,w),l=mix(HL+20,64,w);return at8(a,l).setY(Math.max(hp(a,l),qo.p.y-14)-8*(1-ss(0,.14,w)))};
-  // the hill of earth she lies on
-  const d=shape(),q=at9(150,0,-92);d.ball(0,0,0,1,1,1,20,(x,y,z)=>{const k=.8+.2*Math.sin(x*17+z*13);return[.17*k,.075*k,.034*k,0,0]});for(let i=0;i<d.p.length;i+=3){const[x,y,z]=[d.p[i],d.p[i+1],d.p[i+2]],k=1+.07*Math.sin(x*9+z*7);d.p[i]=q.x+(qe.x*x*215+ql.x*z*92)*k;d.p[i+1]=q.y+y*50*k;d.p[i+2]=q.z+(qe.z*x*215+ql.z*z*92)*k}prop(d,[[0,0,0,1,0,0,0,0,1,1,1]],K.nursery+200,K.shaft+60,0)}
+   prop(d,[[0,0,0,1,0,0,0,0,1,1,1]],K.queen-600,K.shaft+60,0)}
+  W.path=w=>{const a=mix(HA-6,HA-3,w),l=mix(HL+20,64,w);return at8(a,l).setY(Math.max(hp(a,l),qo.p.y+8)-8*(1-ss(0,.14,w)))};
+  // the nest of earth she lies in: flat under her feet, and pressed up against her body on all sides
+  const d=shape(),na=130,nl=84,top9=(a,l)=>{const w=clamp((a-38)/264,0,1),r=ar(a,w),cy=42+ay(w),k=ss(52,92,a),half=mix(86,Math.max(16,r*.84),k),top=mix(-4,cy-.60*r,k),out=Math.hypot(Math.max(0,Math.abs(l)-half),Math.max(0,-26-a,a-294)),n=Math.sin(a*.09+l*.05)*Math.sin(l*.11-a*.03);return[top,ss(0,mix(38,62,k)*(1+.10*n),out),n]};
+  for(let i=0;i<=na;i++)for(let j=0;j<=nl;j++){const a=mix(-84,368,i/na),l=mix(-150,150,j/nl),p=at9(a,l),fl=hf(p.x,p.z)-qo.p.y,[top,e,n]=top9(a,l),k=.8+.2*Math.sin(a*.21+l*.13)+.12*n;d.v(p.x,qo.p.y+mix(top,Math.min(fl-3,top),e)+1.2*n*(1-e)*ss(60,100,a),p.z,[.20*k,.088*k,.040*k,.02,0]);if(i&&j){const q=i*(nl+1)+j;d.ix.push(q-nl-2,q-1,q-nl-1,q-nl-1,q-1,q)}}
+  prop(d,[[0,0,0,1,0,0,0,0,1,1,1]],K.queen-600,K.shaft+60,0)}
  // her eggs, in heaps all around her
  {const b=shape();for(let i=0;i<17;i++){const a=i*2.4,d=.75*Math.sqrt(i);b.ball(Math.cos(a)*d*1.25,.9+(i<6?1.25:0)+.2*Math.sin(i),Math.sin(a)*d*1.25,.8,.8,1.3,4,(x,y,z)=>[.86,.70+.08*y,.46+.10*y,.22+.14*y,0])}
-  const l=[];for(let i=0;i<4000&&l.length<230;i++){const s=K.queen+20+rnd()*560,a=-Math.PI/2+(rnd()-.5)*2.6,g=1.9+rnd()*2.6,q=floor(s,a),da=(q.x-qo.p.x)*qe.x+(q.z-qo.p.z)*qe.z,dl=Math.abs((q.x-qo.p.x)*ql.x+(q.z-qo.p.z)*ql.z-66-da*.10);if(da>-75&&da<330&&dl<78)continue;if(road(q,4*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*2.3))continue;l.push([q.x,q.y-.3,q.z,g,rnd()*TAU,0,rnd(),0,1,1,1])}prop(b,l.filter(e=>{const x=e[0]-qo.p.x,z=e[2]-qo.p.z,a=x*qe.x+z*qe.z,q=x*ql.x+z*ql.z;return Math.hypot((a+62)/66,(q-118)/90)>1}),K.nursery+200,K.shaft+60,0)}
+  const l=[],YG=K.young=[],inQ=(q,r)=>{const da=(q.x-qo.p.x)*qe.x+(q.z-qo.p.z)*qe.z,dl=(q.x-qo.p.x)*ql.x+(q.z-qo.p.z)*ql.z;return da>-80-r&&da<352+r&&Math.abs(dl-66-da*.10)<104+r||Math.hypot((da+62)/(66+r),(dl-118)/(90+r))<1};
+  for(let s=sIn+70,i=0;s<sOut-60;s+=52,i++){const f=still(s),e=i%3==2?1:-1,q=f.p.clone().addScaledVector(V(f.r.x,0,f.r.z).normalize(),e*(f.w+30+6*Math.sin(i*2.3)));q.y=hf(q.x,q.z);if(Hr(q)<HR-40&&!inQ(q,14)&&!road(q,8)&&!YG.some(p=>p.distanceTo(q)<50))YG.push(q)}
+  for(let i=0;i<9000&&l.length<170;i++){const a=rnd()*TAU,r=(HR-26)*Math.sqrt(rnd()),x=Ch.x+Math.cos(a)*r,z=Ch.z+Math.sin(a)*r,g=1.9+rnd()*2.6,q=V(x,hf(x,z),z);if(vnoise(x*.021+3,z*.021)<.47||inQ(q,6)||YG.some(p=>p.distanceTo(q)<33+3*g)||road(q,4*g)||l.some(e=>Math.hypot(e[0]-q.x,e[2]-q.z)<(e[3]+g)*2.3))continue;l.push([q.x,q.y-.3,q.z,g,rnd()*TAU,0,rnd(),0,1,1,1])}prop(b,l,K.queen-600,K.shaft+60,0)}
  // ---- termites and ants. Every group belongs to its own stretch, so only what is near gets drawn
- const G={worker:insect('worker'),soldier:insect('soldier'),ant:insect('ant')},crowd=(kind,list,a,b,out)=>{if(!list.length)return;const g0=G[kind].geo(),g=new THREE.InstancedBufferGeometry();g.index=g0.index;for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);[['iA',4],['iB',4],['iC',4],['iD',2]].forEach(([k,n],j)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(q=>q[j])),n)));g.instanceCount=list.length;Z(add(g,mat(BUGV,BUGF,{uniforms:{age:{value:0}}})),a,b,out).bug=true};
+ const G={worker:insect('worker'),soldier:insect('soldier'),ant:insect('ant'),baby:insect('baby')},crowd=(kind,list,a,b,out)=>{if(!list.length)return;const g0=G[kind].geo(),g=new THREE.InstancedBufferGeometry();g.index=g0.index;for(const k in g0.attributes)g.setAttribute(k,g0.attributes[k]);[['iA',4],['iB',4],['iC',4],['iD',2]].forEach(([k,n],j)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(q=>q[j])),n)));g.instanceCount=list.length;Z(add(g,mat(BUGV,BUGF,{uniforms:{age:{value:0}}})),a,b,out).bug=true};
  const bug=(A,B,u,g,v,mode=0)=>[[A.x,A.y,A.z,g],[B.x-A.x,B.y-A.y,B.z-A.z,v],[u.x,u.y,u.z,rnd()],[mode,.75+rnd()*.5]],inward=(s,a)=>{const M=mid(s);return M.r.multiplyScalar(-Math.cos(a)/M.w).addScaledVector(M.u,-Math.sin(a)/M.h).normalize()};
  // two that hold on to each other, on the wall
  const duel=(W,A,s,a,g)=>{const p=wall(s,a,.985),q=wall(s+5,a,.985),d=q.clone().sub(p).normalize(),u=inward(s,a),c=d.clone().applyAxisAngle(u,rnd()*TAU),e=g*2.05;W.push(bug(p.clone().addScaledVector(c,-e),p.clone().addScaledVector(c,-e+3),u,g,1,1));A.push(bug(p.clone().addScaledVector(c,e),p.clone().addScaledVector(c,e-3),u,g*.95,1,1));return[p,u]};
@@ -1087,21 +1156,25 @@ void main(){n=normal;al=aC;gl=aX.x;float w=aX.y,t=uTime;if(w<.999){float br=1.+1
  // a burrow: a dark hole with a rim of loose earth. on(a,b,y) gives the point a along and b across, y above the wall
  const burrow9=(h,on,r)=>{const w=(a,k,y)=>on(Math.cos(a)*r*k*1.25,Math.sin(a)*r*k,y).toArray(),k0=h.p.length/3;h.v(...w(0,0,1),[.004,.002,.001,0,0]);for(const[k,c]of[[.55,[.005,.002,.001,0,0]],[1,[.012,.006,.003,0,0]]])for(let i=0;i<24;i++)h.v(...w(i/24*TAU,k,1),c);for(let i=0;i<24;i++){const j=(i+1)%24,a=k0+1+i,b=k0+1+j;h.ix.push(k0,a,b,a,a+24,b,b,a+24,b+24)}
   h.tube(Array.from({length:33},(_,i)=>w(i%32/32*TAU,1.06,.5)),Array.from({length:33},(_,i)=>r*(.20+.07*Math.sin(i%32*2.4)+.04*Math.sin(i%32*5.1))),8,(w,a)=>{const k=.8+.25*Math.sin(w*60+a*3);return[.25*k,.125*k,.056*k,.06,0]})};
+ {const A=[],B=[];K.young.forEach((p,k)=>{const at=(a,r)=>{const x=p.x+Math.cos(a)*r,z=p.z+Math.sin(a)*r;return V(x,hf(x,z)+.3,z)};B.push(bug(at(k,2),at(k+3.14,3),Y9,8,1,2));for(let i=0;i<6;i++){const a=i/6*TAU+k*.7,q=bug(at(a,19),at(a+.4*Math.sin(i*7+k),9),Y9,3.2+.7*(i*.618%1),1,2);q[3][1]=1.02;A.push(q)}});crowd('baby',A,K.queen-600,K.shaft);crowd('worker',B,K.queen-600,K.shaft)}
  // in the tunnels it is still calm: two lines of termites on their way up to the fight
- {const l=[],n9=46,o=[[0,-900,0,5],[0,0,1,0],[0,1,0,.4],[-1,1]];for(let k=0;k<2;k++){const T=walk9(s=>Math.PI*(k?.80:.18)+.15*Math.sin(s*.011+k*2)*(1-(k?bump(s,K.queen+350,K.queen+640):0))+(k?.36*bump(s,K.queen+350,K.queen+640):0),K.down+90,K.shaft-112,6,5.4),len=(T.length-1)*6;for(let i=0,x=9*k;x<len;i++,x+=22+13*(i*.618%1))l.push({T,len,o:x,s0:K.down+90,g:4.6+1.2*(i*.381%1),z:(i*.755%1)<.35?1:0})}
+ {const l=[],n9=300,o=[[0,-900,0,5],[0,0,1,0],[0,1,0,.4],[-1,1]];for(let k=0;k<2;k++){const st=6,an=s=>Math.PI*(k?mix(.80,.44,ss(sIn-230,sIn-60,s)*(1-ss(sOut+60,sOut+170,s))):.18)+.15*Math.sin(s*.011+k*2)*(1-ss(sIn-230,sIn-60,s)*(1-ss(sOut+60,sOut+170,s)))+roll9(s),mk=(a,b)=>walk9(an,a,b,st,5.4).map((q,i)=>[...q,a+i*st]),inH=q=>{const y=q[0].y-qo.p.y;return Hr(q[0])<HRy(y)*HN(Hth(q[0]),Hh(y))+3},A=mk(K.down+90,sIn+90),B=mk(sOut-90,K.shaft-(k?215:112));
+   const ia=A.findIndex(q=>q[2]>sIn-140&&inH(q)),ib=B.length-[...B].reverse().findIndex(q=>q[2]<sOut+140&&inH(q)),a=A.slice(0,ia),b=B.slice(ib),e0=a.at(-1)[0],e1=b[0][0];let t0=Hth(e0),t1=Hth(e1);while(t1<t0)t1+=TAU;
+   const h0=Hh(e0.y-qo.p.y),h1=Hh(e1.y-qo.p.y),n=Math.ceil(Math.abs(t1-t0)*HR/st),W=[];for(let i=1;i<n;i++){const w=i/n,t=mix(t0,t1,w),h=mix(mix(h0,h1,w),k?.20:.13,ss(0,16,i)*(1-ss(n-16,n,i))),u=HU(t,h);W.push([HP(t,h).addScaledVector(u,1.3),u,mix(a.at(-1)[2],b[0][2],w)])}
+   const T=[...a,...W,...b];K.hall[2]=Math.min(K.hall[2]||1e9,a.length*6-240);K.hall[3]=Math.max(K.hall[3]||0,(a.length+W.length)*6+240);const m=[a.length,a.length+W.length];T.forEach((q,i)=>{const c=Math.max(...m.map(z=>1-Math.abs(i-z)/5));if(c>0){const u=V();for(let j=-4;j<=4;j++)u.add(T[clamp(i+j,0,T.length-1)][1]);q[3]=u.normalize();q[4]=c}});T.forEach(q=>{if(q[3]){q[0].addScaledVector(q[3],4.5*q[4]);q[1]=q[3]}});const len=(T.length-1)*6;for(let i=0,x=9*k;x<len;i++,x+=22+13*(i*.618%1))l.push({T,len,o:x,g:4.6+1.2*(i*.381%1),z:(i*.755%1)<.35?1:0})}
   crowd('worker',Array(n9).fill(o),K.down-530,K.shaft);const a=made.at(-1);crowd('soldier',Array(n9).fill(o),K.down-530,K.shaft);K.lines={l,n9,m:[a,made.at(-1)]};seed=4065456933}
  // the queen's servants
- {const l=[];for(let i=0;i<16;i++){const a=75+rnd()*170,g=Math.PI*(.25+.5*rnd()),f=x=>at9(x,Math.cos(g)*qR(x),Math.sin(g)*qR(x)*.98),p=f(a),q=f(a+30);l.push(bug(p,q,at9(a,Math.cos(g),Math.sin(g)).sub(at9(a)).normalize(),4+rnd(),6))}crowd('worker',l,K.nursery+200,K.shaft)}
+ {const l=[];for(let i=0;i<16;i++){const a=75+rnd()*170,g=Math.PI*(.25+.5*rnd()),f=x=>at9(x,Math.cos(g)*qR(x),Math.sin(g)*qR(x)*.98),p=f(a),q=f(a+30);l.push(bug(p,q,at9(a,Math.cos(g),Math.sin(g)).sub(at9(a)).normalize(),4+rnd(),6))}crowd('worker',l,K.queen-600,K.shaft)}
  // the ant that got in, and the soldiers around her that answer her call. Both get their place every frame
- {const W=K.qn,o=(g,p,c=2.3)=>[[0,-900,0,g],[0,0,1,0],[0,1,0,p],[-1,c]];crowd('ant',[o(15,.3,.14)],K.nursery+200,K.shaft);W.ant=made.at(-1);const n=16;crowd('soldier',Array.from({length:n},(_,i)=>o(15+(i*.618%1)*1.6,i*.37%1)),K.queen-200,K.shaft+60);W.sol=made.at(-1);
+ {const W=K.qn,o=(g,p,c=2.3)=>[[0,-900,0,g],[0,0,1,0],[0,1,0,p],[-1,c]];crowd('ant',[o(15,.3,.14)],K.queen-600,K.shaft);W.ant=made.at(-1);const n=12;crowd('soldier',Array.from({length:n},(_,i)=>o(15+(i*.618%1)*1.6,i*.37%1)),K.queen-600,K.shaft+60);W.sol=made.at(-1);
   // they run into a burrow in the wall of her own chamber, well before it narrows
-  const sH=K.queen+492,tH=Math.PI*.745;W.l=Array.from({length:n},(_,i)=>{const t0=Math.PI*[.80,.68,.86,.74][i%4],s0=K.queen+303+i*7,T=walk9(s=>mix(t0,tH,ss(s0+20,sH-14,s)),s0,sH,6,16);return{T,g:15+(i*.618%1)*1.6,v:.9+(i*.37%1)*.2,w:i*.05}});
-  {const h=shape(),R0=mid(sH).w;burrow9(h,(a,b,y)=>skin9(sH+a,tH+b/R0).addScaledVector(inward(sH+a,tH+b/R0),y),25);prop(h,[[0,0,0,1,0,0,0,0,1,1,1]],K.queen-200,K.shaft+60,0)}}
+  const tH=1.86,hH=.45,at=(t,h,g)=>{const u=HU(t,h);return[HP(t,h).addScaledVector(u,g*.2+.4),u]};W.l=Array.from({length:n},(_,i)=>{const g=15+(i*.618%1)*1.6,t0=1.08+(i%4)*.165+(i>>2)*.075+.05*Math.sin(i*4.7),h0=[.37,.51,.65][i>>2]+.035*Math.sin(i*2.9),m=Math.ceil((tH-t0)*HR/6),T=Array.from({length:m+1},(_,j)=>{const w=j/m;return at(mix(t0,tH,w),mix(h0,hH,ss(.25,.96,w)),g)});return{T,g,v:.9+(i*.37%1)*.2,w:i*.05}});
+  {const h=shape();burrow9(h,(a,b,y)=>HP(tH+a/HR,hH+b/330).addScaledVector(HU(tH+a/HR,hH+b/330),y),25);prop(h,[[0,0,0,1,0,0,0,0,1,1,1]],K.queen-600,K.shaft+60,0)}}
  // the shaft: everybody hurries up along the wall, to the fight outside
  K.br3=[];{const W=[],S9=[],open=p=>[[DES.pin.value,DES.pd.value],[DES.pout.value,DES.po.value]].some(([o,d])=>{const q=p.clone().sub(o),a=q.dot(d);return Math.abs(a)<200&&q.addScaledVector(d,-a).length()<56}),pt=(a,y,k=2.5)=>V(AX.x+Math.cos(a)*(in9(y)-k),y,AX.z+Math.sin(a)*(in9(y)-k)),up9=a=>V(-Math.cos(a),0,-Math.sin(a));
   // a stream of termites follows the track up along the wall, out through the exit, and joins the line outside
   // look from the road to the side until you meet earth: that is where they walk, so they can never be behind a wall
-  const inS=p=>{const x=p.x-AX.x,z=p.z-AX.z,a=Math.atan2(z,x);return p.y<hi&&Math.hypot(x,z)<in9(p.y)*(1+.035*Math.sin(a*7+p.y*.03)+.02*Math.sin(a*17-p.y*.05))},
+  const inS=p=>{const x=p.x-AX.x,z=p.z-AX.z,a=Math.atan2(z,x);return p.y<hi&&Math.hypot(x,z)<in9(p.y)*(1+.035*Math.sin((a+SP9)*7+p.y*.03)+.02*Math.sin((a+SP9)*17-p.y*.05))},
    inT=(M,p)=>{const q=p.clone().sub(M.c),x=q.dot(M.r)/M.w,y=q.dot(M.u)/M.h,a=Math.atan2(y,x);return Math.hypot(x,y)<1+.05*Math.sin(a*5+M.s*.021)+.035*Math.sin(a*11-M.s*.047)},
    g9=still(K.gate),gd=V(g9.t.x,0,g9.t.z).normalize(),gr=V().crossVectors(gd,Y9),
    smooth=(d,r,f)=>d.map((_,i)=>{let v=f?0:1e9,c=0;for(let j=-r;j<=r;j++){const q=d[clamp(i+j,0,d.length-1)];if(f){v+=q;c++}else v=Math.min(v,q)}return f?v/c:v}),
@@ -1114,24 +1187,58 @@ void main(){n=normal;al=aC;gl=aX.x;float w=aX.y,t=uTime;if(w<.999){float br=1.+1
     let left=st;for(let k=1;k<L9.length;k++){const[a,ua]=L9[k-1],[b,ub]=L9[k],w=a.distanceTo(b);let x=left;for(;x<=w;x+=st){P.push(a.clone().lerp(b,x/w));U.push(ua.clone().lerp(ub,x/w).normalize())}left=x-w}
     return[P,U.map((_,i)=>{const v=V();for(let j=-3;j<=3;j++)v.add(U[clamp(i+j,0,U.length-1)]);return v.normalize()})]};
   {const st=5,D0=lane(0),raw=[[0,60,40],[1,68,60],[2,76,80],[3,84,100]].map(q=>lane(...q,D0)),n=Math.min(...raw.map(r=>r[0].length)),x0=0,x1=(n-1)*st,lanes=raw.map(([P,U])=>{const T=new Float32Array(n*6);for(let i=0;i<n;i++)T.set([P[i].x,P[i].y,P[i].z,U[i].x,U[i].y,U[i].z],i*6);return T}),l=[];
-   {const A=[],B=[];K.spit=[];const h=shape();for(const x of[250,520,790]){const k9=(x-694)/100,c=V(Math.cos((60-39*k9)/57.3),0,Math.sin((60-39*k9)/57.3)).multiplyScalar(172).add(V(AX.x,-45+44*k9,AX.z)),R9=(a,y)=>in9(y)*(1+.035*Math.sin(a*7+y*.03)+.02*Math.sin(a*17-y*.05)),W9=(a,y)=>V(AX.x+Math.cos(a)*R9(a,y),y,AX.z+Math.sin(a)*R9(a,y)),a0=Math.atan2(c.z-AX.z,c.x-AX.x),N9=(a,y)=>{const n=W9(a+.05,y).sub(W9(a-.05,y)).cross(W9(a,y+8).sub(W9(a,y-8))).normalize();return n.dot(V(AX.x-W9(a,y).x,0,AX.z-W9(a,y).z))<0?n.negate():n},
+   {const A=[],B=[];K.spit=[];const h=shape();for(const x of[250,520,790,655]){const e9=still(K.shaft+x).p,h9=Math.atan2(e9.z-AX.z,e9.x-AX.x)-1.7244,c=V(Math.cos(h9),0,Math.sin(h9)).multiplyScalar(172).add(V(AX.x,e9.y+24.8,AX.z)),R9=(a,y)=>in9(y)*(1+.035*Math.sin((a+SP9)*7+y*.03)+.02*Math.sin((a+SP9)*17-y*.05)),W9=(a,y)=>V(AX.x+Math.cos(a)*R9(a,y),y,AX.z+Math.sin(a)*R9(a,y)),a0=Math.atan2(c.z-AX.z,c.x-AX.x),N9=(a,y)=>{const n=W9(a+.05,y).sub(W9(a-.05,y)).cross(W9(a,y+8).sub(W9(a,y-8))).normalize();return n.dot(V(AX.x-W9(a,y).x,0,AX.z-W9(a,y).z))<0?n.negate():n},
       u=N9(a0,c.y),t=V(0,1,0).cross(u).normalize(),q=V().crossVectors(u,t).normalize(),ay=(a,b)=>{const p=W9(a0,c.y).addScaledVector(t,a).addScaledVector(q,b);return[Math.atan2(p.z-AX.z,p.x-AX.x),p.y]},on=(a,b,y=0)=>{const k=ay(a,b);return W9(...k).addScaledVector(N9(...k),y)},
       put=(L,a,b,w,g,c9,m,ph=(x*.01+L.length*.37)%1)=>{const v=N9(...ay(a,b)),d=t.clone().multiplyScalar(Math.cos(w)).addScaledVector(q,Math.sin(w));d.addScaledVector(v,-d.dot(v)).normalize();const p=on(a,b),e=V().crossVectors(v,d);let up=0;for(let j=0;j<8;j++){const z=p.clone().addScaledVector(d,Math.cos(j*.785)*g*1.6).addScaledVector(e,Math.sin(j*.785)*g*1.5);up=Math.max(up,W9(Math.atan2(z.z-AX.z,z.x-AX.x),z.y).sub(z).dot(v))}p.addScaledVector(v,m==4?g*.92:up*.25);L.push([[p.x,p.y,p.z,g],[d.x*3,d.y*3,d.z*3,99],m==4?[-v.x,-v.y,-v.z,ph]:[v.x,v.y,v.z,ph],[m,c9]])};
+     // between two fights an ant stands on its own. In the last lap it isn't alone
+     if(x==655){put(B,68,2,.35,17,.13,2);K.sp={on,n:(a,b)=>N9(...ay(a,b)),t};continue}
      // three pairs that hold on to each other, and one more ant that comes out of the hole
      [[-66,-12,.5],[0,28,-.6],[64,-8,.2]].forEach(([a,b,w],i)=>{const ph=(x*.0013+i*.31)%1,e=34,C=Math.cos(w)*e,Q=Math.sin(w)*e;put(A,a-C,b-Q,w,18.5,2.6,1,ph);put(B,a+C,b+Q,w+Math.PI,17.5,.13,1,ph)});put(B,2,-32,2.75,15,.13,2);put(B,-40,42,.9,15,.13,4);put(A,-22,-58,2.2,14,1.7,4);put(B,88,34,-1.2,15,.13,4);
      for(const[a,b,c,d]of[[-88,18,2,-30],[56,38,84,-15],[-30,44,30,20]])K.spit.push([K.shaft+x,on(a,b,9),on(c,d,5),u]);
      burrow9(h,(a,b,y)=>on(32+a,-46+b,y),16)}
-    crowd('soldier',A,K.shaft-60,K.gate);crowd('ant',B,K.shaft-60,K.gate);prop(h,[[0,0,0,1,0,0,0,0,1,1,1]],K.shaft-60,K.gate,0)}
+    crowd('soldier',A,K.shaft-620,K.gate);crowd('ant',B,K.shaft-620,K.gate);prop(h,[[0,0,0,1,0,0,0,0,1,1,1]],K.shaft-620,K.gate,0)}
    const per=Math.floor((x1-x0)/29);for(let k=0;k<4;k++)for(let i=0;i<per;i++)l.push({T:lanes[k],o:(i+k*.27)*(x1-x0)/per+(rnd()-.5)*9,g:7+rnd()*1.7});
-   K.flow={x0,len:x1-x0,st,n,l,d:0};crowd('soldier',l.filter((_,i)=>i%3).map(q=>bug(V(0,-900,0),V(0,-900,1),Y9,q.g,0,-1)),K.queen+330,K.gate+500);const a=made.at(-1);crowd('worker',l.filter((_,i)=>i%3==0).map(q=>bug(V(0,-900,0),V(0,-900,1),Y9,q.g,0,-1)),K.queen+330,K.gate+500);K.flow.m=[made.at(-1),a]}}
+   K.flow={x0,len:x1-x0,st,n,l,d:0,lanes:raw.map(([P])=>P.slice(0,n).filter(p=>p.clone().sub(still(K.gate).p).setY(0).dot(still(K.gate).t)>-10))};crowd('soldier',l.filter((_,i)=>i%3).map(q=>bug(V(0,-900,0),V(0,-900,1),Y9,q.g,0,-1)),K.shaft-620,K.gate+500);const a=made.at(-1);crowd('worker',l.filter((_,i)=>i%3==0).map(q=>bug(V(0,-900,0),V(0,-900,1),Y9,q.g,0,-1)),K.shaft-620,K.gate+500);K.flow.m=[made.at(-1),a]}}
  /* ---- the battlefield, straight ahead when you come out: first the backs of the termites, shoulder to shoulder, then the line where they fight, then the ants that keep coming */
- {const f=still(K.gate),d=V(f.t.x,0,f.t.z).normalize(),r=V().crossVectors(d,Y9),A=[],S9=[],at=(a,b)=>{const q=f.p.clone().addScaledVector(d,a).addScaledVector(r,b);q.y=land(q.x,q.z)-.2;return q},dark=q=>{q[3][1]=.30+rnd()*.12;return q},FA=285;
-  for(let k=0;k<2;k++)for(let i=0;i<9;i++){const b=(i-4+k*.5)*42+(rnd()-.5)*4,a=FA-84-k*48+(rnd()-.5)*5;S9.push(bug(at(a,b),at(a+(k?22:9),b),Y9,18+rnd()*3,k?9:4))}
-  for(let i=0;i<7;i++){const b=(i-3)*64+(rnd()-.5)*8,p=at(FA+(rnd()-.5)*12,b),c=d.clone().applyAxisAngle(Y9,(rnd()-.5)*.7),g=26+rnd()*5,e=g*2,q=x=>p.clone().addScaledVector(c,x);{const a=bug(q(-e),q(-e+3),Y9,g,1,1),b=dark(bug(q(e),q(e-3),Y9,g,1,1));b[2][3]=a[2][3];S9.push(a);A.push(b)}}
-  for(let k=0;k<5;k++)for(let i=0;i<9;i++){const b=(i-4+(k%2)*.5)*(48+k*4)+(rnd()-.5)*10,a=FA+100+k*56+(rnd()-.5)*12;if(a>395&&Math.abs(b)<62)continue;A.push(dark(bug(at(a,b),at(a-38,b*.97),Y9,17+rnd()*4,14+rnd()*4)))}
-  for(let i=0;i<7;i++){const b=(i-3)*52+(rnd()-.5)*14,p=at(FA+18,b),q=at(FA+60+rnd()*50,b+(rnd()-.5)*50);dark(bug(p,q,Y9,15+rnd()*3,1,3))} // (only keeps the random numbers after it the same)
+ {const used=[],seg=(a,b,c,d)=>{let m=1e9;for(let i=0;i<=8;i++)for(let j=0;j<=8;j++)m=Math.min(m,Math.hypot(a.x+(b.x-a.x)*i/8-c.x-(d.x-c.x)*j/8,a.z+(b.z-a.z)*i/8-c.z-(d.z-c.z)*j/8));return m},
+  // the ground an animal needs: from its tail at the start to its feelers at the end of its walk
+  own=q=>{const g=q[0][3],p=V(...q[0]),e=V(...q[1].slice(0,3)),n=e.clone().normalize(),go=q[3][0]==0?e.length():0;return[p.clone().addScaledVector(n,-1.7*g),p.clone().addScaledVector(n,go+1.5*g),g*.95]},fits=(q,pal)=>{const[a,b,w]=own(q);for(let s=K.gate+425;s<K.gate+1100;s+=14){const c=still(s);if([0,.33,.66,1].some(k=>Math.hypot(mix(a.x,b.x,k)-c.p.x,mix(a.z,b.z,k)-c.p.z)<c.w+14+w*1.7))return false}return used.every(([c,d,v,o])=>o===pal&&pal||seg(a,b,c,d)>w+v)},keep=(q,pal)=>{const o=own(q);o.push(pal);used.push(o)},
+  // tries a few spots around the one it was given. If there is no room it stays home
+  put=(L,f,n=60)=>{for(let i=0;i<n;i++){const r=i*.9,t=i*2.4,q=f(Math.cos(t)*r,Math.sin(t)*r);if(fits(q)){keep(q);L.push(q);return}}};
+  for(const q of K.flow.lanes)for(let i=0;i<q.length-3;i+=3)used.push([q[i],q[i+3],8]);
+  const f=still(K.gate),d=V(f.t.x,0,f.t.z).normalize(),r=V().crossVectors(d,Y9),A=[],S9=[],at=(a,b)=>{const q=f.p.clone().addScaledVector(d,a).addScaledVector(r,b);q.y=land(q.x,q.z)-.2;return q},dark=q=>{q[3][1]=.30+rnd()*.12;return q},FA=285;
+  for(let i=0;i<7;i++){const b=(i-3)*78+(rnd()-.5)*8,p=at(FA+(rnd()-.5)*10,b),c=d.clone().applyAxisAngle(Y9,(rnd()-.5)*.5),g=25+rnd()*4,e=g*2,q=x=>p.clone().addScaledVector(c,x);{const a=bug(q(-e),q(-e+3),Y9,g,1,1),b=dark(bug(q(e),q(e-3),Y9,g,1,1));b[2][3]=a[2][3];keep(a,i+1);keep(b,i+1);S9.push(a);A.push(b)}}
+  for(let k=0;k<2;k++)for(let i=0;i<9;i++){const g=17+rnd()*3;put(S9,(x,y)=>{const b=(i-4+k*.5)*46+y,a=FA-112-k*88+x;return bug(at(a,b),at(a+(k?14:9),b),Y9,g,k?9:4)})}
+  for(let k=0;k<5;k++)for(let i=0;i<9;i++){const g=16+rnd()*4,v=14+rnd()*4,j=rnd();put(A,(x,y)=>{const b=(i-4+(k%2)*.5)*(50+k*4)+(j-.5)*8+y,a=FA+150+k*82+x;return dark(a>385&&Math.abs(b)<66?bug(at(a,b<0?-90:90),at(a-22,b<0?-90:90),Y9,g,v):bug(at(a,b),at(a-24,b*.98),Y9,g,v))})}
   for(let i=0;i<14;i++){const b=(i-6.5)*27,p=at(FA-48,b).add(V(0,13,0)),q=at(FA+95+rnd()*70,b+(rnd()-.5)*46).add(V(0,6,0));DES.glue.push([p,q])}
   crowd('ant',A,K.top-40,K.gate+760);crowd('soldier',S9,K.top-40,K.gate+760)}}
+/* There are jumping spiders that pretend to be ants: they walk on six legs and hold up the front two as if they were feelers. This one waits on the wall of the climb, in the last lap only.
+   SPI.m places it. v: how far it has dropped the act (0 to 1), how far its legs have walked, how hard it bites, how far the legs are pulled in for the jump */
+const SPI={m:{value:new THREE.Matrix4()},v:{value:new THREE.Vector4()}};
+function raiseSpider(Z){const K=VOL,b=shape(),red=[.34,.075,.030],dk=[.055,.020,.014],pale=[1.0,.74,.42];
+ // slim like an ant: a narrow waist, and a pale band across the back
+ b.tube([[0,.62,-.42],[0,.66,-.56],[0,.78,-.90],[0,.82,-1.35],[0,.74,-1.80],[0,.62,-2.15],[0,.56,-2.28]],[.07,.20,.40,.50,.42,.20,.04],18,(w,a)=>[...(w>.30&&w<.42||w>.62&&w<.68?pale:w>.42?dk:red),0,0]);
+ b.tube([[0,.60,-.50],[0,.62,-.34],[0,.68,-.12],[0,.66,.12],[0,.74,.34],[0,.82,.62],[0,.82,.92],[0,.78,1.10],[0,.74,1.16]],[.07,.12,.25,.22,.33,.46,.47,.40,.12],18,(w,a)=>[...(w>.42&&w<.50?pale:red),0,0],1.04);
+ // the big front eyes of a jumping spider, and smaller ones beside and behind them
+ for(const e of[-1,1]){for(const[x,y,z,r]of[[.185,.90,1.05,.175],[.39,.95,.93,.095],[.34,1.14,.62,.07],[.36,1.10,.36,.09]]){b.ball(e*x,y,z,r,r,r,10,()=>[.010,.012,.010,0,0]);b.ball(e*(x+r*.1),y+r*.30,z+r*.80,r*.34,r*.34,r*.28,5,()=>[.55,1.5,.85,1.6,0])}
+  b.tube([[e*.15,.66,1.02],[e*.19,.50,1.22],[e*.17,.32,1.30],[e*.06,.20,1.26]],[.13,.14,.08,.015],8,w=>[...(w<.6?[.20,.42,.24]:dk),0,5]);b.tube([[e*.32,.62,1.02],[e*.40,.44,1.34],[e*.30,.34,1.52]],[.07,.06,.05],6,()=>[...pale,0,5]);
+  // eight legs. The first pair (3) is held up like feelers until it drops the act
+  [[.66,1.55,3],[.42,.80,1],[.16,-.55,2],[-.06,-1.55,1]].forEach(([z0,zf,id],i)=>{const k=[1.05,.98,1,1.18][i],H=[e*.30,.62,z0],N=[e*.95*k,1.32*k,mix(z0,zf,.42)],A=[e*1.42*k,.34,mix(z0,zf,.86)],T=[e*1.62*k,.02,zf],J=(id+(e>0?0:1))%2?1:2;b.tube([H,[mix(H[0],N[0],.5),mix(H[1],N[1],.55),mix(H[2],N[2],.5)],N,[mix(N[0],A[0],.5),mix(N[1],A[1],.46),mix(N[2],A[2],.5)],A,T],i?[.10,.13,.085,.075,.055,.02]:[.13,.19,.13,.12,.075,.025],8,w=>[...(w>.36&&w<.44||w>.74&&w<.82?pale:w>.55?dk:red),z0,id==3?3:J])})}
+ const m=Z(add(weld(b.geo()),mat(`attribute vec3 aC;attribute vec2 aX;varying vec3 P,n,al;varying float gl;uniform float uTime;uniform mat4 sM;uniform vec4 sV;
+void rot(inout vec2 p,float a){float c=cos(a),s=sin(a);p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
+void main(){vec3 l=position,m=normal;float id=aX.y,e=l.x<0.?-1.:1.;gl=0.;
+ if(id>.5&&id<3.5){vec3 o=vec3(.30*e,.62,aX.x);l-=o;float hw=clamp(length(l)*.6,0.,1.);
+  if(id>2.5){float up=1.-sV.x,a=.62*up+.10*sin(uTime*11.+e)*up+.55*sin(3.14159*clamp(sV.x,0.,1.));l.x*=1.-.52*up;rot(l.yz,-a*1.35);rot(m.yz,-a*1.35);l.y+=up*.35*hw;}
+  else{float k=sV.y+id*3.14159,a=.26*sin(k)*e;rot(l.xz,a);rot(m.xz,a);l.y+=max(cos(k),0.)*.30*hw*step(.001,abs(sV.y));}
+  l.xz*=1.-.45*sV.w*hw;l.y-=sV.w*.55*hw;l+=o;}
+ else if(id>4.5){l.z+=.12*sV.z*sin(uTime*21.);l.y-=.10*sV.z;}
+ else{gl=aX.x;l.y+=.05*sin(uTime*9.+l.z)*sV.z;}
+ P=(sM*vec4(l,1.)).xyz;n=normalize(mat3(sM)*m);al=aC;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec3 P,n,al;varying float gl;void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;vec3 c=lit(al*(1.+uWh*.35),m,P,v,t)+al*vec3(1.4,.9,.55)*.22+al*gl+vec3(.42,.20,.08)*pow(1.-max(dot(-v,m),0.),3.)*.7+vec3(1.,.75,.5)*pow(max(reflect(v,m).y,0.),16.)*.3;gl_FragColor=vec4(fog(c,v,t),0.);}`,{uniforms:{sM:SPI.m,sV:SPI.v}})),K.shaft-40,K.top);m.bug=false;K.sp.mesh=m}
+function drawSpider(){const K=VOL,s=mod(S.s),W=K.sp,x=s-K.shaft-655,on=x>-400&&x<330&&race.mode!='demo'&&S.lap>=LAPS;if(!on){W.mesh.visible=false;return}W.mesh.visible=true;
+ // it strolls along, stops, turns to its prey, drops the act, jumps and bites
+ const walk=clamp((x+120)/108,0,1),turn=ss(-30,0,x),act=ss(-34,-6,x),crouch=win9(-14,2,4,12,x),j=clamp((x-6)/34,0,1),bite=ss(38,46,x),G=19,a=mix(mix(0,24,walk),54,j),b=mix(-6,2,j),p=W.on(a,b),u=W.n(a,b),side=V().crossVectors(W.t,u).normalize(),y=j*(1-j)*4;
+ const f=W.t.clone().multiplyScalar(Math.cos((1-turn)*.6)).addScaledVector(side,Math.sin((1-turn)*.6));f.addScaledVector(u,.55*(1-2*j)*(y>0?1:0)-.18*bite+.16*crouch);f.normalize();const r=V().crossVectors(u,f).normalize(),U9=V().crossVectors(f,r);
+ p.addScaledVector(u,y*26+bite*7-crouch*4+2);SPI.m.value.makeBasis(r,U9,f).scale(V(G,G,G)).setPosition(p);SPI.v.value.set(act,walk<1?walk*30+.01:0,bite,.8*crouch+.55*y)}
 function desert(){const K=VOL,s=mod(S.s),o=D.look,wh=ss(K.fall+70,K.fall+250,s)*(1-ss(K.gate-250,K.gate-40,s)),hid=s>K.fall+290&&s<K.gate-300;U.uWh.value=wh;U.uLt.value.set(...o.light).multiplyScalar(1-wh);U.uAm.value.set(mix(o.amb[0],.62,wh),mix(o.amb[1],.42,wh),mix(o.amb[2],.30,wh));
  for(const m of WORLDS[MAP]?.made||[])if(m.zone){const[a,b]=m.zone,x=mod(s-a);const on=(b-a>=L||x<=mod(b-a))&&!(m.out&&hid);if(m.bug){if(on&&!m.visible)m.t0=time;m.material.uniforms.age.value=time-(m.t0||0)}m.visible=on}
  if(s<K.dune+350||s>K.fall+300)return;
@@ -1140,6 +1247,8 @@ function desert(){const K=VOL,s=mod(S.s),o=D.look,wh=ss(K.fall+70,K.fall+250,s)*
  const t=time,ff=still(K.fall),me=still(Math.min(s+40,K.fall)).p,ang=v=>Math.atan2(v.x,v.z),turnTo=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k,Bt=K.bite,win=(a,b,c,d)=>ss(a,b,s)*(1-ss(c,d,s));
  const go=ss(K.bottom-330,K.bottom-60,s),end=ss(K.fall-330,K.fall-250,s),out=win(Bt-400,Bt-150,Bt-25,Bt+260),aim=win(Bt-470,Bt-330,Bt+20,Bt+300);
  let dip=0,flick=0,T=null;for(const q of DES.thr){const a=q.s-450;dip=Math.max(dip,win(a-170,a-40,a-25,a+35));flick=Math.max(flick,win(a-25,a+40,a+60,a+230));if(s>a&&s<q.s+260)T=q}
+ for(const q of DES.sl.slice(0,5)){const a=q.s-430;dip=Math.max(dip,.8*win(a-120,a-30,a-15,a+30));flick=Math.max(flick,.8*win(a-15,a+45,a+60,a+190))}
+ slides(s,t);
  let a=ang(V().subVectors(me,K.C));a=turnTo(a,ang(K.bd),aim);a=turnTo(a,ang(ff.t)+Math.PI,go);
  const z=V(Math.sin(a),0,Math.cos(a)),x=V().crossVectors(V(0,1,0),z),root=K.C.clone().addScaledVector(z,out*K.br*(1-go));root.lerp(ff.p.clone().addScaledVector(ff.t,238-6*end),go);
  const base=out>.01?K.bowl(root.x,root.z):ff.p.y-8;const up9=-35+11*Math.max(out,flick,end)+(calm?0:1.2*Math.sin(t*1.6));DES.aS.value=-up9/1.25;root.y=mix(base,ff.p.y-8,go)+up9;const tl=(1-go)*Math.max(out,.0)*(K.bowl(root.x+z.x*225,root.z+z.z*225)-K.bowl(root.x+z.x*30,root.z+z.z*30))/195;z.y=tl;z.normalize();DES.aM.value.makeBasis(x,V().crossVectors(z,x),z).scale(V(1.25,1.25,1.25)).setPosition(root);
@@ -1150,9 +1259,15 @@ function desert(){const K=VOL,s=mod(S.s),o=D.look,wh=ss(K.fall+70,K.fall+250,s)*
  let tp=-1;if(T){const d=s-(T.s-450);tp=d<380?d/380:1+(d-380)/(T.you?55:230);if(d<30)DES.tA.value.set(0,48,96).applyMatrix4(DES.aM.value);DES.tB.value.copy(T.B);if(T.you){const f=still(s+26);DES.tB.value.copy(f.p).addScaledVector(f.u,15)}}DES.tp.value=tp;
  const Y=DES.thr[1];DES.wash.value=S.dead?0:win(Y.s-92,Y.s-45,Y.s-20,Y.s+75);
  if(!S.dead&&race.mode!='demo'&&!calm)S.shake=Math.max(S.shake,win(Bt-112,Bt-92,Bt-60,Bt+40)*.40,win(Y.s-90,Y.s-60,Y.s-40,Y.s+30)*.20,win(K.fall+4,K.fall+16,K.fall+80,K.fall+170)*.6,near9*.22)}
+// the sheets of sand that slide down: they start high up on the slope, pass under the road just before you get there and pour on towards the middle
+function slides(s,t){const K=VOL,D9=K.dust,R9=D9.r;for(const q of DES.sl){const v=DES.av.value[q.i],on=s>q.s-430&&s<q.s+700;if(!on)q.t=-1;else if(q.t<0){q.t=t;if(s<q.s-200&&race.mode=='race'&&!S.dead)sfx('slide')}
+  const e=q.t<0?0:t-q.t,down=Math.min(e,4.2),fr=Math.max(60,q.r+215-120*down-22*down*down),a=on?ss(0,.35,e)*(1-ss(2.6,4.2,e)):0;v.set(q.a/6.28318,q.w,fr,a);
+  for(let j=0;j<D9.n;j++){const k=q.i*D9.n+j,r=R9[k];if(a<.01){D9.a.setW(k,0);continue}const u=r[0]*.92,life=(e*(.7+.5*r[1])+r[2]*5)%1,big=r[2]>.42,back=big?life*55:-6*life,rr=fr+u*u*80+back+2,A=q.a+u*q.w/rr;D9.a.setXYZW(k,K.C.x+Math.cos(A)*rr,K.sand(A,rr)+(big?3+life*13:1+9*life*(1-life)*(1+r[3])*1.6),K.C.z+Math.sin(A)*rr,a*Math.min(1,life*7)*(1-life))}}
+ D9.a.needsUpdate=true}
 // less motion blur where there is something to look at: the antlion, the queen and the battle
-function clear9(){const K=VOL,s=mod(S.s),w=(a,b)=>ss(a-80,a,s)*(1-ss(b,b+80,s));return 1-.45*w(K.edge+260,K.fall)-.40*w(K.queen,K.queen+400)-.82*w(K.shaft-90,K.gate+400)}
-function drawDesert(dt){const K=VOL,s=mod(S.s);
+function clear9(){const K=VOL,s=mod(S.s),w=(a,b)=>ss(a-80,a,s)*(1-ss(b,b+80,s));return 1-.45*w(K.edge+260,K.fall)-.30*w(K.nursery+60,K.t2-60)-.40*w(K.queen,K.nest)-.82*w(K.shaft-90,K.gate+400)}
+const win9=(a,b,c,d,s)=>ss(a,b,s)*(1-ss(c,d,s));
+function drawDesert(dt){if(VOL.sp)drawSpider(dt);const K=VOL,s=mod(S.s);
  // dragonflies hunt in the background: hang still and watch, dash to a new spot, closer every time, and then the strike, just when you come past
  {const x=s>L/2?s-L:s,W=K.hunt;if(x>-1500&&x<K.water+900){const A=W.G.attributes,B=W.H.attributes;W.q.forEach((q,i)=>{
    const path=t=>{t+=q.ph;return V(q.x+22*Math.sin(t*.83)+9*Math.sin(t*2.6+1),q.y+8*Math.sin(t*1.3+2)+4*Math.sin(t*4.1),q.z+22*Math.cos(t*.71+.6)+9*Math.cos(t*2.9))},got=x>=q.at&&x<q.at+1300;
@@ -1177,15 +1292,15 @@ function drawDesert(dt){const K=VOL,s=mod(S.s);
     A.iA.setXYZ(i,p.x,p.y,p.z);A.iB.setXYZW(i,Math.atan2(t.x,t.z)+side*y*.45+out,clamp((b[0]-a[0])/30,-1,1)*y*.22-(b[2]-a[2])/15*y*.2,5.1,1+clamp(-side*y*.5-out*.4,-.45,.45))}
    A.iA.needsUpdate=A.iB.needsUpdate=B.iA.needsUpdate=B.iB.needsUpdate=true}}
  // the stream runs a little slower than you, so you gradually pass it
- if(s>K.queen+330&&s<K.gate+500){const W=K.flow,at=[0,0];W.d+=dt*(S.dead?70:Math.max(70,S.v*.86));for(let i=0;i<W.l.length;i++){const q=W.l[i],k=i%3?1:0,G9=W.m[k].geometry.attributes,j=at[k]++,x=(q.o+W.d)%W.len,y=x/W.st,a=Math.min(W.n-2,y|0),w=y-a,A=a*6,B=A+6,T=q.T,m=c=>T[A+c]+(T[B+c]-T[A+c])*w,ux=m(3),uy=m(4),uz=m(5),h=-2.2*q.g*(1-ss(W.len,W.len-26,x)),fx=T[B]-T[A],fy=T[B+1]-T[A+1],fz=T[B+2]-T[A+2],fl=Math.hypot(fx,fy,fz)||1;
+ if(s>K.shaft-620&&s<K.gate+500){const W=K.flow,at=[0,0];W.d+=dt*(S.dead?70:Math.max(70,S.v*.86));for(let i=0;i<W.l.length;i++){const q=W.l[i],k=i%3?1:0,G9=W.m[k].geometry.attributes,j=at[k]++,x=(q.o+W.d)%W.len,y=x/W.st,a=Math.min(W.n-2,y|0),w=y-a,A=a*6,B=A+6,T=q.T,m=c=>T[A+c]+(T[B+c]-T[A+c])*w,ux=m(3),uy=m(4),uz=m(5),h=-2.2*q.g*(1-ss(W.len,W.len-26,x)),fx=T[B]-T[A],fy=T[B+1]-T[A+1],fz=T[B+2]-T[A+2],fl=Math.hypot(fx,fy,fz)||1;
    G9.iA.setXYZW(j,m(0)+ux*h,m(1)+uy*h,m(2)+uz*h,q.g*ss(0,9,x));G9.iB.setXYZW(j,fx/fl,fy/fl,fz/fl,(q.o+W.d)*.95/q.g%6283.18);G9.iC.setXYZ(j,ux,uy,uz)}for(const o of W.m)for(const k of['iA','iB','iC'])o.geometry.attributes[k].needsUpdate=true}
  // some sand falls down with you into the mound
  if(s>K.fall-20&&s<K.down+60)for(let i=0;i<44;i++){const x=s-14+(((i*37.7-S.s*.35+time*150)%330)+330)%330;if(x<K.fall+34||x>K.down+30)continue;const f=still(x),a=i*2.4,r=30+12*((i*.618)%1),b=f.p.addScaledVector(f.r,Math.cos(a)*r).addScaledVector(f.u,8+Math.sin(a)*r),e=.6*ss(330,200,x-s);beam(b,b.clone().addScaledVector(f.t,7+9*((i*.29)%1)),.25+.5*((i*.755)%1),1.0*e,.56*e,.24*e)}
  // the two lines in the tunnels: only the ones near you are drawn
- if(s>K.down-530&&s<K.shaft){const W=K.lines,at=[0,0];for(const q of W.l){const x=(q.o+time*12)%q.len,d=q.s0+x-s,k=q.z;if(d<-70||d>760||at[k]>=W.n9)continue;const G9=W.m[k].geometry.attributes,j=at[k]++,y=x/6,a=Math.min(q.T.length-2,y|0),f=y-a,[p0,u0]=q.T[a],[p1,u1]=q.T[a+1],p=p0.clone().lerp(p1,f),u=u0.clone().lerp(u1,f).normalize(),v=p1.clone().sub(p0).normalize();p.addScaledVector(u,-2.2*q.g*(1-ss(0,24,x)*ss(q.len,q.len-24,x)));G9.iA.setXYZW(j,p.x,p.y,p.z,q.g);G9.iB.setXYZW(j,v.x,v.y,v.z,(x*2.1/q.g+q.o)%6283.18);G9.iC.setXYZ(j,u.x,u.y,u.z)}
+ if(s>K.down-530&&s<K.shaft){const W=K.lines,at=[0,0];for(const q of W.l){const x=(q.o+time*12)%q.len,d=q.T[x/6|0][2]-s,k=q.z;if((d<-90||d>900)&&!(s>K.queen-420&&s<K.shaft-60&&x>K.hall[2]&&x<K.hall[3])||at[k]>=W.n9)continue;const G9=W.m[k].geometry.attributes,j=at[k]++,y=x/6,a=Math.min(q.T.length-2,y|0),f=y-a,[p0,u0]=q.T[a],[p1,u1]=q.T[a+1],p=p0.clone().lerp(p1,f),u=u0.clone().lerp(u1,f).normalize(),v=p1.clone().sub(p0).normalize();p.addScaledVector(u,-2.2*q.g*(1-ss(0,24,x)*ss(q.len,q.len-24,x)));G9.iA.setXYZW(j,p.x,p.y,p.z,q.g);G9.iB.setXYZW(j,v.x,v.y,v.z,(x*2.1/q.g+q.o)%6283.18);G9.iC.setXYZ(j,u.x,u.y,u.z)}
   for(const k of[0,1]){const g=W.m[k].geometry;g.instanceCount=at[k];for(const n of['iA','iB','iC'])g.attributes[n].needsUpdate=true}}
  // an ant has got into the queen's chamber. She grabs it, rears up and screams, and her soldiers set off to the war
- if(s>K.nursery+200&&s<K.shaft+60){const W=K.qn,x9=s-K.queen,Q=W.u.qnQ.value,S9=W.u.qnS.value,k=1-Math.exp(-dt*16),far=W.x0===undefined||Math.abs(x9-W.x0)>90;W.x0=x9;
+ if(s>K.queen-620&&s<K.shaft+60){const W=K.qn,x9=s-K.queen,Q=W.u.qnQ.value,S9=W.u.qnS.value,k=1-Math.exp(-dt*16),far=W.x0===undefined||Math.abs(x9-W.x0)>90;W.x0=x9;
   // the faster you go, the earlier it starts, so there is always about a second left to see her with the ant up in the air
   const e9=x9>257?x9:257-(257-x9)*clamp(150/Math.max(S.v,1),.45,1.1),x=W.x=far?e9:Math.max(W.x,e9);const go=(o,c,v)=>{o[c]=far?v:o[c]+(v-o[c])*k},scr=ss(98,116,x)*(1-ss(420,560,x)),lun=ss(12,42,x)*(1-ss(52,98,x));
   go(Q,'x',lun);go(Q,'y',ss(54,104,x));go(Q,'z',-.16*lun-.10*ss(-160,-60,x)*(1-ss(40,80,x))+.13*scr+.05*Math.sin(time*.9));go(Q,'w',.34*ss(-260,-160,x)*(1-ss(-70,20,x))+.07*Math.sin(time*.7)+.10*scr*Math.sin(time*7));go(S9,'x',scr);go(S9,'y',.10+.85*ss(-50,5,x)*(1-ss(40,50,x))+.12*scr*(1+Math.sin(time*19)));
@@ -1198,7 +1313,7 @@ function drawDesert(dt){const K=VOL,s=mod(S.s);
   // her scream shakes dust from the ceiling
   if(scr>.02){if(!S.dead&&race.mode!='demo')S.shake=Math.max(S.shake,.22*scr*(1-ss(300,420,x)));for(let i=0;i<26;i++){const f=still(s+50+(i*47)%260),y=((time*.8+i*.618)%1),b=f.p.addScaledVector(f.r,((i*.381%1)-.5)*190).add(V(0,100-120*y,0)),e=.5*scr*(1-y)*ss(0,.1,y);beam(b,b.clone().add(V(0,5+6*(i*.29%1),0)),.3+.4*(i*.755%1),e,e*.55,e*.22)}}}
  // warm light on the queen
- if(s>K.queen-60&&s<K.queen+640){const k=ss(K.queen-60,K.queen+60,s);for(let i=0;i<4;i++){const a=i*62-20,e=k*(.050+.012*Math.sin(time*.7+i*2)),q=K.qa.clone().addScaledVector(still(K.queen+200).t,a);beam(q.clone().setY(q.y+75),q.clone().setY(q.y-85),13+4*(i%2),e*1.5,e*.85,e*.40)}}
+ if(s>K.queen-60&&s<K.queen+640){const k=ss(K.queen-60,K.queen+60,s);for(let i=0;i<4;i++){const a=i*62-20,e=k*(.050+.012*Math.sin(time*.7+i*2)),q=K.qa.clone().addScaledVector(K.qn.qe,a);beam(q.clone().setY(q.y+75),q.clone().setY(q.y-85),13+4*(i%2),e*1.5,e*.85,e*.40)}}
  // the same white glue in the small fights on the climb
  if(s>K.shaft&&s<K.top)K.spit.forEach(([x,a,b,u],i)=>{if(x<s-40||x>s+420)return;const q=(time*.9+i*.37)%1;for(let j=0;j<7;j++){const w=q*1.35-j*.05,y=w-.05;if(y<0||w>1)continue;const h=w=>a.clone().lerp(b,w).addScaledVector(u,w*(1-w)*70),e=1.5*(1-j/8);beam(h(w),h(y),1.15-j*.09,e,e*.97,e*.86)}});
  // the termites shoot white glue over the front, in high arcs
@@ -1210,7 +1325,7 @@ function desertSounds(dt){const K=VOL,s=mod(S.s),race9=race.mode=='race',{ac}=sn
   const lp=(buf,type,f,q,to)=>{const o=ac.createBufferSource(),e=ac.createBiquadFilter(),g=snd.gain(0,to);o.buffer=buf;o.loop=true;e.type=type;e.frequency.value=f;e.Q.value=q;o.connect(e);e.connect(g);o.start();return{g:g.gain,f:e.frequency}};snd.feet=lp(b,'bandpass',1150,.5,snd.mixer);snd.crawl=lp(b,'lowpass',420,.6,snd.mixer);snd.desert=lp(snd.noise,'bandpass',380,.9,snd.mixer);snd.pour=lp(snd.noise,'highpass',1500,.3,snd.mixer)}
  const on=race9&&!S.dead?1:0,sw=time;set(snd.desert.g,on*.75*ss(K.water+250,K.dune,s)*(1-ss(K.edge-60,K.edge+260,s))*(.7+.3*Math.sin(sw*.9)),.3);set(snd.desert.f,360+140*Math.sin(sw*.55)+70*Math.sin(sw*1.7),.3);
  set(snd.pour.g,on*.14*ss(K.fall-90,K.fall+40,s)*(1-ss(K.fall+150,K.down,s)),.12);
- const cr=on*ss(K.mound-40,K.mound+260,s)*(1-ss(K.gate-40,K.gate+260,s)),q=.75+.25*Math.sin(sw*2.3)*Math.sin(sw*1.1);set(snd.feet.g,cr*q*.42,.4);set(snd.crawl.g,cr*q*.60,.4);
+ const cr=on*ss(K.mound-40,K.mound+260,s)*(1-ss(K.gate-40,K.gate+260,s)),q=.75+.25*Math.sin(sw*2.3)*Math.sin(sw*1.1);set(snd.feet.g,cr*q*.15,.4);set(snd.crawl.g,cr*q*.22,.4);
  bugSounds(dt,on);
  if(!race9){dsk={};return}if(S.dead)return;const once=(x,n,k)=>{if(s>=x&&s<x+260&&dsk[k]!==S.lap){dsk[k]=S.lap;sfx(n)}};
  DES.thr.forEach((q,i)=>{once(q.s-450,'fling','f'+i);once(q.s-72,'spatter','p'+i)});once(K.bite-100,'snap','b');once(K.fall-234,'snap','n1');once(K.fall-110,'snap','n2');once(K.fall+6,'snap','sn');{const x=K.qn.x;if(s>K.queen-260&&s<K.queen+330)for(const[a,n,k]of[[44,'snap','q1']])if(x>=a&&x<a+260&&dsk[k]!==S.lap){dsk[k]=S.lap;sfx(n)}}
@@ -1373,6 +1488,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.20','2026-12-25','Deeper into the mound',['Swarm has a new route. You spend much longer inside the termite mound, and every part has a turn of its own: wide S-bends, quick corners, one long bend and a corkscrew that starts wide and gets tighter and tighter.','Swarm: the queen has a round hall of her own and the road goes all the way around her. Between her eggs you can see her young.','Swarm: after the antlion misses you it kicks the slope loose, and sheets of sand slide down all around you.','Swarm: the shaft down into the mound has real walls now. Hit one while you fall and you die, so a shockwave there is deadly.','Swarm: the skittering in the mound is a lot softer, and you hear the queen better.','Swarm: the way back to the oasis is much shorter and leads through the war and a field of termite towers.']],
 ['1.19','2026-12-25','New menu',['The menu now has tabs, so you no longer have to scroll: Race, Online, Loadout and Settings. What you picked and the start button always stay in view.','Every map has its own neon card with a piece of its track. The one you choose comes to life.','Every weapon says what it does.','All controls are listed under Settings.','In someone else\'s lobby you can see which bots and weapons rule the host picked.']],
 ['1.18','2026-12-24','Quiet lobby',['Fixed: you no longer hear wind in the menu when you host or join a lobby.']],
 ['1.17','2026-12-24','Lobbies',['Open lobbies now show up in the menu. Click one to join, no more links to send.','Host a public lobby for everyone to see, or a private one that only opens with a code.','The host can remove players from the lobby.','Every map has its own icon and colour.']],
@@ -1699,6 +1815,7 @@ function thud(to,f,dur,vol,wait){const{ac}=snd,t=ac.currentTime+wait,out=snd.gai
  n.buffer=snd.noise;n.loop=true;b.type='lowpass';b.frequency.value=170;b.Q.value=.5;n.connect(b);b.connect(h);h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(1.1,t+.012);h.gain.setTargetAtTime(0,t+.02,.022);
  for(const o of src){o.start(t);o.stop(t+dur*1.6)}snd.live++;n.onended=()=>{snd.live--;out.disconnect()}}
 const SFX={
+ slide:o=>{for(const[w,v]of[[0,.50],[.12,.80],[.30,.72],[.55,.58]])burst(o,'lowpass',420,120,.5,1.5,v,w);burst(o,'bandpass',1500,500,.4,1.6,.15,.15)},
  fling:o=>{burst(o,'lowpass',260,900,.7,.5,1.1);burst(o,'bandpass',900,2600,.7,.55,.45,.12)},
  spatter:o=>{burst(o,'lowpass',420,70,.7,.45,1.5);burst(o,'highpass',1800,3600,.4,.8,.5,.03)},
  clash:o=>{const f=.8+Math.random()*.5;burst(o,'bandpass',2100*f,700*f,2.2,.09,1.1);burst(o,'lowpass',900,120,.8,.13,.9,.02);if(Math.random()<.45)tone(o,'sawtooth',(620+Math.random()*300),260,.16,.10)},
@@ -1766,11 +1883,11 @@ function bugSounds(dt,on){const K=VOL,s=mod(S.s),B=snd.bugs||(snd.bugs=bugVoices
  at=(b,p,near,k)=>{const v=p.clone().applyMatrix4(cam.matrixWorldInverse),d=v.length(),vr=dt>0&&Math.abs(b[k]-d)<40?(b[k]-d)/dt:0;b[k]=d;const e=k+'v';b[e]=(b[e]||0)+(clamp(vr,-400,400)-(b[e]||0))*Math.min(1,dt*7);set(b[k[1]].p,clamp(v.x/Math.max(d,1)*1.1,-.7,.7),.05);set(b[k[1]].f,(v.z>0?3200:7000)*Math.min(1,.35+near/d),.08);return[Math.min(1,Math.pow(near/d,.9)),1+b[e]*.0007]};
  // the queen
  if(s>K.queen-300&&s<K.shaft+120){const W=K.qn,x=W.x??-300,scr=W.u.qnS.value.x,open=W.u.qnS.value.y,[g,p]=at(B,W.jaw(),120,'dq'),kick=ss(40,52,x)*(1-ss(98,112,x)),near=ss(-300,-120,s-K.queen),shiver=1+.10*Math.sin(time*31)*scr;
-  set(B.seethe.g,on*g*near*(.16+.22*open+.95*scr),.05);set(B.seethe.r,p*(.60+.16*scr),.06);
-  set(B.buzz.g,on*g*near*(.10+.38*kick*(.6+.4*Math.sin(time*23))+1.15*scr)*shiver,.04);set(B.buzz.r,p*(.78+.10*kick+.42*scr*(1-.35*ss(300,520,x))),.07);
+  set(B.seethe.g,on*g*near*(.30+.36*open+1.02*scr),.05);set(B.seethe.r,p*(.60+.16*scr),.06);
+  set(B.buzz.g,on*g*near*(.15+.48*kick*(.6+.4*Math.sin(time*23))+1.15*scr)*shiver,.04);set(B.buzz.r,p*(.78+.10*kick+.42*scr*(1-.35*ss(300,520,x))),.07);
   if(on&&scr>.25){snd.hushK=.6;snd.hush=Math.max(snd.hush,now+.35)}
   // the whole nest answers her, all around you
-  set(B.army.g,on*.42*ss(112,190,x)*(1-ss(K.shaft-140,K.shaft+100,s)),.12);set(B.army.r,1,.1)}
+  set(B.army.g,on*.42*ss(112,190,x)*(1-ss(330,620,s-K.queen)),.12);set(B.army.r,1,.1)}
  else for(const v of[B.seethe,B.buzz,B.army])set(v.g,0,.1);
  // the antlion: only as you dive at it. It hisses as far as its jaws are open, and is silent when they slam shut
  if(s>K.fall-420&&s<K.fall+120){const o=ss(.05,.55,DES.aP.value.x),[g,p]=at(B,V(0,40,120).applyMatrix4(DES.aM.value),150,'dl'),w=ss(K.fall-400,K.fall-250,s)*(1-ss(K.fall-4,K.fall+10,s));
@@ -2178,6 +2295,8 @@ function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
   // some jumps can't be made without the hot air
   if(c.air.need&&!c.fall){const q=AIR.find(q=>q.j===c.air);if(c.s>q.s+q.len&&c.wind!==q){c.cold=true;c.vh-=90*dt}}
   if(c.air.launch&&!c.fall&&c.v<170)c.v+=(170-c.v)*dt*2;
+  // the shaft down into the mound has walls
+  if(D.swarm&&c.air.launch&&!c.fall&&Math.abs(c.u)>47&&cell(c.s).p.y<cell(VOL.fall).p.y-12){missed(c);if(c===S){S.killer=S.killer.replace('threw you off the track','threw you into the wall').replace('You missed the landing','You hit the wall');S.why='You hit the wall of the shaft. Stay in the middle while you fall.'}return}
   if(c.air.pull&&!c.fall){c.u*=Math.exp(-dt*.12); // the whale breathes in, a little
    if(c.s>=VOL.hole&&c.wind!=='hole'){c.wind='hole';if(Math.hypot(c.u,c.h-15)>HOLER){missed(c);if(c===S)S.why='You missed the blowhole. Aim for the middle of it.';return}}
    if(c.wind==='hole'&&Math.abs(c.u)>14)c.u-=Math.sign(c.u)*(Math.abs(c.u)-14)*Math.min(1,dt*3)} // the throat narrows down to the road
@@ -2230,7 +2349,7 @@ function pose(dt){if(D.abyss)swim();if(D.volcano)erupt();if(first){EYE.look=S.ya
  if(nose){cp.copy(pos).addScaledVector(fw,5.9).addScaledVector(up,.35);cu.copy(up);look.copy(cp).add(fw)}
  else{cp.copy(g.p).addScaledVector(g.r,S.u*.84).addScaledVector(g.u,4.5+lift+EYE.a*2.2);cu.lerp(g.u.clone().addScaledVector(g.r,S.roll*.16),k).normalize();const a=frame(S.s+26);look.copy(a.p).addScaledVector(a.r,S.u*.7+EYE.look*9).addScaledVector(a.u,1.7+EYE.l)}
  if(!calm){const q=S.boost*.035+sp*.012,z=S.shake*.16;cp.addScaledVector(rr,(Math.random()-.5)*q+Math.sin(time*47)*z).addScaledVector(up,(Math.random()-.5)*q+Math.sin(time*61)*z)}
- const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));if(D.abyss&&(S.s>VOL.leap||S.s>VOL.cliff-60&&S.s<VOL.hole-120)&&Math.abs(cp.y-SEA)<.5)cp.y=SEA+(cp.y<SEA?-.5:.5);/* never so close to the surface that the camera can't see it */cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);if(D.abyss)sway();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=Math.max(ss(330,80,cp.y),ERU.E<1?ERU.g*.9:0);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();if(D.swarm)desert();
+ const tf=(cam.aspect<1?84:66)+(calm?6:sp*sp*22+S.boost*15+S.tb*13+S.draft*2.5);fov=first?tf:mix(fov,tf,Math.min(1,dt*(tf>fov?8:4)));if(D.abyss&&(S.s>VOL.leap||S.s>VOL.cliff-60&&S.s<VOL.hole-120)&&Math.abs(cp.y-SEA)<.5)cp.y=SEA+(cp.y<SEA?-.5:.5);/* never so close to the surface that the camera can't see it */cam.fov=fov;cam.position.copy(cp);cam.up.copy(cu);cam.lookAt(look);if(D.swarm){const q=mod(S.s),K=VOL;cam.rotateY(.24*ss(K.queen+270,K.queen+430,q)*(1-ss(K.nest-150,K.nest+40,q)))}if(D.abyss)sway();cam.updateProjectionMatrix();cam.updateMatrixWorld(true);U.uCam.value.copy(cp);if(D.volcano){const k=Math.hypot(cp.x,cp.z)<shaft(cp.y)+10?ss(425,330,cp.y):0,o=D.look,b=Math.max(ss(330,80,cp.y),ERU.E<1?ERU.g*.9:0);U.uIn.value=k;U.uLt.value.set(...o.light).multiplyScalar(1-.92*k);U.uAm.value.set(mix(o.amb[0],1.1+b*1.6,k),mix(o.amb[1],.52+b*.35,k),mix(o.amb[2],.42-b*.08,k))}else U.uIn.value=0;if(D.abyss)sea();if(D.swarm)desert();
  // nearest monoliths, favouring those ahead
  const a=V().subVectors(look,cp).normalize();for(const b of boxes){const x=b.a[0]-cp.x,y=b.a[2]-cp.z,l=Math.hypot(x,y);b.d=l-b.r-(x*a.x+y*a.z)*.45}
  boxes.sort((x,y)=>x.d-y.d);for(let i=0;i<NB;i++){U.uA.value[i].fromArray(boxes[i].a);U.uBx.value[i].fromArray(boxes[i].b)}
