@@ -170,7 +170,7 @@ function intoCanopy(){const o=[],m={},Y=60,T=TREE;let x=0,z=0,y=Y,h=0;const RAD=
  const shift=(d,R)=>{const s=(a)=>{const X=x,Z=z,H=h,n=o.length;turn(a,R);turn(-a,R);const e=(x-X)*Math.cos(H)-(z-Z)*Math.sin(H);x=X;z=Z;h=H;o.length=n;return e},g=Math.sign(d);let a=0,b=80;for(let i=0;i<30;i++){const c=(a+b)/2;s(c*g)*g<d*g?a=c:b=c}turn(a*g,R);turn(-a*g,R)};
  const at9=l=>{x+=Math.sin(h)*l;z+=Math.cos(h)*l;put(x,z,y)};
  // the clearing: straight ahead, and only aside to pass a bulldozer. d0..d2: where you pass them
- T.doz=[];T.doz.push([-150,-150,0]);go(40);
+ const LEAP9=245;T.doz=[];T.doz.push([-150,-150,0]);go(40);
  // the clearing: hard weaves past the bulldozers, and a short bit of forest
  const past=e=>{go(60);T.doz.push([e,z-30,o.length-1]);go(60)};shift(-100,165);past(88);shift(200,165);past(-88);mark('forest');T.sl=[];const by9=(e,r,h9)=>T.sl.push([x+e*(27+r),z,r,h9]);by9(-1,15,196);shift(-85,104);by9(1,17,222);shift(80,104);by9(-1,18,246);shift(-85,108);shift(-150,170);go(60,14);go(50,11);mark('ramp');
  // the snake hangs from a branch: steeply up along its body, and round the branch with it
@@ -201,7 +201,7 @@ function intoCanopy(){const o=[],m={},Y=60,T=TREE;let x=0,z=0,y=Y,h=0;const RAD=
   let a=.3,b=1.4;for(let i=0;i<40;i++){T.lean=(a+b)/2;V(T.x,y,z).applyMatrix4(FALL(1)).y>Y+58?a=T.lean:b=T.lean}
   // and from there the leap
   const M=FALL(1),P=V(T.x,y,z).applyMatrix4(M),d=V(0,t[1],t[0]).transformDirection(M);for(const l of[0,2,12,30])put(T.x,P.z+d.z*l,P.y+d.y*l);
-  const p0=[P.z+d.z*30,P.y+d.y*30],p1=[p0[0]+d.z*150,p0[1]+d.y*150],p3=[P.z+560,60],p2=[p3[0]-190,60+8];for(let i=1;i<=14;i++){const w=i/14,k=1-w,f=j=>k**3*p0[j]+3*k*k*w*p1[j]+3*k*w*w*p2[j]+w**3*p3[j];put(T.x,f(0),f(1))}m.down=o.length-1;z=p3[0];y=Y;x=0;h=0}
+  const p0=[P.z+d.z*30,P.y+d.y*30],p1=[p0[0]+d.z*75,p0[1]+d.y*75],p3=[P.z+LEAP9,60],p2=[p3[0]-110,60+3];for(let i=1;i<=14;i++){const w=i/14,k=1-w,f=j=>k**3*p0[j]+3*k*k*w*p1[j]+3*k*w*w*p2[j]+w**3*p3[j];put(T.x,f(0),f(1))}m.down=o.length-1;z=p3[0];y=Y;x=0;h=0}
  go(-60-z);return{o,y:Y,y1:Y,marks:m}}
 const MAPS=[
 {name:'Redline',text:'Sunset canyon. Tight corners, one loop and a giant jump over the finish.',start:[0,60,-1500],
@@ -232,7 +232,7 @@ const MAPS=[
  look:{sun:[.50,.20,.84],h:[[.60,.36,.26],[2.0,.95,.36],[.20,.30,.38],[.85,.55,.36],[.035,.13,.26],[2.2,1.2,.42]],light:[.82,1.35,1.85],amb:[1.7,1.5,1.45],rails:[[.30,1.25,2.1],[1.9,1.30,.08]],gate:[2.9,2.4,1.7],rays:[1,.72,.42],dust:[1.5,1.0,.55]}},
 {name:'Canopy',text:'Race up the back of a boa and jump from tree to tree. Then the last one comes down.',start:[0,60,0],canopy:true,path:intoCanopy,strip:30,
  corners:[[0,0,60,150,19]],startWide:[[0,22],[60,22],[420,23]],loops:{},loopCorner:{},rolls:[],spins:[],
- jumps:[['ramp',0,130,55,5,8,1.05],['j1',0,112,45,3,5,.92],['j2',0,116,45,3,5,.94],['j3',0,116,45,3,5,.94],['j4',0,122,45,3,5,.97],['j5',0,124,55,5,9,1.08],['hole',0,145,55,5,6,.86],['up',0,'down',45,3,5,2.4]],air:[],
+ jumps:[['ramp',0,130,55,5,8,1.05],['j1',0,112,45,3,5,.92],['j2',0,116,45,3,5,.94],['j3',0,116,45,3,5,.94],['j4',0,122,45,3,5,.97],['j5',0,124,55,5,9,1.08],['hole',0,145,55,5,6,.86],['up',0,'down',45,6,25,2.4]],air:[],
  look:{sun:[-.35,.075,.93],h:[[.095,.074,.082],[.66,.29,.095],[.036,.038,.058],[.22,.115,.072],[.009,.014,.029],[.85,.42,.13]],light:[.62,.64,.66],amb:[.72,.80,1.02],rails:[[.10,1.5,.38],[1.9,.58,.06]],gate:[2.4,2.6,2.2],rays:[.5,.45,.35],dust:[.5,.6,.65]}}];
 let MAP=0,D=MAPS[0],L=1,G=1,F=[],SPIN=[],JUMPS=[],PADS=[],AIR=[],boxes=[],ref=[],curve=null,VOL=null,SEAFLOOR=null;
 const at=i=>F[(i%N+N)%N],WORLDS=[];
@@ -294,7 +294,7 @@ const q=[e[0]+u[0]*gap,e[1]+u[1]*gap],o=loop(u,0,shift,LR),f=o[o.length-1],al=f[
   f.r=V().crossVectors(f.t,f.u).normalize()}
  for(const f of F){f.kx=f.c.dot(f.r);f.ky=f.c.dot(f.u)}
  // jumps: a ramp, a gap without road, and the landing on the other side. Gates that would be in the way are left out
- JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T],n)=>{const launch=c=='up'||c=='fall',s=c=='up'?k1/N*L:after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);const own=launch||c=='cliff',air=T*(big?.93:1),up=own?4*top/T:GR*air/2;return{pull:c=='cliff',need:D.air.some(a=>a[0]==n&&a[7]),a:q(s),e,r0:q(s-ramp),lip:own?lip:Math.max(lip,+(up*ramp/410).toFixed(1)),g:launch?3.4:own?8*top/T/T:GR,up,big,launch,ng:big?k?e+450:L+1:e+5}});
+ JUMPS=D.jumps.map(([c,m,gap,ramp,lip,top,T],n)=>{const launch=c=='up'||c=='fall',s=c=='up'?k1/N*L:after(c,m);if(typeof gap=='string')gap=after(gap,0)-s;const q=x=>Math.round(x/L*N)*L/N,big=gap>200,e=q(s+gap);const own=launch||c=='cliff',air=T*(big?.93:1),up=own?4*top/T:GR*air/2;return{pull:c=='cliff',need:D.air.some(a=>a[0]==n&&a[7]),a:q(s),e,r0:q(s-ramp),lip:own?lip:Math.max(lip,+(up*ramp/410).toFixed(1)),g:launch?D.canopy?GR:3.4:own?8*top/T/T:GR,up,big,launch,ng:big?k?e+450:L+1:e+5}});
  AIR=D.air.map(([j,m,u,r,len,lift,push,need])=>({j:JUMPS[j],s:JUMPS[j].a+m,u,r,len,lift,push,need}));
  // boost pads are spread evenly, but never on a ramp or a gap
  PADS=[];for(let i=0;i<9;i++){let c=i*L/9+142;while(JUMPS.some(j=>c>j.r0-70&&c<j.e+50)||D.canopy&&(PADS.some(p=>Math.abs(p-c)<300)||c>after('ramp',-300)&&c<after('j1',150)||c>after('hole',-60)&&c<after('down',60))||D.swarm&&(PADS.some(p=>Math.abs(p-c)<300)||['t1','t2'].some((k,n)=>c>after(k,-320)&&c<after(['nursery','queen'][n],30))))c+=20;if(!D.canopy||c<L-150)PADS.push(c)}
@@ -1118,7 +1118,7 @@ seed=23;const made0=[],Z=(m,show)=>{m.show=show;return m},near=(a,b)=>s=>{const 
    if(aL.z>6.5){float q=smoothstep(56.,83.,p.z);p.z-=27.*(1.-uTg);p.y+=q*uTg*1.6*sin(uTg*9.);}float w=aJ.x*.5+.5*step(aL.z,6.5);p=mix(tn(p+h,-uMo*.27*aJ.y),tn(p+h,uMo*.74*aJ.y),w)-h;m=mix(tn(m,-uMo*.27*aJ.y),tn(m,uMo*.74*aJ.y),w);P=(uBH*vec4(p,1.)).xyz;n=normalize(mat3(uBH)*m);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`;
   const HF=`varying vec3 P,n,l;uniform float uMo,uHy;${SKIN}void main(){vec3 v=P-uCam;float t=length(v);v/=t;vec3 m=normalize(n);if(dot(m,v)>0.)m=-m;float a=abs(l.x),z=l.y,near=exp(-t/110.);vec3 c;
    if(l.z>6.5)c=lit(vec3(.05,.012,.016),m,P,v,t);else if(l.z>2.5&&l.z<3.5||l.z>1.3&&l.z<1.5){vec3 al=mix(vec3(.17,.10,.07),vec3(.52,.48,.38),smoothstep(.0,.45,l.x));c=lit(al*1.5,m,P,v,t)+vec3(.5)*pow(max(dot(reflect(v,m),uSun),0.),20.)+al*.10;}
-   else if(l.z>1.5&&l.z<2.5){float sl=smoothstep(.30,.44,length(l.xy)),ir=smoothstep(.98,.70,length(l.xy));c=vec3(.34,.25,.11)*sl*ir*(.55+.45*vn(l.xy*14.))*(.30+.9*smoothstep(-.2,.7,dot(-v,m)))+vec3(.9)*pow(max(dot(reflect(v,m),normalize(vec3(.2,.8,.3))),0.),60.)+vec3(1.55,1.75,1.25)*(.35+1.5*exp(-t/260.))*smoothstep(.98,.5,length(l.xy))*smoothstep(.1,.8,dot(-v,m))*uDk*uDk;}
+   else if(l.z>1.5&&l.z<2.5){float sl=smoothstep(.30,.44,length(l.xy)),ir=smoothstep(.98,.70,length(l.xy));c=vec3(.34,.25,.11)*sl*ir*(.55+.45*vn(l.xy*14.))*(.30+.9*smoothstep(-.2,.7,dot(-v,m)))+vec3(.9)*pow(max(dot(reflect(v,m),normalize(vec3(.2,.8,.3))),0.),60.)+vec3(3.7,2.5,.85)*(1.+t/260.)*sl*smoothstep(1.,.6,length(l.xy))*uDk*uDk;}
    else if(l.z>3.5){// wet flesh: pale at the edges, and a black throat
     float f=vn(vec2(l.x*16.,z*.09))*.6+vn(vec2(l.x*40.,z*.3))*.4;float dk=smoothstep(-12.,30.,z);vec3 fl=mix(vec3(.010,.003,.003),mix(vec3(.095,.036,.032),vec3(.17,.100,.086),smoothstep(10.,58.,z))*(.72+.45*f),dk*dk);fl*=1.-.45*smoothstep(.07,.0,abs(a-.36))-.30*smoothstep(.05,.0,a)*step(l.z,4.5);fl=mix(fl,vec3(.33,.20,.17),.5*smoothstep(.06,.0,abs(a-.46)));if(l.z>4.5&&l.z<5.5){float gt=length(vec2(l.x*15.,(z-24.)*.32));fl=mix(fl,vec3(.36,.19,.16),smoothstep(2.8,1.8,gt)*.7);fl=mix(fl,vec3(.030,.008,.007),smoothstep(1.1,.5,length(vec2(l.x*26.,(z-24.)*.20))));}if(l.z>5.5)fl=mix(vec3(.10,.036,.028),vec3(.085,.075,.045),smoothstep(.45,1.,a))*(.6+.5*vn(vec2(l.x*3.,z*1.3)));else fl=mix(fl,vec3(.12,.085,.06),smoothstep(.93,1.,a));
     c=lit(fl*1.5,m,P,v,t)+vec3(.55,.5,.42)*pow(max(dot(reflect(v,m),normalize(-v+vec3(0.,.9,0.))),0.),26.)*.14*near;}
@@ -1963,6 +1963,7 @@ function start(){soundOn();if(MAP!==mapPick)setMap(mapPick);lineUp(0);S.best=0;p
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.22','2026-12-27','A real leap',['Canopy: the last jump, off the falling tree, is a real jump now. You are thrown up and come down hard, instead of floating over the dirt.','Canopy: the eyes of the boa glow softly in the dark.']],
 ['1.21','2026-12-27','Canopy',['New map: Canopy. Weave past three huge bulldozers and around giant trunks into the dark forest, where a boa strikes at you right before a jump. A bulldozer breaks through the trees, and its lamps make the boa look away. Race under its throat, up along its body and around its branch, upside down.','Canopy: jump from tree to tree in the dark under the leaves, while bulldozers push over trees below and let the evening light in. Break through the leaf roof and jump into a hole in the biggest tree. Miss a branch and you fall. Then the bulldozers bring that tree down while you race along it. Jump off just before it hits the ground.']],
 ['1.20','2026-12-25','Deeper into the mound',['Swarm has a new route. You spend much longer inside the termite mound, and every part has a turn of its own: wide S-bends, quick corners, one long bend and a corkscrew that starts wide and gets tighter and tighter.','Swarm: the queen has a round hall of her own and the road goes all the way around her. Between her eggs you can see her young.','Swarm: after the antlion misses you it kicks the slope loose, and sheets of sand slide down all around you.','Swarm: the shaft down into the mound has real walls now. Hit one while you fall and you die, so a shockwave there is deadly.','Swarm: the skittering in the mound is a lot softer, and you hear the queen better.','Swarm: the way back to the oasis is much shorter and leads through the war and a field of termite towers.']],
 ['1.19','2026-12-25','New menu',['The menu now has tabs, so you no longer have to scroll: Race, Online, Loadout and Settings. What you picked and the start button always stay in view.','Every map has its own neon card with a piece of its track. The one you choose comes to life.','Every weapon says what it does.','All controls are listed under Settings.','In someone else\'s lobby you can see which bots and weapons rule the host picked.']],
@@ -2688,7 +2689,7 @@ function drawWeapons(dt){nBeam=nBub=nR=0;const X=V(),up=V(0,1,0);
  for(const q of shots){const f=frame(q.s),d=q.back?f.t.clone().multiplyScalar(-1).addScaledVector(f.r,q.lat/(q.k=='b'?480:120)).normalize():f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
   if(q.k=='b')beam(p.clone().addScaledVector(d,-7),p,.13,9,5,1.3);
   else{X.crossVectors(d,f.u).normalize();if(nR<90)put3(rocketM,nR++,p,X,d,V().crossVectors(X,d));beam(p.clone().addScaledVector(d,-1.4),p.clone().addScaledVector(d,-7-Math.random()*2),.6,9,3.2,.6);beam(p.clone().addScaledVector(d,-7),p.clone().addScaledVector(d,-26),.3,1.6,.6,.25)}}
- if(S.air&&!S.fall&&!S.dead&&play){let t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
+ if(S.air&&!S.fall&&!S.dead&&play){let pq=0,t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&D.canopy){const q9=still(x).t.y*S.v;if(t)w-=q9-pq;pq=q9}else if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
   for(let i=0;i<=16;i++){const w=i/16*6.2832,b=wpos(x+Math.cos(w)*14*k,u+Math.sin(w)*4.5,.5);if(a)beam(a,b,.35*k,...col);a=b}beam(wpos(x,u,0),wpos(x,u,14*k),.7*k,...col)}
  rings=rings.filter(g=>{if((g.t+=dt)>.42)return false;const P=g.c.P;if(!P)return true;const k=g.t/.42,R=3+(PULSE-1)*(1-(1-k)*(1-k)),e=(1-k)*(1-k);for(let j=0;j<3;j++){const rad=R-j*2.4;if(rad<2)continue;let a=null;for(let i=0;i<=30;i++){const w=i/30*6.2832,b=P.pos.clone().addScaledVector(P.rr,Math.cos(w)*rad).addScaledVector(P.fw,Math.sin(w)*rad).addScaledVector(P.up,-.6+j*.3);if(a)beam(a,b,.5-j*.13,2.6*e,9*e,13*e);a=b}}return true});
  for(const c of cars){if(!c.P||c.dead)continue;const{pos,rr,up:u,fw}=c.P;if(Math.abs(wrap(c.s-S.s))>600)continue;
@@ -2776,9 +2777,9 @@ function finish(){race.mode='done';play=false;const n=rank().indexOf(S)+1;sfx('e
 // how far from its middle you still fit into the blowhole
 const HOLER=36;
 // nose down falls a bit faster than level flight. Nose up carries you, as long as there is speed. With road below you, you slam down unless you hold the nose up
-const pull9=(c,road)=>{const n=c.np||0,k=n>0?.88-.32*n*ss(110,200,c.v):.88-.12*n;return c.fall?GR:(D.canopy&&!c.air.launch?Math.max(1,c.v/185):1)*(road?GR*(n<.3||c.air.need?1.7:k):c.air.g*k)};
+const pull9=(c,road)=>{const n=c.np||0,k=n>0?.88-.32*n*ss(110,200,c.v):.88-.12*n;return c.fall?GR:(D.canopy?Math.max(1,c.v/185):1)*(road?GR*(n<.3||c.air.need?1.7:k):c.air.g*k)};
 function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
- if(!c.air){if(g!==null)c.h=g;else{c.air=inGap(c.s);c.wind=null;c.cold=false;c.vh=c.air.up;c.h=Math.max(c.h,0);c.oops=c!==S&&Math.random()<skill('miss',c.sk||0)?(Math.random()<.5?-1:1):0;
+ if(!c.air){if(g!==null)c.h=g;else{c.air=inGap(c.s);c.wind=null;c.cold=false;c.vh=c.air.up;c.dip9=undefined;c.h=Math.max(c.h,0);c.oops=c!==S&&Math.random()<skill('miss',c.sk||0)?(Math.random()<.5?-1:1):0;
    // now and then a bot takes off crooked
    if(c.oops)c.yaw=c.oops*clamp((cell(c.air.e).w+9-c.u*c.oops)/((c.air.e-c.air.a)*1.3),.1,.4);sfx('jump',c,c.air.big)}}
  else{if(c.air.launch&&!c.fall&&c.wind!=='free'){c.wind='free';if(c===S)say('Aim for the road!')}
@@ -2795,7 +2796,7 @@ function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
   if(c.air.pull&&!c.fall){c.u*=Math.exp(-dt*.12); // the whale breathes in, a little
    if(c.s>=VOL.hole&&c.wind!=='hole'){c.wind='hole';if(Math.hypot(c.u,c.h-15)>HOLER){missed(c);if(c===S)S.why='You missed the blowhole. Aim for the middle of it.';return}}
    if(c.wind==='hole'&&Math.abs(c.u)>14)c.u-=Math.sign(c.u)*(Math.abs(c.u)-14)*Math.min(1,dt*3)} // the throat narrows down to the road
-  c.vh-=pull9(c,g!==null)*dt;c.h+=c.vh*dt;if(c.air.launch&&!c.fall&&g===null&&c.h<1){c.h=1;c.vh=Math.max(c.vh,0)}const w=cell(c.s).w,out=Math.abs(c.u)>w+2.5;
+  c.vh-=pull9(c,g!==null)*dt;if(D.canopy&&c.air.launch&&!c.fall){const w9=still(c.s).t.y*c.v;c.vh-=c.dip9===undefined?0:w9-c.dip9;c.dip9=w9}c.h+=c.vh*dt;if(!D.canopy&&c.air.launch&&!c.fall&&g===null&&c.h<1){c.h=1;c.vh=Math.max(c.vh,0)}const w=cell(c.s).w,out=Math.abs(c.u)>w+2.5;
   if(!c.fall){if(g!==null&&c.h<=g){if(out)c.fall=1;else if(c.h>g-3.5){const k=clamp(-c.vh/33,.4,1);c.h=g;c.vh=0;c.air=null;c.oops=0;c.shake=Math.max(c.shake,k);sfx('land',c,k);
      if(Math.abs(wrap(c.s-S.s))<250)for(let i=0;i<10+k*14;i++)bits.push({p:wpos(c.s-3+Math.random()*4,c.u+(Math.random()-.5)*5,.3),v:cell(c.s).t.clone().multiplyScalar(c.v*(.3+Math.random()*.4)).addScaledVector(cell(c.s).r,(Math.random()-.5)*50).addScaledVector(cell(c.s).u,Math.random()*22),l:.25+Math.random()*.35,col:[8,3.4,.8]})}
     else c.fall=2}else if(c.h<-4)c.fall=2}
