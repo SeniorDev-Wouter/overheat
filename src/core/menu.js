@@ -1,0 +1,33 @@
+/* ---------- The menu: tabs in a column that sum up what you picked, and one panel at a time ---------- */
+const TABS=['res','race','online','load','set'];let tab='race';
+function show(k){tab=k;for(const t of TABS){const b=$('tab-'+t),on=t==k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+t).hidden=!on}$('p-'+k).scrollTop=0}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)show(b.id.slice(4))};
+$('tabs').onkeydown=e=>{const l=TABS.filter(t=>!$('tab-'+t).hidden),i=l.indexOf(tab),n={ArrowDown:i+1,ArrowRight:i+1,ArrowUp:i-1,ArrowLeft:i-1,Home:0,End:l.length-1}[e.key];if(n===undefined)return;e.preventDefault();show(l[(n+l.length)%l.length]);$('tab-'+tab).focus()};
+const guest=()=>NET.joined&&!NET.lobby()[0]?.me,put=(id,h)=>{if($(id).was!==h){$(id).was=h;$(id).innerHTML=h}}; // only our own words go in here, never names
+function drawSide(){const g=guest(),M=g?NET.hostMix:mix4,n=M?M.reduce((a,b)=>a+b,0):0,l=NET.lobby().length,o=Object.values(LIST.s).filter(q=>q.info&&!q.info.b).length,arms=g?NET.hostArms:armed;
+ put('s-race',mapIcon(mapPick)+MAPS[mapPick].name+(M?', '+(n?n+(n>1?' bots':' bot'):'no bots'):''));
+ put('s-online',NET.joined?'In a lobby, '+l+(l>1?' players':' player'):NET.busy?'Connecting…':o?o+(o>1?' open lobbies':' open lobby'):'Play with friends');
+ put('s-load',!arms?'Weapons are off':myLoad.length?myLoad.map(k=>`<svg viewBox="0 0 24 24" role="img" aria-label="${WEAPONS[k].name}"><path fill="currentColor" d="${WEAPONS[k].icon}"/></svg>`).join(''):'No weapons picked');
+ put('s-set',(muted||!volume?'Sound off':'Volume '+Math.round(volume*100)+'%')+', '+['low','high','ultra'][quality]+' graphics')}
+$('ctl').innerHTML=[['Steer','<kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd>'],['Throttle, brake','<kbd>↑</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>S</kbd>'],['Boost','<kbd>Shift</kbd> or <kbd>Space</kbd> Keep holding when it is empty to overboost, which costs health.'],['In the air','Throttle pushes the nose down for speed. Brake pulls it up: you hang longer, but too long and you stall.'],['Fire','<kbd>F</kbd> or left mouse button'],['Switch weapon','<kbd>Q</kbd><kbd>E</kbd> or <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>'],['Launch what your magnet caught','<kbd>X</kbd> or right mouse button'],['Camera','<kbd>C</kbd>'],['Restart a solo race','<kbd>R</kbd>'],['Leave a race together','<kbd>Esc</kbd>'],['Sound, music','<kbd>M</kbd><kbd>N</kbd>'],...touchUser?[['On a touch screen','Hold the left or right side to steer. The throttle is automatic.']]:[]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('go').onclick=()=>{if(NET.joined)NET.launch();else start();$('go').blur()};
+function drawMaps(lock){const l=lock??guest();drawSide();for(const b of $('maplist').children){const k=+b.dataset.k;b.setAttribute('aria-pressed',k===mapPick);b.disabled=l}$('mapt').textContent=MAPS[mapPick].text}
+// building a map takes a second or so the first time, so first show which one was chosen
+function choose(k,keep=true){if(!MAPS[k]||k===mapPick&&k===MAP)return;mapPick=k;if(keep)try{localStorage.setItem('overheat-map',k)}catch(_){ }drawMaps();if(!NET.on&&!play){if(!WORLDS[k])$('mapt').textContent='Building '+MAPS[k].name+'…';setTimeout(()=>{if(NET.on||play||mapPick!==k||MAP===k)return;setMap(k);race.mode='demo';lineUp(150);drawMaps()},40)}}
+// a sign as a picture that can move: the whole one for the map picker, or a small one without its name for the card of a lobby. Always as many pixels as the screen shows, or it gets blurry
+function poster(k,small){const v=document.createElement('canvas');let box;v.setAttribute('aria-hidden','true');v.show=(t,lit)=>SIGNS.draw(v,k,t,lit,box,!small);
+ v.fit=(w,d)=>{if(small){v.width=Math.round(104*d);v.height=Math.round(84*d);box=[0,SIGNS.crop[k],140,140*84/104];return}const z=w/140,x=Math.ceil(30*z),y=Math.ceil(50*z),b=Math.ceil(10*z),h=Math.round(196*z),W=w+2*x,H=h+y+b;v.width=Math.round(W*d);v.height=Math.round(H*d);v.style.cssText=`left:${-x}px;top:${-y}px;width:${W}px;height:${H}px`;box=[-x/z,-y/z,W/z,H/z]};
+ if(small){v.fit(0,devicePixelRatio||1);v.show([1,1.1,1.9,1.1,1,1.2][k],1)}return v}
+$('maplist').replaceChildren(...MAPS.map((m,k)=>{const b=document.createElement('button');b.className='map';b.append(poster(k),Object.assign(document.createElement('b'),{className:'sr',textContent:m.name}));b.dataset.k=k;b.onclick=()=>{choose(k);b.blur()};return b}));
+// one small icon and one colour for every map
+const mapIcon=k=>`<svg class="mi" style="--m:${MAPS[k].icon[0]}" viewBox="0 0 24 24" aria-hidden="true">${MAPS[k].icon[1]}</svg>`;
+// the chosen sign and the one you point at warm up and start to move, and fade out again when you leave
+{const calm=matchMedia('(prefers-reduced-motion: reduce)'),L=[...$('maplist').children].map((b,k)=>({b,k,v:b.querySelector('canvas'),t:0,go:0,on:false}));let last=0;for(const c of L){c.b.onpointerenter=()=>c.on=true;c.b.onpointerleave=()=>c.on=false}
+ const fit=()=>{const d=devicePixelRatio||1;for(const c of L){const w=c.b.offsetWidth;if(w&&(w!==c.w||d!==c.d)){c.w=w;c.d=d;c.v.fit(w,d);c.v.show(c.t,c.go)}}};
+ document.fonts?.load('italic 800 27px "Saira Condensed"').then(()=>{for(const c of L)if(c.w)c.v.show(c.t,c.go)},()=>{});
+ const step=now=>{requestAnimationFrame(step);if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000);last=now;if(play||tab!='race'||$('start').hidden)return;fit();
+  for(const c of L){const want=(c.on||c.b.matches(':focus-visible'))&&!c.b.disabled||c.k===mapPick?1:0;if(!want&&!c.go)continue;c.go+=(want-c.go)*(1-Math.exp(-dt*(want?5:7)));if(!want&&c.go<.01)c.go=0;if(calm.matches)c.t=1;else c.t+=dt;c.v.show(c.t,c.go);if(!c.go)c.t=0}};requestAnimationFrame(step)}
+const botCount=()=>mix4.reduce((a,b)=>a+b);
+function drawMix(){const g=guest(),M=g?NET.hostMix:mix4,n=M?M.reduce((a,b)=>a+b,0):0,key=JSON.stringify([g,M]);mix4.forEach((_,i)=>{$('n'+i).textContent=M?M[i]:'–';$('m'+i).hidden=$('p'+i).hidden=g;$('m'+i).disabled=!M||!M[i];$('p'+i).disabled=n>=MAXBOTS});$('sum').textContent=g?'The host picks the map, the bots and the weapons rule.':n?(n+1)+' racers: you and '+n+(n>1?' bots.':' bot.')+(n<MAXBOTS?' Room for '+(MAXBOTS-n)+' more.':' The grid is full.'):'Just you, against the clock.';drawSide()}
+$('mix').innerHTML=TIERS.map((t,i)=>`<div><span>${t}</span><button id="m${i}" aria-label="Remove a ${t.toLowerCase()} bot">−</button><output id="n${i}"></output><button id="p${i}" aria-label="Add a ${t.toLowerCase()} bot">+</button></div>`).join('');
+$('mix').onclick=e=>{const m=/^([mp])(\d)$/.exec(e.target.id);if(!m)return;const i=+m[2],d=m[1]=='p'?1:-1;if(mix4[i]+d<0||botCount()+d>MAXBOTS)return;mix4[i]+=d;drawMix();if(race.mode=='demo')lineUp(150);try{localStorage.setItem('overheat-bots',JSON.stringify(mix4))}catch(_){ }};

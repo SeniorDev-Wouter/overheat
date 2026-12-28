@@ -1,0 +1,7 @@
+# the maps, in the order of the menu. New maps go at the end: the number of a map is used online and to remember your choice
+redline
+vertigo
+convection
+abyss
+swarm
+canopy

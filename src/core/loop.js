@@ -1,0 +1,18 @@
+function advance(gap,dt){NET.recv();if(!NET.on){for(let i=0;i<2;i++)drive(dt/2);NET.send();return}
+ const all=clamp(gap,0,1500)/1000,n=Math.max(1,Math.ceil(all/.02));for(let i=0;i<n&&NET.on;i++)drive(all/n);if(NET.on&&race.mode!='count')race.t=NET.t();NET.send()}
+setInterval(()=>{if(document.hidden&&NET.joined){const now=performance.now(),g=now-last;last=now;advance(g,.05)}},100);
+function tick(now){requestAnimationFrame(tick);const gap=now-last,raw=Math.min(250,gap);last=now;const dt=Math.min(.05,raw/1000);if(!dt)return;time+=dt;advance(gap,dt);pose(dt);soundTick(dt);if(LOAD.ok.has(MAP))render(dt);
+ fpsN++;fpsW=Math.max(fpsW,gap);if((fpsT+=gap)>=500){$('fps').textContent=$('fps2').textContent=Math.round(fpsN*1000/fpsT)+' fps, low '+Math.round(1000/fpsW);fpsN=fpsT=fpsW=0}
+ // the resolution follows what the graphics card can handle: down quickly, up again carefully, and not a second time if that turned out too much
+ ft+=(raw-ft)*.06;settle+=dt;if(!LOAD.ok.has(MAP))settle=-1;if(settle>1.5&&document.hasFocus()){const top=[.7,1,1][quality];if(ft>18.5){slow+=dt;fine=0}else{slow=Math.max(0,slow-dt);fine+=dt}
+  if(slow>.8&&scale>.5){if(time-upAt<12)ceil=scale*.97;scale=Math.max(.5,scale*.86);size();slow=fine=settle=0}else if(fine>10&&scale*1.1<=Math.min(top,ceil)+.001){scale=Math.min(top,scale*1.1);upAt=time;size();fine=settle=0}}
+ if((hudT+=dt)>.08){hudT=0;if(race.mode=='done'&&(resT=(resT+1)%6)==0&&!$('res').hidden)results();if(play){hud();$('tow').style.opacity=ss(.25,.6,S.draft).toFixed(2);$('kmh').textContent=Math.round(S.v*3.6);$('eb').style.transform='scaleX('+S.en.toFixed(3)+')';$('tm').textContent=fmt(race.t);$('lt').textContent='Lap '+clamp(S.lap,1,LAPS)+' of '+LAPS;$('best').textContent=S.best?'Best lap '+fmt(S.best):''}}}
+addEventListener('resize',size);
+let q0=1;try{q0=+(localStorage.getItem('overheat-q')??1)}catch(_){ }if(![0,1,2].includes(q0))q0=1;$('q').value=q0;setQ(q0);try{const m=JSON.parse(localStorage.getItem('overheat-bots'));if(Array.isArray(m)&&m.length==4&&m.every(x=>Number.isInteger(x)&&x>=0)&&m.reduce((a,b)=>a+b)<=MAXBOTS)mix4=m}catch(_){ }try{const[a,l]=JSON.parse(localStorage.getItem('overheat-load'));if(Array.isArray(l)){armed=NET.mine=!!a;myLoad=[...new Set(l.map(k=>k=='mine'?'pulse':k))].filter(k=>k in WEAPONS).slice(0,SLOTS)}}catch(_){ }drawLoad();drawMix();lineUp(150);
+NET.init();up=k=>LOAD.run(k);up(MAP);setInterval(gate,100);
+window.__t={LOAD,gate,okay,SPLASH,scene,cam,get U(){return{...U,...D.uniforms}},get VOL(){return VOL},NET,advance,BOTS,MAPS,setMap,get MAP(){return MAP},get JUMPS(){return JUMPS},get PADS(){return PADS},get AIR(){return AIR},get curve(){return curve},ground,safe,fly,compose,tune,rng,riff,DRUMS,RHY,soundTick,sfx,SFX,get snd(){return snd},arm,fire,launch,hurt,drawSlots,get shots(){return shots},get rings(){return rings},pulse,findLock,WEAPONS,setArmed(a){armed=NET.mine=a},get RS(){return RS},SKILL,get cars(){return cars},setMix(m){mix4=m;drawMix()},lineUp,rank,total,race,hud,frame,get SPIN(){return SPIN},S,get L(){return L},get F(){return F},get boxes(){return boxes},W,drive,set(o){Object.assign(S,o);first=true;for(const c of cars)c.trail.clear()},step1(d){time+=d;drive(d);pose(d)},draw1(){render(1/60)},still(){},shot(n=3){for(let i=0;i<n;i++){time+=1/60;drive(1/60);pose(1/60);render(1/60)}},pose,R,setQ};
+$('msg').textContent=touchUser?'Hold the left or right side of the screen to steer.':'Steer with the arrow keys, boost with Shift. All controls are under Settings.';$('go').hidden=$('tabs').hidden=false;window.menuUp=true;show('race');drawSide();drawMaps();
+if(!/[#]test/.test(location.hash))requestAnimationFrame(t=>{last=t;requestAnimationFrame(tick)});
+}
+// first let the browser show the loading screen, then build
+setTimeout(game,60);
