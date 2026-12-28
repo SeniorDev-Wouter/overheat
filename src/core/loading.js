@@ -10,7 +10,7 @@ const LOAD={ok:new Set(),p:{},hold:false,
   }catch(e){console.warn('Loading in the background did not work',e)}
   this.p[k]=1;this.ok.add(k);settle=-1;ft=16;slow=0;if(MAP===k){first=true;render(1/60)}NET.at=0}};
 // is the map that is chosen now ready to be raced on?
-const okay=(k=mapPick)=>MAP===k&&(TEST?!LOAD.hold:LOAD.ok.has(k));
+const loaded=(k=mapPick)=>MAP===k&&(TEST?!LOAD.hold:LOAD.ok.has(k)),okay=k=>loaded(k)&&SPLASH.done;
 // the race you asked for starts as soon as its map is ready
 let want=false;const PATIENCE=30;
 function gate(){document.body.classList.toggle('dark',!TEST&&!LOAD.ok.has(MAP));
@@ -18,6 +18,6 @@ function gate(){document.body.classList.toggle('dark',!TEST&&!LOAD.ok.has(MAP));
  if(NET.waiting&&!NET.on){if(!NET.joined||!l[0]?.me)NET.waiting=0;else if(l.every(p=>p.ok)||performance.now()-NET.waiting>PATIENCE*1000){NET.waiting=0;NET.go();return}}
  if(want&&(NET.on||NET.busy))want=false;if(want&&here){want=false;start()}
  if(!(want||w||race1)){SPLASH.hide();return}
- SPLASH.p=here?1:MAP===mapPick?LOAD.p[mapPick]||.05:.05;SPLASH.show(mapPick);
+ SPLASH.p=loaded()?1:MAP===mapPick?LOAD.p[mapPick]||.05:.05;SPLASH.show(mapPick);
  if(w)SPLASH.say(here?'Waiting for the others':'Loading','The race starts when everyone is ready, or in '+w+(w>1?' seconds.':' second.'),l,true);else SPLASH.say('Loading',race1?'The others are starting. You can drive as soon as the map is ready.':'',null,true)}
-$('ldb').onclick=()=>{want=false;if(NET.on)NET.quit('You left the race.');else if(NET.waiting){NET.waiting=0;NET.at=0;NET.send()}else if(NET.joined)NET.leave();$('ldb').blur();gate()};
+$('ldb').onclick=()=>{want=false;SPLASH.hide(true);if(NET.on)NET.quit('You left the race.');else if(NET.waiting){NET.waiting=0;NET.at=0;NET.send()}else if(NET.joined)NET.leave();$('ldb').blur();gate()};

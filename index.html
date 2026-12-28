@@ -105,7 +105,7 @@ const SIGNS=(()=>{
   g.fillStyle='#14070a';g.fillRect(0,95.500,140,101);shape(g,[[0,44],[15,44],[18,62],[27,64],[31,84],[41,87],[45,96],[0,96]]);ink(g,44,96,'#7a1c16','#2a0b0d');shape(g,[[140,32],[128,32],[124,56],[114,58],[110,80],[100,83],[96,96],[140,96]]);ink(g,32,96,'#7a1c16','#2a0b0d')}},
 {name:'Vertigo',c:['#1fe8a4','#9a5cff'],tint:'#2fa8ff',w:1.3,lw:.19,cam:{e:[-7.2,5.2,-16.2],yaw:-.415,pitch:0,f:112,cx:69,cy:106},crop:34,out:.13,in:.13,
  road:road([...seq(20,k=>[-10+10*k,0,-1.7]),...seq(90,k=>[5.6*sin(k*TAU),5.6-5.6*cos(k*TAU),-1.7+3.4*k]).slice(1),...seq(20,k=>[12*k,0,1.7]).slice(1)],()=>[0,0,-1],200),
- head:t=>[t%3.2/2.2*1.15-.05,.13],
+ head:t=>{const k=t%2/1.15;return[k*.32+k*k*.72,.3]},rush:true,
  back(g,t){g.fillStyle='#07142a';g.fillRect(0,0,140,196);const B=(x,y,h,a,b,f,k)=>{const lo=[],hi=[];for(let i=0;i<=40;i++){const u=i/40,X=x+(140-2*x)*u,Y=y+9*sin(u*5.2+t*.5+f)+3*sin(u*10-t*.35+f);lo.push([X,Y]);hi.push([X+3,Y-h*(.55+.45*sin(PI*u))*(.80+.20*sin(u*7+t*.45+f))])}shape(g,[...lo,...hi.reverse()]);ink(g,y-h,y+8,a,b,k)};
   B(-2,34,40,'#7a4dff00','#8a5cffb0',2,1);B(-2,56,46,'#22ffa000','#3dffb0e0',0,1);
   shape(g,[[70,58],[86,86],[93,90],[122,146],[132,152],[140,168],[140,196],[0,196],[0,164],[10,150],[20,144],[46,96],[54,90]]);ink(g,58,170,'#2b6496','#091a30');shape(g,[[70,58],[54,90],[46,96],[20,144],[10,150],[0,164],[0,196],[44,196],[60,146],[52,122],[66,98]]);ink(g,58,150,'#8fc4e6','#14365a')}},
@@ -138,7 +138,7 @@ return{name:'Convection',c:['#ffc23a','#ff4a1a'],tint:'#ffc23a',w:.8,lw:.17,cam:
   for(const m of[-1,1]){E(m*7,41,3.3,3.7,m*.2,'#ffb84a');E(m*7.1,41.1,2.8,3.2,m*.2,'#12030a');E(m*6.3,40,.6,.8,0,'#ffd98a')}}},
 {name:'Swarm',c:['#ffb01e','#6fd6ff'],w:1.05,lw:.15,taper:.34,cam:{e:[0,0,-20],yaw:0,pitch:0,f:150,cx:70,cy:82},crop:6,in:.10,
  // what the racer sees: the road winds down the pit, further and further away, into the jaws of the antlion
- road:road(spline([[-1.5,-10.4,0],[-.6,-8.6,0],[2.8,-7.2,0],[4.3,-5.6,0],[2.4,-4.2,0],[-1.7,-3.6,0],[-3.1,-2.4,0],[-1.6,-1.2,0],[1.1,-.8,0],[1.9,.2,0],[.7,1.1,0],[0,2.1,0],[0,3.6,0]],12),t=>[-t[1],t[0],0],240),row:24,
+ road:road(spline([[-1.5,-10.4,0],[-.6,-8.6,0],[2.8,-7.2,0],[4.3,-5.6,0],[2.4,-4.2,0],[-1.7,-3.6,0],[-3.1,-2.4,0],[-1.6,-1.2,0],[1.1,-.8,0],[1.9,.2,0],[.7,1.1,0],[0,2.1,0],[0,3.6,0]],12),t=>[-t[1],t[0],0],240),head:t=>{const k=t%1.8/.95;return[k*.32+k*k*.72,.3]},rush:true,
  back(g){const G=g.createLinearGradient(0,0,0,196);G.addColorStop(0,'#9c5616');G.addColorStop(1,'#4a2406');g.fillStyle=G;g.fillRect(0,0,140,196);
   [[104,92,'#7e4410'],[84,74,'#63340b'],[65,57,'#472307'],[47,41,'#2c1405'],[30,25,'#120702']].forEach(([a,b,c],i)=>{g.beginPath();g.ellipse(70,82-i*5,a,b,0,0,TAU);g.fillStyle=c;g.fill()})},
  front(g,t){const o=.04+.09*sin(t*1.1);g.translate(70,46);g.scale(.88,-.88);g.translate(-70,-160);
@@ -148,7 +148,7 @@ return{name:'Convection',c:['#ffc23a','#ff4a1a'],tint:'#ffc23a',w:.8,lw:.17,cam:
 {name:'Canopy',c:['#2fe878','#ff9a2a'],tint:'#3fe08a',w:1.45,lw:.2,cam:{e:[0,5.6,0],yaw:0,pitch:.10,f:112,cx:70,cy:98},crop:22,in:.16,out:.16,
  // the road runs over the forest floor to the boa, passes behind its head and goes up over its neck. at: the place that is seen at x, y in the drawing, d away
  road:(()=>{const at=(x,y,d)=>{const X=(x-70)/112*d,Y=(98-y)/112*d;return[X,5.6+Y*cos(.1)-d*sin(.1),d*cos(.1)+Y*sin(.1)]};return road(spline([[1.2,0,6.6],[-1.2,0,9.4],[-2.5,0,12.4],[-1.5,0,16],[.6,.1,20],[2.8,.7,23.5],at(88,100,26),at(93,85,27),at(91,67,27),at(87,49,27),at(90,32,27),at(100,18,26),at(112,8,25),at(123,-3,24)]),(t,u)=>{const k=step(.36,.80,u),a=hat(cross([0,1,0],t)),b=hat(cross(t,[0,0,1]));return add(a.map(x=>x*(1-k)),b,k)},240)})(),
- head:t=>[t%3.4/2.6*1.05+.05,.13],hide:p=>p[1]>3.4,
+ head:t=>{const k=t%1.8/.95;return[k*.32+k*k*.72,.3]},rush:true,hide:p=>p[1]>3.4,
  back(g,t,lit){const G=g.createLinearGradient(0,0,0,196);G.addColorStop(0,'#050d0c');G.addColorStop(1,'#020605');g.fillStyle=G;g.fillRect(0,0,140,196);
   // the lamps of the bulldozers, far behind the trees, and the mist they light up
   const k=.5+.5*lit;for(const[x,y,q,b]of[[22,80,74,.34],[22,80,26,.42]]){const L=g.createRadialGradient(x,y,0,x,y,q);L.addColorStop(0,`rgba(205,230,216,${b*k})`);L.addColorStop(.45,`rgba(130,170,150,${b*.34*k})`);L.addColorStop(1,'rgba(90,130,112,0)');g.fillStyle=L;g.fillRect(0,0,140,196)}
@@ -178,39 +178,40 @@ return{name:'Convection',c:['#ffc23a','#ff4a1a'],tint:'#ffc23a',w:.8,lw:.17,cam:
   // scenery stays inside the box, but the squid may stick out
   const part=(f,free)=>{if(!f)return;g.save();if(!free){edge(1);g.clip()}f.call(s,g,t,lit);g.restore()};part(s.back);const under=()=>{if(!name)return;g.save();edge();g.clip();const D=g.createLinearGradient(0,148,0,196);D.addColorStop(0,'rgba(9,5,8,0)');D.addColorStop(.5,'rgba(9,5,8,.8)');D.addColorStop(1,'rgba(9,5,8,.9)');g.fillStyle=D;g.fillRect(0,148,140,48);g.restore();line()};if(!s.mid&&!s.front)under();else if(s.front&&k==3)under();
   const cy=cos(c.yaw),sy=sin(c.yaw),cp=cos(c.pitch),sp=sin(c.pitch),see=p=>{const x=p[0]-c.e[0],y=p[1]-c.e[1],w=p[2]-c.e[2],X=x*cy+w*sy,Z=-x*sy+w*cy,Y=y*cp+Z*sp,D=max(.5,Z*cp-y*sp);return[c.cx+c.f*X/D,c.cy-c.f*Y/D,c.f/D]};
-  const R=s.make?s.make(t*1):s.road,n=R.length-1,h=s.row?null:go===undefined?s.head(t):[go,...s.head(t).slice(1)],upto=u=>go===undefined?1:.09+.91*step(go+.012,go-.012,u),A=R.map(o=>{const w=s.w*(s.taper?1-(1-s.taper)*o.u:1);return[see(add(o.p,o.r,-w)),see(add(o.p,o.r,w))]});
-  const flash=u=>{if(s.row){const x=((u*s.row-t*2.1)%1+1)%1,d=min(x,1-x);return exp(-((d*5.2)**2))}const d=(h[0]-u)*(h[2]||1);return d>=0?exp(-d/h[1]):exp(-((d*70)**2))};
+  const R=s.make?s.make(t*1):s.road,n=R.length-1,h=go===undefined?s.head(t):[go,...s.head(t).slice(1)],upto=u=>go===undefined?1:.09+.91*step(go+.012,go-.012,u),A=R.map(o=>{const w=s.w*(s.taper?1-(1-s.taper)*o.u:1);return[see(add(o.p,o.r,-w)),see(add(o.p,o.r,w))]});
+  const flash=u=>{const d=(h[0]-u)*(h[2]||1);return d>=0?exp(-d/h[1]):exp(-((d*70)**2))};
   const F=R.map(o=>flash(o.u)*lit*(s.out?step(1,1-s.out*.7,o.u):1)*(s.in?step(0,s.in,o.u):1)*upto(o.u)),B=R.map(o=>(s.dim?s.dim(o.u):1)*(s.in?step(0,s.in,o.u):1)*(s.out?step(1,1-s.out,o.u):1)*on*upto(o.u));
   // the road: dark, so that it stands out from what is behind it, and lit where the ship has just been
   const strips=side=>{const at=i=>!s.hide||(s.hide(R[i].p)?0:1)===side;
    const fill=(val,col)=>{let key=-1;const end=()=>{if(key>0){g.fillStyle=`rgba(${col},${key.toFixed(2)})`;g.fill()}};for(let i=0;i<n;i++){const v=at(i)?Math.round(val(i)*16)/16:0;if(v!==key){end();key=v;g.beginPath()}if(!v)continue;const a=A[i],b=A[i+1],p=[a[0],a[1],b[1],b[0]];if((p[2][0]-p[0][0])*(p[3][1]-p[1][1])<(p[2][1]-p[0][1])*(p[3][0]-p[1][0]))p.reverse();p.forEach((c,i)=>g[i?'lineTo':'moveTo'](c[0],c[1]));g.closePath()}end()};
-   fill(i=>.75*min(1,B[i]*1.6),'10,5,9');if(!s.row)fill(i=>.45*F[i],col.join());
+   fill(i=>.75*min(1,B[i]*1.6),'10,5,9');fill(i=>.45*F[i],col.join());
    // in strokes as long as possible: a new one only starts where the brightness or the width changes, so there are no seams
-   for(const j of[0,1]){let key='',open=false;for(let i=0;i<n;i++){if(!at(i)){if(open)g.stroke();open=false;key='';continue}const a=A[i][j],b=A[i+1][j],f=s.row?0:F[i],w=min(4.6,max(1,s.lw*a[2]*(s.taper?1-.55*R[i].u:1)))*(1+.3*f),W=Math.round(w*5)/5,M=Math.round(min(1,.08*lit+.45*f)*14)/14,P=Math.round(min(1,B[i]*(s.row?.9:.85)+f)*18)/18,now=W+'|'+M+'|'+P;
+   for(const j of[0,1]){let key='',open=false;for(let i=0;i<n;i++){if(!at(i)){if(open)g.stroke();open=false;key='';continue}const a=A[i][j],b=A[i+1][j],f=F[i],w=min(4.6,max(1,s.lw*a[2]*(s.taper?1-.55*R[i].u:1)))*(1+.3*f),W=Math.round(w*5)/5,M=Math.round(min(1,.08*lit+.45*f)*14)/14,P=Math.round(min(1,B[i]*.85+f)*18)/18,now=W+'|'+M+'|'+P;
     if(now!==key){if(open)g.stroke();key=now;open=true;g.lineCap=P>.95?'round':'butt';g.lineWidth=W;g.strokeStyle=mixc(C[k][j],M,P);g.beginPath();g.moveTo(a[0],a[1])}g.lineTo(b[0],b[1])}if(open)g.stroke()}
    // the ship: a small arrow that lies on the road
-   if(!s.row&&lit>.02&&h[0]>0&&h[0]<1){const x=h[0]*n,i=min(n-1,x|0),q=R[i];if(at(i)){const d=(h[2]||1),T=hat(add(R[i+1].p,q.p,-1)),p=add(q.p,add(R[i+1].p,q.p,-1),x-i),w=s.w*(s.taper?max(.45,1-(1-s.taper)*q.u):1),v=lit*(s.out?step(1,1-s.out,h[0]):1)*(s.in?step(0,s.in,h[0]):1),V=[[1.9,0],[-1.1,.8],[-.6,0],[-1.1,-.8]].map(([a,b])=>see(add(add(p,T,a*w*d),q.r,b*w)));g.beginPath();V.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0],a[1]));g.closePath();g.fillStyle=`rgba(255,250,240,${v.toFixed(2)})`;g.fill()}}};
+   if(lit>.02&&h[0]>0&&h[0]<1){const x=h[0]*n,i=min(n-1,x|0),q=R[i];if(at(i)){const d=(h[2]||1),T=hat(add(R[i+1].p,q.p,-1)),p=add(q.p,add(R[i+1].p,q.p,-1),x-i),w=s.w*(s.taper?max(.45,1-(1-s.taper)*q.u):1),v=lit*(s.out?step(1,1-s.out,h[0]):1)*(s.in?step(0,s.in,h[0]):1),V=[[1.9,0],[-1.1,.8],[-.6,0],[-1.1,-.8]].map(([a,b])=>see(add(add(p,T,a*w*d),q.r,b*w)));g.beginPath();V.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0],a[1]));g.closePath();g.fillStyle=`rgba(255,250,240,${v.toFixed(2)})`;g.fill()}}};
   if(s.hide)strips(0);if(s.mid){part(s.mid);under()}strips(1);
-  g.lineCap='round';if(s.row&&lit>.02)for(let j=0;j<s.row+1;j++){const u=((j+t*2.1)%s.row)/s.row,i=min(n-1,u*n|0),a=see(add(R[i].p,add(R[i+1].p,R[i].p,-1),u*n-i)),v=lit*step(0,.03,u)*step(1,.95,u)*(go===undefined||u<go?1:0);g.strokeStyle=`rgba(255,226,150,${v.toFixed(2)})`;g.lineWidth=3.6*(1-(1-s.taper)*u);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0]+.01,a[1]);g.stroke()}
   if(s.front){part(s.front,s.free);if(!s.free)under()}
   if(lit<1){g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(9,5,8,${(.44*(1-lit)).toFixed(3)})`;g.fillRect(box[0],box[1],box[2],box[3]);g.globalCompositeOperation='source-over'}
   bloom(cv,.08+.17*lit);
   if(name){g.setTransform(z,0,0,z,-box[0]*z,-box[1]*z);const col=TINT[k];g.font='italic 800 27px "Saira Condensed","Arial Narrow",sans-serif';g.textAlign='center';g.lineWidth=1;g.shadowColor=`rgba(${col.join()},${.7*lit})`;g.shadowBlur=3.5*z*lit;g.fillStyle=mixc(col,.1,.30+.25*lit);g.fillText(s.name,70,184);g.strokeStyle=mixc(col,.12+.68*lit,.85+.15*lit);g.strokeText(s.name,70,184);g.shadowBlur=0}}
- return{draw,crop:S.map(s=>s.crop)}})();
-// the loading screen: the sign of the map, with its road lighting up as far as the loading has come
-const SPLASH=(()=>{const $=i=>document.getElementById(i),el=$('ld'),v=document.createElement('canvas');$('ldc').append(v);let k=0,on=true,q=0,t=0,last=0,w=0,box=null;try{k=+(localStorage.getItem('overheat-map')??0)}catch(_){ }if(!SIGNS.crop[k])k=0;
+ return{draw,crop:S.map(s=>s.crop),rush:S.map(s=>!!s.rush)}})();
+// the loading screen: the sign of the map, with its road lighting up as far as the loading has come. Once loaded, the ship always races on to the end of the road before the screen goes away. rush: on a road that does not come towards you the ship has to sprint harder to look as fast
+const SPLASH=(()=>{const $=i=>document.getElementById(i),el=$('ld'),v=document.createElement('canvas');$('ldc').append(v);let k=0,on=true,q=0,t=0,last=0,w=0,box=null,over=false,since=0,asked=false;const END=1.1,late=()=>since&&(document.hidden||performance.now()-since>8000);try{k=+(localStorage.getItem('overheat-map')??0)}catch(_){ }if(!SIGNS.crop[k])k=0;
  const fit=()=>{const W0=$('ldc').offsetWidth,d=devicePixelRatio||1;if(!W0||W0*d===w)return;w=W0*d;const z=W0/140,x=Math.ceil(30*z),y=Math.ceil(50*z),W=W0+2*x,H=Math.round(196*z)+y+Math.ceil(10*z);v.width=Math.round(W*d);v.height=Math.round(H*d);v.style.cssText=`left:${-x}px;top:${-y}px;width:${W}px;height:${H}px`;box=[-x/z,-y/z,W/z,H/z]};
- const o={p:0,get on(){return on},draw(dt){fit();if(!box)return;q+=(Math.max(q,o.p)-q)*(1-Math.exp(-dt*3));t+=dt;SIGNS.draw(v,k,t,.25+.75*q,box,true,q)},
-  show(m,p=0){if(m!==k||!on){k=m;q=p;t=0}if(on)return;on=true;last=0;el.hidden=false;el.classList.remove('off');requestAnimationFrame(step)},
-  hide(){if(!on)return;on=false;el.classList.add('off');setTimeout(()=>{if(!on)el.hidden=true},400)},
+ const o={p:0,get on(){return on},
+  // has the ship reached the end? Only counts while you wait for a map, not when the page opens. A page in the background does not draw, so there it counts as done right away
+  get done(){if(!on||!asked||q>=END)return true;if(o.p<1){since=0;return false}since=since||performance.now();return late()},draw(dt){fit();if(!box)return;if(o.p<1&&!over)q+=(Math.max(q,o.p)-q)*(1-Math.exp(-dt*3));else q=Math.min(END,q+dt*(SIGNS.rush[k]?.3+2*q:.45+1.1*q));t+=dt;SIGNS.draw(v,k,t,.25+.75*Math.min(1,q),box,true,q);if(over&&q>=END)o.hide(true)},
+  show(m,p=0){over=false;asked=true;if(m!==k||!on){k=m;q=p;t=0;since=0}if(on)return;on=true;last=0;el.hidden=false;el.classList.remove('off');requestAnimationFrame(step)},
+  hide(now){if(!on)return;if(!now&&q<END&&!late()){over=true;return}over=false;on=false;el.classList.add('off');setTimeout(()=>{if(!on)el.hidden=true},400)},
   say(a,b,l,back){if($('ldt').textContent!==a)$('ldt').textContent=a;if($('lds').textContent!==b)$('lds').textContent=b;$('ldb').hidden=!back;const u=$('ldw'),key=JSON.stringify(l||0);if(u.key!==key){u.key=key;u.hidden=!l;u.replaceChildren(...(l||[]).map(p=>{const e=document.createElement('li'),i=document.createElement('i');e.textContent=p.name+(p.me?' (you)':'');i.textContent=p.ok?'Ready':'Loading';e.className=p.ok?'ok':'';e.append(i);return e}))}}};
- const step=n=>{if(!on)return;requestAnimationFrame(step);const dt=last?Math.min(.05,(n-last)/1000):0;last=n;o.draw(dt)};o.draw(0);requestAnimationFrame(step);document.fonts?.load('italic 800 27px "Saira Condensed"').then(()=>{w=0},()=>{});return o})();
+ const step=n=>{if(!on)return;requestAnimationFrame(step);const dt=last?Math.min(.25,(n-last)/1000):0;last=n;o.draw(dt)};o.draw(0);requestAnimationFrame(step);document.fonts?.load('italic 800 27px "Saira Condensed"').then(()=>{w=0},()=>{});return o})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 function game(){
 const $=i=>document.getElementById(i);
-const fail=m=>{SPLASH.hide();$('msg').textContent=m;$('go').hidden=true};
+const fail=m=>{SPLASH.hide(true);$('msg').textContent=m;$('go').hidden=true};
 window.addEventListener('error',e=>fail('The game could not start: '+e.message));
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
@@ -2413,7 +2414,7 @@ const LOAD={ok:new Set(),p:{},hold:false,
   }catch(e){console.warn('Loading in the background did not work',e)}
   this.p[k]=1;this.ok.add(k);settle=-1;ft=16;slow=0;if(MAP===k){first=true;render(1/60)}NET.at=0}};
 // is the map that is chosen now ready to be raced on?
-const okay=(k=mapPick)=>MAP===k&&(TEST?!LOAD.hold:LOAD.ok.has(k));
+const loaded=(k=mapPick)=>MAP===k&&(TEST?!LOAD.hold:LOAD.ok.has(k)),okay=k=>loaded(k)&&SPLASH.done;
 // the race you asked for starts as soon as its map is ready
 let want=false;const PATIENCE=30;
 function gate(){document.body.classList.toggle('dark',!TEST&&!LOAD.ok.has(MAP));
@@ -2421,9 +2422,9 @@ function gate(){document.body.classList.toggle('dark',!TEST&&!LOAD.ok.has(MAP));
  if(NET.waiting&&!NET.on){if(!NET.joined||!l[0]?.me)NET.waiting=0;else if(l.every(p=>p.ok)||performance.now()-NET.waiting>PATIENCE*1000){NET.waiting=0;NET.go();return}}
  if(want&&(NET.on||NET.busy))want=false;if(want&&here){want=false;start()}
  if(!(want||w||race1)){SPLASH.hide();return}
- SPLASH.p=here?1:MAP===mapPick?LOAD.p[mapPick]||.05:.05;SPLASH.show(mapPick);
+ SPLASH.p=loaded()?1:MAP===mapPick?LOAD.p[mapPick]||.05:.05;SPLASH.show(mapPick);
  if(w)SPLASH.say(here?'Waiting for the others':'Loading','The race starts when everyone is ready, or in '+w+(w>1?' seconds.':' second.'),l,true);else SPLASH.say('Loading',race1?'The others are starting. You can drive as soon as the map is ready.':'',null,true)}
-$('ldb').onclick=()=>{want=false;if(NET.on)NET.quit('You left the race.');else if(NET.waiting){NET.waiting=0;NET.at=0;NET.send()}else if(NET.joined)NET.leave();$('ldb').blur();gate()};
+$('ldb').onclick=()=>{want=false;SPLASH.hide(true);if(NET.on)NET.quit('You left the race.');else if(NET.waiting){NET.waiting=0;NET.at=0;NET.send()}else if(NET.joined)NET.leave();$('ldb').blur();gate()};
 /* ---------- Driving ---------- */
 const car=o=>({s:30,u:0,v:120,yaw:0,vy:0,roll:0,st:0,en:1,boost:0,pad:0,shake:0,h:0,vh:0,pt:0,air:null,fall:0,lap:1,t:0,best:0,fin:0,pace:1,bo:false,draft:0,...o});
 const S=car({name:'You',col:'#ff4a1c',grp:ship0,si:U.uSI,ub:U.uBoost,trail:makeTrail(U.uBoost,[2.6,.42,.08])});
@@ -2466,6 +2467,7 @@ function start(){soundOn();if(MAP!==mapPick&&(TEST||WORLDS[mapPick]))setMap(mapP
  const slow=/intel|radeon(\(tm\)|™)? *(vega *\d* *)?(graphics|\d{3}m\b)/i.test(g)&&!/\barc\b.*\b[ab]\d{3}|\brx\b/i.test(g);$('gpu').hidden=off||!slow||!/Windows/.test(navigator.userAgent);$('gpuX').onclick=()=>{$('gpu').hidden=true;try{localStorage.setItem('overheat-gpu','1')}catch(_){ }}}
 /* Patch notes: every push to the site is one version, newest first. [version, date, title, what changed for the player] */
 const NOTES=[
+['1.26','2026-12-28','All the way',['The loading screen always finishes: the ship races on to the end of its road before the game appears.','The Swarm card has a ship on its road too, instead of a row of lights.','The ships on the cards of Vertigo, Swarm and Canopy are as fast as the others.']],
 ['1.25','2026-12-28','Quicker start',['The very first time you open the game it is ready much sooner. Every map now only prepares what it needs itself.','Swarm: the puff of scales is back when a dragonfly catches its prey.','Convection: no more gap in the road at the bottom of the crater before the volcano erupts.','Everything else looks, sounds and drives the same.']],
 ['1.24','2026-12-27','Ready, set',['A loading screen: the road on the sign of the map lights up while the map is being prepared. The menu keeps working in the meantime.','Playing together: the race now waits until everyone has loaded the map, for at most 30 seconds. If you are still loading by then, your ship waits on the grid until you are ready.','The lobby shows who is ready.']],
 ['1.23','2026-12-27','Macaws',['Canopy: when you break through the leaf roof you scare up a group of macaws. They fly along with you over the leaves and then turn away.','Canopy: the boa warns you now. It flicks its tongue and hisses before it lunges, always at the same spot.','The Canopy card in the menu shows the boa in the dark.']],

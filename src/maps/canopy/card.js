@@ -1,7 +1,7 @@
 {name:'Canopy',c:['#2fe878','#ff9a2a'],tint:'#3fe08a',w:1.45,lw:.2,cam:{e:[0,5.6,0],yaw:0,pitch:.10,f:112,cx:70,cy:98},crop:22,in:.16,out:.16,
  // the road runs over the forest floor to the boa, passes behind its head and goes up over its neck. at: the place that is seen at x, y in the drawing, d away
  road:(()=>{const at=(x,y,d)=>{const X=(x-70)/112*d,Y=(98-y)/112*d;return[X,5.6+Y*cos(.1)-d*sin(.1),d*cos(.1)+Y*sin(.1)]};return road(spline([[1.2,0,6.6],[-1.2,0,9.4],[-2.5,0,12.4],[-1.5,0,16],[.6,.1,20],[2.8,.7,23.5],at(88,100,26),at(93,85,27),at(91,67,27),at(87,49,27),at(90,32,27),at(100,18,26),at(112,8,25),at(123,-3,24)]),(t,u)=>{const k=step(.36,.80,u),a=hat(cross([0,1,0],t)),b=hat(cross(t,[0,0,1]));return add(a.map(x=>x*(1-k)),b,k)},240)})(),
- head:t=>[t%3.4/2.6*1.05+.05,.13],hide:p=>p[1]>3.4,
+ head:t=>{const k=t%1.8/.95;return[k*.32+k*k*.72,.3]},rush:true,hide:p=>p[1]>3.4,
  back(g,t,lit){const G=g.createLinearGradient(0,0,0,196);G.addColorStop(0,'#050d0c');G.addColorStop(1,'#020605');g.fillStyle=G;g.fillRect(0,0,140,196);
   // the lamps of the bulldozers, far behind the trees, and the mist they light up
   const k=.5+.5*lit;for(const[x,y,q,b]of[[22,80,74,.34],[22,80,26,.42]]){const L=g.createRadialGradient(x,y,0,x,y,q);L.addColorStop(0,`rgba(205,230,216,${b*k})`);L.addColorStop(.45,`rgba(130,170,150,${b*.34*k})`);L.addColorStop(1,'rgba(90,130,112,0)');g.fillStyle=L;g.fillRect(0,0,140,196)}

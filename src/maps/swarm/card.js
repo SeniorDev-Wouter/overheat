@@ -1,6 +1,6 @@
 {name:'Swarm',c:['#ffb01e','#6fd6ff'],w:1.05,lw:.15,taper:.34,cam:{e:[0,0,-20],yaw:0,pitch:0,f:150,cx:70,cy:82},crop:6,in:.10,
  // what the racer sees: the road winds down the pit, further and further away, into the jaws of the antlion
- road:road(spline([[-1.5,-10.4,0],[-.6,-8.6,0],[2.8,-7.2,0],[4.3,-5.6,0],[2.4,-4.2,0],[-1.7,-3.6,0],[-3.1,-2.4,0],[-1.6,-1.2,0],[1.1,-.8,0],[1.9,.2,0],[.7,1.1,0],[0,2.1,0],[0,3.6,0]],12),t=>[-t[1],t[0],0],240),row:24,
+ road:road(spline([[-1.5,-10.4,0],[-.6,-8.6,0],[2.8,-7.2,0],[4.3,-5.6,0],[2.4,-4.2,0],[-1.7,-3.6,0],[-3.1,-2.4,0],[-1.6,-1.2,0],[1.1,-.8,0],[1.9,.2,0],[.7,1.1,0],[0,2.1,0],[0,3.6,0]],12),t=>[-t[1],t[0],0],240),head:t=>{const k=t%1.8/.95;return[k*.32+k*k*.72,.3]},rush:true,
  back(g){const G=g.createLinearGradient(0,0,0,196);G.addColorStop(0,'#9c5616');G.addColorStop(1,'#4a2406');g.fillStyle=G;g.fillRect(0,0,140,196);
   [[104,92,'#7e4410'],[84,74,'#63340b'],[65,57,'#472307'],[47,41,'#2c1405'],[30,25,'#120702']].forEach(([a,b,c],i)=>{g.beginPath();g.ellipse(70,82-i*5,a,b,0,0,TAU);g.fillStyle=c;g.fill()})},
  front(g,t){const o=.04+.09*sin(t*1.1);g.translate(70,46);g.scale(.88,-.88);g.translate(-70,-160);
