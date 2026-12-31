@@ -11,6 +11,8 @@ An anti-gravity racing game. Race bots, or host a lobby and race your friends.
 - `src/core`: the engine. Track, driving, weapons, bots, camera, sound, menu, online. It knows no map by name.
 - `src/maps/<name>/map.js`: everything of one map: track, colours, music, scenery, sounds, animals, and its own pieces of the materials.
 - `src/maps/<name>/card.js`: the card of the map in the menu.
+- `src/racers/<name>.js`: everything of one racer: its two items, their numbers, effects and sounds, and how a bot uses them. `hull` builds its ship; without one it flies the standard ship (see the top of `src/core/ships.js`).
+- `src/racers/list.txt`: the racers, in the order of the menu.
 - `src/maps/list.txt`: the maps, in the order of the menu.
 - `src/core/notes.js`: the patch notes. Every version gets an entry at the top.
 
@@ -31,6 +33,14 @@ A map only has to have a name, a text, a start, corners, a look, an icon and mus
 | Camera and flight | `eye` `turn` `lens` `flight` `airName` |
 | Sound | `sound` `sfx` `calls` |
 | Materials | `glsl` (its own pieces, see `GLSL` in `src/core/light.js`) and `uniforms` |
+
+## Adding a racer
+
+1. Make a file in `src/racers`. What an item can have is listed at the top of `src/core/weapons.js`.
+2. Add its name to `src/racers/list.txt`.
+3. Run `node build.js`.
+
+A new item that others have to see online also needs a place in `pack` and `take` in `src/core/online.js`.
 
 ## Checking
 

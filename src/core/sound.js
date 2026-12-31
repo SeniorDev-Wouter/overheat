@@ -112,12 +112,12 @@ const SFX={
  repOn:o=>{for(const[i,f]of[392,523,659].entries())tone(o,'sine',f,f,.22,.3,i*.07)},
  repOff:o=>{for(const[i,f]of[659,523].entries())tone(o,'sine',f,f,.16,.22,i*.07)},
  hook:o=>{burst(o,'bandpass',900,2600,1.2,.28,.6);tone(o,'triangle',240,620,.3,.35);tone(o,'sine',120,60,.2,.7,.26)},
- turbo:o=>{tone(o,'sine',200,26,1.3,1.6);burst(o,'lowpass',4200,110,.7,1.1,1.5);tone(o,'triangle',70,330,1.6,.4);burst(o,'bandpass',300,2400,.6,2.4,.7,.1)},
+ turbo:o=>{// the boost, but bigger: the same layers, lower, louder and longer, with a second blow right behind it
+  tone(o,'sine',190,24,1.1,2.4);tone(o,'triangle',95,22,.7,1.1);tone(o,'sine',120,20,1.3,1.5,.12);burst(o,'lowpass',4200,80,.7,.8,2.3);burst(o,'bandpass',200,1900,.8,1.2,1.1,.04)},
  charge:o=>{tone(o,'sine',180,900,.34,.35);tone(o,'triangle',360,1500,.34,.12)},
  pulse:o=>{tone(o,'sine',190,28,.7,1.4);burst(o,'lowpass',3200,90,.7,.6,1.1);tone(o,'triangle',900,140,.3,.2)},
  warn:(o,x)=>{const f=620+x*380;tone(o,'triangle',f,f,.07,.42);tone(o,'sine',f*1.5,f*1.5,.07,.14)},
  boom:(o,x)=>{const k=x/9;burst(o,'lowpass',2400,70,.6,.55+.45*k,1.15*k);tone(o,'sine',110,26,.5+.25*k,.95);burst(o,'highpass',2500,5000,.5,.12,.3)},
- launch:o=>{burst(o,'bandpass',300,3200,.8,.5,.9);tone(o,'sawtooth',90,340,.28,.35);tone(o,'sine',130,34,.5,.8)},
  grab:(o,k)=>{const h=k=='b'?1:.55,v=k=='b'?.5:1.3;for(const[f,a]of[[1870,.13],[2710,.09],[4130,.05]])tone(o,'sine',f*h*(.96+Math.random()*.08),f*h*.98,.1+.12*(1-h),a*v);tone(o,'sine',190*h,70*h,.09,.35*v)},
  magOn:o=>{tone(o,'sine',150,48,.16,.8);for(const f of[430,1130,1690])tone(o,'triangle',f,f*.97,.07,.16);tone(o,'sawtooth',38,110,.35,.12);burst(o,'lowpass',900,150,1,.09,.5)},
  magOff:o=>{tone(o,'sine',105,32,.4,.45);tone(o,'triangle',610,580,.05,.12)},
@@ -125,7 +125,7 @@ const SFX={
  hit:o=>{burst(o,'lowpass',1500,200,1,.12,.55);tone(o,'triangle',170,60,.12,.4)},
  tick:o=>tone(o,'sine',1750,1500,.04,.16),
  kill:o=>{tone(o,'triangle',620,625,.12,.32);tone(o,'triangle',930,940,.26,.36,.1)},
- wall:(o,x)=>{const k=clamp(x*4,.3,1);burst(o,'lowpass',1300,110,.8,.28,.9*k);tone(o,'sine',95,38,.24,.8*k)},
+ wall:(o,x)=>{const k=x>.26?clamp(x*3,.3,1):.1+x;burst(o,'lowpass',1300,110,.8,.28,.9*k);tone(o,'sine',95,38,.24,.8*k)},
  pad:o=>{burst(o,'bandpass',500,3800,.9,.5,.5);tone(o,'sawtooth',150,460,.38,.18)},
  boost:o=>{tone(o,'sine',165,30,.75,1.5);tone(o,'triangle',85,27,.45,.6);burst(o,'lowpass',5200,120,.7,.5,1.5);burst(o,'bandpass',260,2600,.6,.95,.8,.04);burst(o,'highpass',4000,2500,.7,.05,.6)},
  jump:(o,x)=>{burst(o,'bandpass',420,2600,.7,x?1.3:.55,.8);tone(o,'sine',70,x?260:180,x?.9:.4,.5)},
@@ -133,7 +133,6 @@ const SFX={
  lift:o=>{burst(o,'bandpass',300,1900,.6,1.1,1);tone(o,'sine',90,210,.9,.35);burst(o,'highpass',2600,5200,.5,.7,.16,.1)},
  boostEnd:o=>{burst(o,'bandpass',1500,220,.7,.4,.45);tone(o,'sine',72,36,.25,.3)},
  pass:(o,x)=>burst(o,'bandpass',1500,330,.8,.5,clamp(.25+x/90,.25,.8)),
- swap:o=>tone(o,'triangle',760,940,.05,.16),
  alarm:(o,x)=>{const f=720+x*420;tone(o,'square',f,f*.8,.1,.17);tone(o,'triangle',f,f*.8,.11,.3)},
  low:o=>{tone(o,'sine',330,300,.13,.4);tone(o,'sine',330,300,.13,.3,.17)},
  lock:o=>{tone(o,'sine',1250,1250,.045,.13);tone(o,'sine',1660,1660,.05,.13,.06)},
@@ -153,25 +152,27 @@ function noiseLoop(make){const sr=snd.ac.sampleRate,n=sr*3|0,b=snd.ac.createBuff
 // The sounds of the maps. calls: sounds that always get through. hush: how many seconds everything else is turned down, soft: only a little. to: fx, beast or chest
 const CALLS={};for(const m of MAPS){Object.assign(SFX,m.sfx);Object.assign(CALLS,m.calls)}
 // plays a sound where it happens: quieter with distance and panned to the side it comes from
-function sfx(name,from,x){const call=CALLS[name];if(!snd||race.mode=='demo'||snd.live>70&&!call)return; // the animals always get through, however busy the fight is
+function sfx(name,from,x){const call=CALLS[name];if(!snd||race.mode=='demo'||race.mode=='done'&&call||snd.live>70&&!call)return; // the animals always get through, however busy the fight is
  const t=snd.ac.currentTime,own=!from||from===S,key=name+(own?'':'*');if(t-(snd.last[key]??-9)<(GAP[name]||0))return;
  let g=1,p=0;if(!own){const d=wrap(from.s-S.s),e=from.u-S.u,far=Math.hypot(d,e);if(far>300)return;g=.85/(1+Math.pow(far/42,1.7));p=clamp(e/(9+Math.abs(d)*.35),-.9,.9)}
  snd.last[key]=t;const pan=snd.ac.createStereoPanner(),out=snd.gain(g,pan);pan.pan.value=p;if(call?.hush){if(!call.soft||t>snd.hush)snd.hushK=call.soft?.75:.5;snd.hush=Math.max(snd.hush,t+call.hush)}pan.connect(snd[call?.to||(call?'beast':'fx')]);if(/boom|rocket|launch|gun|wall|end|go|boost$|magOn|pulse|turbo|land/.test(name)||call?.echo)pan.connect(snd.echo);SFX[name](out,x);setTimeout(()=>{pan.disconnect()},5000)}
 // the sounds that never stop, and events that are easiest to spot by comparing with the previous frame
 const was={};
-function soundTick(dt){if(!snd)return;if(VOL)D.sound?.(dt);const q=snd.set,on=race.mode!='demo',v=S.v,b=S.boost,dead=S.dead>0,quiet=race.mode=='done'?.35:1;q(snd.mixer.gain,1.1*quiet,.3);const hush=snd.ac.currentTime<snd.hush;q(snd.engines.gain,hush?snd.hushK:1,hush?.06:.35);
+// what a map plays without end goes through here (to: 'mixer' or 'beast'). It can only be heard during a race on that map, never in a menu or on another map
+const mapOut=to=>{const all=snd.maps??={},k=D.name+' '+to;return all[k]??=Object.assign(snd.gain(0,snd[to]),{of:D.name})};
+function soundTick(dt){if(!snd)return;if(VOL)D.sound?.(dt);const q=snd.set,racing=race.mode=='race'||race.mode=='count';for(const k in snd.maps)q(snd.maps[k].gain,racing&&snd.maps[k].of==D.name?1:0,racing?.05:.25);const on=race.mode!='demo',v=S.v,b=S.boost,dead=S.dead>0,quiet=race.mode=='done'?.35:1;q(snd.mixer.gain,1.1*quiet,.3);const hush=snd.ac.currentTime<snd.hush;q(snd.engines.gain,hush?snd.hushK:1,hush?.06:.35);
  // the engine sits in the background at a steady speed and comes forward when you accelerate or brake
  const pull=Math.abs(v-(was.v??v))/Math.max(dt,.004);was.v=v;was.load=mix(was.load||0,clamp(pull/70,0,1),1-Math.exp(-dt*5));const idle=race.mode=='count'?5*Math.sin(time*7)+8:0;
- snd.mine.set(40+v*.2+b*8+idle,190+v*1.5+was.load*320+b*300,on&&!dead?.17+was.load*.2:0,clamp((S.st||0)*.12,-.2,.2),clamp(v/900,0,.3)+was.load*.25);
- const burn=clamp(b*1.15-.1,0,1);q(snd.roar,on&&!dead?burn*.3:0,.05);q(snd.roarF,170+burn*330,.12);q(snd.roarS,38+burn*15,.15);
- for(let i=0;i<4;i++)q(snd.coil[i],[50,100.7,50,5.5][i]*(S.magOn?1.32:1),S.magOn?1.1:.2);
+ snd.mine.set(40+v*.2+b*8+S.tb*10+idle,190+v*1.5+was.load*320+b*300,on&&!dead?.17+was.load*.2:0,clamp((S.st||0)*.12,-.2,.2),clamp(v/900,0,.3)+was.load*.25);
+ const burn=clamp(b*1.15-.1,0,1);q(snd.roar,on&&!dead?burn*(.3+.25*S.tb):0,.05);q(snd.roarF,170+burn*330,.12);q(snd.roarS,38+burn*15,.15);
+ for(let i=0;i<4;i++)q(snd.coil[i],[50,100.7,50,5.5][i]*(S.magOn?1.32:S.grp.hull.blade?2:1),S.magOn?1.1:.2);
  // the wind swells while you are in the air and dies down slowly after you land: a small jump gives a hint of a howl, a giant one all of it. At top speed on the road there is always a trace. Under water there is no wind to howl
  {const W=snd.wind,wet=D.wet?.()?1:0,x=on&&!dead?Math.min(1.5,Math.pow(v/300,2)):0,fly=S.air?1:0,t=time;was.fly=mix(was.fly||0,fly,1-Math.exp(-dt*(fly?.8:.7)));const y=(.10*ss(180,300,v)+.90*Math.pow(was.fly,1.5))*(1-wet);
   q(W.rush.g,x*mix(.28,.40,was.fly)*(.85+.15*Math.sin(t*1.9)*Math.sin(t*.73))+(on&&!dead?S.draft*.12:0),.12);q(W.rush.f[1],70,.2);q(W.rush.f[0],(260+v*1.1+S.draft*260)*(wet?.6:1),.2);
   W.howl.forEach((h,i)=>{const a=t*[.61,.83,1.07][i]+i*2.1,bend=.7*Math.sin(a*.6)+.3*Math.sin(a*1.37+i),gust=Math.pow(.5+.5*Math.sin(t*[.55,.74,.93][i]+i*2.4+.8*Math.sin(t*.31+i)),1.2),f=[230,350,540][i]*(.62+.52*Math.min(1.35,v/300))*Math.pow(2,bend*.24);
    q(h.g,x*y*[1,.8,.4][i]*(.4+.6*gust),.12);for(const p of h.f)q(p,f,.10)})}
  
- const edge=cell(S.s).w-3.7-Math.abs(S.u);q(snd.scrape.g,on&&!dead&&edge<.15&&v>40?.3:0,.03);q(snd.hum,on&&S.magOn?.38:0,.05);music();
+ const edge=cell(S.s).w-3.7-Math.abs(S.u);q(snd.scrape.g,on&&!dead&&edge<.15&&v>40?.3:0,.03);{const full=!!S.grp.hull.blade&&chargeOf(S)>=1;q(snd.hum,on&&!dead?(S.magOn?.38:full?.06:0):0,S.magOn?.05:.3)}music();
  // the three closest rivals get their own engine, with the pitch shift you hear when something flies past
  const near=cars.filter(c=>c!==S&&!c.dead&&c.P).map(c=>{const d=wrap(c.s-S.s);return{c,d,far:Math.hypot(d,c.u-S.u)}}).filter(o=>o.far<170).sort((a,b)=>a.far-b.far).slice(0,3);
  for(const e of snd.others)if(e.car&&!near.some(o=>o.c===e.car)){e.set(120,500,0,0,0);e.car=null}
@@ -180,8 +181,8 @@ function soundTick(dt){if(!snd)return;if(VOL)D.sound?.(dt);const q=snd.set,on=ra
   e.set((60+c.v*.3+c.boost*14)*voice*(1-c.dop/260),420+c.v*2.4+c.boost*700,on?.42/(1+Math.pow(far/16,1.6)):0,clamp((c.u-S.u)/(7+Math.abs(d)*.3),-.85,.85),.3+c.boost*.4)}
  for(const c of cars)if(c!==S){const d=wrap(c.s-S.s);if(c.side0!==undefined&&Math.abs(d)<25&&Math.abs(c.side0)<25&&Math.sign(d)!==Math.sign(c.side0)&&!c.dead&&!dead)sfx('pass',c,Math.abs(c.v-S.v));c.side0=d}
  if(on){const n=race.mode=='count'?Math.ceil(race.c):0;if(n&&n!==was.n)sfx('count');if(was.n&&!n){sfx('go');snd.step=0;snd.next=snd.ac.currentTime+.03}was.n=n;
-  if(play&&race.mode=='race'){if(S.lap>was.lap&&S.lap>1&&S.lap<=LAPS)sfx('lap');if(armed&&S.load.length&&race.t>UNLOCK&&was.t<=UNLOCK)sfx('unlock');if(S.lock&&S.lock!==was.lock)sfx('lock');if(S.sel!==was.sel)sfx('swap');if(was.rock>0&&S.rock<=0||was.pulse>0&&S.pulse<=0||was.hookT>0&&S.hookT<=0||was.turboT>0&&S.turboT<=0||was.mg<1&&S.mag>=1)sfx('ready');if(S.threat){if((was.wt=(was.wt||0)-dt)<=0){const x=clamp(1-S.threat.d/(S.threat.q.cl||30)/3,0,1);sfx('warn',null,x);was.wt=.6-x*.5}}else was.wt=0;if(b>.12&&was.b<=.12)sfx('boost');if(b<.5&&was.b>=.5)sfx('boostEnd');if(S.burn){if((was.beep=(was.beep||0)-dt)<=0){const x=1-S.hp/100;sfx('alarm',null,x);was.beep=.34-x*.22}}else was.beep=0;if(S.hp<35&&!dead&&!S.burn){if((was.lw=(was.lw||0)-dt)<=0){sfx('low');was.lw=1.1}}else was.lw=0;if(S.magOn!==was.mag)sfx(S.magOn?'magOn':'magOff');if(was.dead&&!dead)sfx('back')}}
- Object.assign(was,{mag:S.magOn,mg:S.mag,lap:S.lap,t:race.t,lock:S.lock,sel:S.sel,rock:S.rock,pulse:S.pulse,hookT:S.hookT,turboT:S.turboT,b,dead})}
+  if(play&&race.mode=='race'){if(S.lap>was.lap&&S.lap>1&&S.lap<=LAPS)sfx('lap');if(armed&&S.load.length&&race.t>UNLOCK&&was.t<=UNLOCK)sfx('unlock');if(S.lock&&S.lock!==was.lock)sfx('lock');if(S.load.some(k=>was.ready&&was.ready[k]===false&&WEAPONS[k].ready?.(S)))sfx('ready');if(S.threat){if((was.wt=(was.wt||0)-dt)<=0){const x=clamp(1-S.threat.d/(S.threat.q.cl||30)/3,0,1);sfx('warn',null,x);was.wt=.6-x*.5}}else was.wt=0;if(b>.12&&was.b<=.12&&!(S.turbo>0))sfx('boost');if(b<.5&&was.b>=.5)sfx('boostEnd');if(S.burn){if((was.beep=(was.beep||0)-dt)<=0){const x=1-S.hp/100;sfx('alarm',null,x);was.beep=.34-x*.22}}else was.beep=0;if(S.hp<35&&!dead&&!S.burn){if((was.lw=(was.lw||0)-dt)<=0){sfx('low');was.lw=1.1}}else was.lw=0;if(S.magOn!==was.mag)sfx(S.magOn?'magOn':'magOff');if(was.dead&&!dead)sfx('back')}}
+ Object.assign(was,{mag:S.magOn,lap:S.lap,t:race.t,lock:S.lock,ready:Object.fromEntries(S.load.map(k=>[k,WEAPONS[k].ready?.(S)])),b,dead})}
 document.addEventListener('visibilitychange',()=>{if(snd)document.hidden?snd.ac.suspend():snd.ac.resume()});
 function drawSound(){if(snd)snd.set(snd.master.gain,loud(),.02);$('mute').textContent=muted||!volume?'Sound off':'Sound on';$('mute2').setAttribute('aria-pressed',!(muted||!volume));$('wav').setAttribute('d',muted||!volume?'M16 9l6 6M22 9l-6 6':'M16 9q2.500 3 0 6M19 6q5 6 0 12');$('vol').value=Math.round(volume*100);$('mus').textContent=musicOn?'Music on':'Music off';try{localStorage.setItem('overheat-sound',JSON.stringify([muted,volume,musicOn]))}catch(_){ }}
 $('mute2').onclick=e=>{$('mute').onclick(e);e.currentTarget.blur()};$('mus').onclick=e=>{musicOn=!musicOn;drawSound();e.target.blur()};$('mute').onclick=e=>{muted=!muted;if(!muted&&!volume)volume=.8;drawSound();e.target.blur()};$('vol').oninput=e=>{volume=e.target.value/100;muted=false;drawSound()};$('vol').onchange=e=>e.target.blur();

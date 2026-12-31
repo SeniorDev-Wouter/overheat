@@ -15,10 +15,10 @@ function brain(c,dt){const q=c.sk||0;const f=frame(c.s),a=(frame(c.s+c.v*.3).kx+
  if(block&&!sit){const l=block.u-8.2,h=block.u+8.2,okL=l>=lo,okH=h<=hi;if(okL&&(!okH||Math.abs(l-c.u)<Math.abs(h-c.u)))aim=l;else if(okH)aim=h;else if(bd<17&&c.v>block.v)th=Math.min(th,.8)}
  aim=lo>hi?(lo+hi)/2:clamp(aim,lo,hi);if(need9)aim=clamp(aim,need9.u-7,need9.u+7);const wide=c.slip>0&&lo<=-m&&hi>=m;if(wide)aim=-Math.sign(a)*(f.w+6);if(c.air&&c.oops)aim=c.oops*(f.w+16);
  if(c.bo)c.wait=skill('wait',q)*(.85+Math.random()*.3);else if(c.en>.55)c.wait-=dt;
- // with turbo on board a bot saves up a full tank for it, but not for ever
- if(c.en>=.99)c.full+=dt;else if(c.en<.5)c.full=0;const save=armed&&c.load.includes('turbo')&&c.turboT<8&&c.hp>70&&race.mode=='race'&&!c.fin&&c.full<5;
- if(!save&&c.en>.55&&!(c.wait>0)&&Math.abs(a)<.0045)c.bo=true;if(c.en<.06&&!(race.mode=='race'&&!c.fin&&c.lap>=LAPS&&c.hp>40+q*8)||Math.abs(a)>.0075||th<=.8)c.bo=false;
+ // overboosting: in the last lap a bot gives almost everything, before that only while it has health to spare and nobody is hurting it
+ const bold=armed&&c.racer.bold,hp=c.hp+bonus(c),spare=race.mode=='race'&&!c.fin&&(c.lap>=LAPS?hp>40+q*8:hp>(armed&&c.racer.keeps?c.racer.keeps(c):62)+q*9&&(bold||!attacked(c,3)));
+ if((c.en>.55&&!(c.wait>0)||bold&&spare&&hp>42+q*10)&&!c.rep&&Math.abs(a)<.0045)c.bo=true;if(c.en<.06&&!spare||Math.abs(a)>.0075||th<=.8)c.bo=false;
  // hands are slower than eyes: the steering comes out a moment late
- const h=c.hands??=[],now=c.clock=(c.clock||0)+dt,late=skill('late',q);h.push([now,clamp((aim-c.u)*(wide?.12:.06)-c.yaw*2.7+f.kx*c.v*(D.slip?.7:.65)/(1.15+.2*Math.abs(f.kx*c.v)),-1,1)]);while(h.length>1&&h[1][0]<=now-late)h.shift();
+ const h=c.hands??=[],now=c.clock=(c.clock||0)+dt,late=skill('late',q);h.push([now,clamp((aim-c.u)*(wide?.12:.06)-c.yaw*2.7+f.kx*c.v*corner()/(1.15+.2*Math.abs(f.kx*c.v))/grip(c.v),-1,1)]);while(h.length>1&&h[1][0]<=now-late)h.shift();
  if(c.air?.launch)return{st:clamp((clamp(c.lane||0,-5,5)-c.u)*.05-c.yaw*2.2,-1,1),th:1,br:0,bo:c.bo};
  return{st:h[0][1],th,br:0,bo:c.bo}}

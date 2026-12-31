@@ -1,9 +1,9 @@
 /* ---------- Shared GLSL: sky, materials and the ray tracer ---------- */
 const NB=32, NR=5, SUN=V(.16,.15,.95).normalize(),NJ=12;
-const U={uFar:{value:0},uTw:{value:new THREE.Vector2(-1,-1)},LEN:{value:1},G:{value:1},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
+const U={uFar:{value:0},uTw:{value:new THREE.Vector2(-1,-1)},LEN:{value:1},G:{value:1},uJ:{value:Array.from({length:NJ},()=>new THREE.Vector4(-9,-9,-9,-9))},uPad:{value:new Array(9).fill(-99)},uH:{value:Array.from({length:6},()=>V())},uLt:{value:V(1,1,1)},uAm:{value:V(1,1,1)},uRG:{value:[V(),V()]},uGC:{value:V()},uTime:{value:0},uFr:{value:0},uQ:{value:1},uNB:{value:24},uSun:{value:SUN},uA:{value:Array.from({length:NB},()=>new THREE.Vector4())},uBx:{value:Array.from({length:NB},()=>new THREE.Vector4())},uSI:{value:new THREE.Matrix4()},uCam:{value:V()},uBoost:{value:0},uRv:{value:0},uSR:{value:Array.from({length:NR},()=>new THREE.Matrix4())},uBR:{value:new Array(NR).fill(0)},uPI:{value:new THREE.Vector4(.1,4.1,1.95,0)},uPR:{value:Array.from({length:NR},()=>new THREE.Vector4(.1,4.1))},uCB:{value:Array.from({length:NR},()=>V())},uCL:{value:Array.from({length:NR},()=>V())}};
 const LIB=`
 precision highp float;precision highp int;
-uniform float uTime,uFr,uBoost,uBR[${NR}];uniform vec3 uCB[${NR}],uCL[${NR}];uniform mat4 uSR[${NR}];uniform int uQ,uNB,uRv;uniform vec3 uSun,uCam;uniform vec4 uA[${NB}],uBx[${NB}];uniform mat4 uSI;
+uniform float uTime,uFr,uBoost,uBR[${NR}];uniform vec3 uCB[${NR}],uCL[${NR}];uniform mat4 uSR[${NR}];uniform int uQ,uNB,uRv;uniform vec3 uSun,uCam;uniform vec4 uA[${NB}],uBx[${NB}];uniform mat4 uSI;uniform vec4 uPI,uPR[${NR}]; // where the engines of a ship are: middle, half their length, how far to the side and how high
 float W=${W.toFixed(1)},Ws=0.;const float WH=${WH.toFixed(2)};uniform float LEN,G,uPad[9];uniform vec4 uJ[${NJ}];uniform float uFar;uniform vec3 uH[6],uLt,uAm,uRG[2],uGC;
 //@roadHidden
 //@gateHidden
@@ -44,12 +44,13 @@ vec3 rot(vec3 v,vec2 c){return vec3(c.x*v.x-c.y*v.z,v.y,c.y*v.x+c.x*v.z);}
 vec3 rti(vec3 v,vec2 c){return vec3(c.x*v.x+c.y*v.z,v.y,-c.y*v.x+c.x*v.z);}
 float ell(vec3 o,vec3 d,vec3 c,vec3 r){o=(o-c)/r;d/=r;float a=dot(d,d),b=dot(o,d),k=b*b-a*(dot(o,o)-1.);if(k<0.)return -1.;return (-b-sqrt(k))/a;}
 bool farShip(vec3 o,vec3 d){o.z-=.9;float b=dot(o,d);return dot(o,o)-b*b>56.||(b>0.&&dot(o,o)>56.);}
-bool shipShadow(vec3 o,vec3 d,mat4 M){vec3 so=(M*vec4(o,1.)).xyz,sd=mat3(M)*d;if(farShip(so,sd))return false;
- return ell(so,sd,vec3(0,.1,.3),vec3(1.1,.6,4.8))>0.||ell(so,sd,vec3(-1.95,-.1,.4),vec3(.5,.4,4.))>0.||ell(so,sd,vec3(1.95,-.1,.4),vec3(.5,.4,4.))>0.;}
-void shipHit(vec3 o,vec3 d,mat4 M,float bo,vec3 body,vec3 liv,inout float T,inout vec3 c){vec3 so=(M*vec4(o,1.)).xyz,sd=mat3(M)*d;if(farShip(so,sd))return;
+bool shipShadow(vec3 o,vec3 d,mat4 M,vec4 e){vec3 so=(M*vec4(o,1.)).xyz,sd=mat3(M)*d;if(farShip(so,sd))return false;
+ return ell(so,sd,vec3(0,.1,.3),vec3(1.1,.6,4.8))>0.||ell(so,sd,vec3(-e.z,e.w-.1,e.x+.3),vec3(.5,.4,e.y-.1))>0.||ell(so,sd,vec3(e.z,e.w-.1,e.x+.3),vec3(.5,.4,e.y-.1))>0.;}
+// engines out in a wing are higher up: a softer mirror image, and a small one when the wing swings open and their fire dies down
+void shipHit(vec3 o,vec3 d,mat4 M,vec4 e,float bo,vec3 body,vec3 liv,inout float T,inout vec3 c){vec3 so=(M*vec4(o,1.)).xyz,sd=mat3(M)*d;if(farShip(so,sd))return;
  float a=ell(so,sd,vec3(0,.15,.1),vec3(1.05,.6,4.9));if(a>0.&&a<T){T=a;c=body;}
- for(int j=0;j<2;j++){float x=j==0?-1.95:1.95;a=ell(so,sd,vec3(x,-.05,.1),vec3(.5,.42,4.1));if(a>0.&&a<T){T=a;c=liv;}
-  a=ell(so,sd,vec3(x,-.05,4.6),vec3(.42,.36,1.2+bo*1.2));if(a>0.&&a<T){T=a;c=mix(vec3(9.,2.6,.5),vec3(3.,8.,11.),bo);}}}
+ for(int j=0;j<2;j++){float x=j==0?-e.z:e.z;a=ell(so,sd,vec3(x,e.w-.05,e.x),vec3(.5,.42,e.y));if(a>0.&&a<T){T=a;c=liv;}
+  a=ell(so,sd,vec3(x,e.w-.05,e.x+e.y+.4),vec3(.42,.36,(1.2+bo*1.2)*clamp((5.-e.z)*.6,.15,1.)));if(a>0.&&a<T){T=a;c=mix(vec3(9.,2.6,.5),vec3(3.,8.,11.),bo)*(e.z>2.2?.45:1.);}}}
 /* cheap reject: does the ray pass the box's bounding circle, seen from above? */
 bool miss(vec3 o,vec3 d,vec4 a,vec4 b){vec2 c=a.xz-o.xz;float r2=a.w*a.w+b.w*b.w,k=c.x*d.z-c.y*d.x;return k*k>r2*dot(d.xz,d.xz)||(dot(c,d.xz)<0.&&dot(c,c)>r2);}
 /* any hit towards the sun */
@@ -57,7 +58,7 @@ float shadow(vec3 o,vec3 d,bool ship){vec3 n;
 #ifdef BLOCKS
  for(int i=0;i<${NB};i++){if(i>=uNB)break;vec4 a=uA[i],b=uBx[i];if(miss(o,d,a,b))continue;vec3 q=rot(d,b.xy);if(slab(rot(o-a.xyz,b.xy),1./(q+1e-6),vec3(a.w,b.zw),n)>0.)return 0.;}
 #endif
- if(ship){if(shipShadow(o,d,uSI))return 0.;for(int i=0;i<${NR};i++){if(i>=uRv)break;if(shipShadow(o,d,uSR[i]))return 0.;}}
+ if(ship){if(shipShadow(o,d,uSI,uPI))return 0.;for(int i=0;i<${NR};i++){if(i>=uRv)break;if(shipShadow(o,d,uSR[i],uPR[i]))return 0.;}}
  return 1.;}
 vec3 bend(vec3 o,vec3 d,float t,vec2 K){float q=d.z*t;return o+d*t-vec3(K*q*q*.5,0.);}
 /* closest hit: monoliths, rails, gates, ship, track. o,d world; lo,ld in the track frame */
@@ -73,7 +74,7 @@ vec3 trace(vec3 o,vec3 d,vec3 lo,vec3 ld,vec2 K,bool ship){
  if(abs(ld.z)>.02){float dr=sign(ld.z),k=dr>0.?ceil(lo.z/G):floor(lo.z/G);
   for(int j=0;j<3;j++){float t=((k+dr*float(j))*G-lo.z)/ld.z;if(t>.05&&t<T&&t<far&&!noGate((k+dr*float(j))*G)){vec3 p=bend(lo,ld,t,K);float e=gateD(p.xy,max(W+Ws*ld.z*t,8.));if(e>0.&&e<1.3&&p.y>-1.){T=t;c=gate(e);}}}}
  if(!ship&&ld.y<0.){float t=-lo.y/ld.y;if(t>0.&&t<T){vec3 p=bend(lo,ld,t,K);if(abs(p.x)<W&&!gapAt(p.z)){T=t;float e=W-abs(p.x);c=vec3(.016,.014,.017)+haze(reflect(d,vec3(0,1,0)))*.22+railGlow(sign(p.x))*.5*exp(-e*.5);}}}
- if(ship){shipHit(o,d,uSI,uBoost,vec3(.42,.39,.37),vec3(.75,.12,.03),T,c);for(int i=0;i<${NR};i++){if(i>=uRv)break;shipHit(o,d,uSR[i],uBR[i],uCB[i]*.6,uCL[i]*.9,T,c);}}
+ if(ship){shipHit(o,d,uSI,uPI,uBoost,vec3(.42,.39,.37),vec3(.75,.12,.03),T,c);for(int i=0;i<${NR};i++){if(i>=uRv)break;shipHit(o,d,uSR[i],uPR[i],uBR[i],uCB[i]*.6,uCL[i]*.9,T,c);}}
  return T>1e8?sky(d):fog(c,d,T);}
 vec3 hash3(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yxz+33.33);return fract((q.xxy+q.yzz)*q.zyx)*2.-1.;}
 `;

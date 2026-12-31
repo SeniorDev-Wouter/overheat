@@ -30,7 +30,7 @@ const NET={room:null,joined:false,on:false,name:'',j:0,off:0,synced:false,pings:
   this.off=0;this.synced=true;this.begin({i:Math.floor(Math.random()*1e9)+1,t:Math.round(performance.now()+3900),a:this.mine?1:0,m:mapPick,c:[...bots,...hum.map(p=>[p.peer,p.name])]},me)},
  begin(R,host){const me=this.me(),used=new Set(R.c.filter(e=>e[0]===0).map(e=>e[1])),free=BOTS.filter((_,i)=>!used.has(i));soundOn();
   Object.assign(this,{R,host,on:true,done:R.i,own:R.c.map(e=>e[0]||host),taken:[],evs:[],hostName:clean(R.c.find(e=>e[0]===host)?.[1]),note:''});this.lastEv.clear();this.heard.clear();
-  mapPick=R.m||0;if(MAP!==mapPick)setMap(mapPick);armed=!!R.a;this.by=R.c.map((e,k)=>{const c=e[0]===me?S:e[0]===0?BOTS[e[1]]:free.pop();if(c!==S)Object.assign(c,botify(e[0]===0?e[2]:1),{name:e[0]===0?c.name0:clean(e[1])});onGrid(c,k,0,c===S?[...myLoad]:anyLoad());if(this.own[k]!==me)c.net={T:0};return c});
+  mapPick=R.m||0;if(MAP!==mapPick)setMap(mapPick);armed=!!R.a;const who=deal(R.c.length);this.by=R.c.map((e,k)=>{const c=e[0]===me?S:e[0]===0?BOTS[e[1]]:free.pop();if(c!==S)Object.assign(c,botify(e[0]===0?e[2]:1),{name:e[0]===0?c.name0:clean(e[1])});onGrid(c,k,0,c===S?picked():who[k]);if(this.own[k]!==me)c.net={T:0};return c});
   for(const p of new Set(this.own))this.heard.set(p,performance.now()+3000);
   cars=[...this.by.filter(c=>c!==S),S];clearTrack();S.best=0;play=true;race.mode='count';race.c=3;race.t=0;$('start').hidden=$('tab-res').hidden=true;$('notes').close();$('hud').hidden=false;$('res').hidden=true;this.at=0},
  valid(R){return R&&Number.isInteger(R.i)&&typeof R.t=='number'&&isFinite(R.t)&&(R.m===undefined||MAPS[R.m])&&Array.isArray(R.c)&&R.c.length<=16&&R.c.every(e=>Array.isArray(e)&&(e[0]===0?Number.isInteger(e[1])&&e[1]>=0&&e[1]<BOTS.length&&[0,1,2,3].includes(e[2]):typeof e[0]=='string'))&&new Set(R.c.map(e=>e[0]===0?e[1]:e[0])).size===R.c.length},
@@ -53,20 +53,21 @@ const NET={room:null,joined:false,on:false,name:'',j:0,off:0,synced:false,pings:
   if(!this.on)return;
   if(!this.room.connected()){this.cut??=now;if(now-this.cut>GONE)this.quit('The connection was lost.');return}this.cut=undefined;
   if(this.host!==this.me()){if(now-this.heard.get(this.host)>GONE||!peers.some(p=>p.peer===this.host)&&now-this.heard.get(this.host)>2500)this.quit(this.hostName+' left, so the race is over.');return}
-  this.own.forEach((o,k)=>{if(o===this.host)return;const q=now-this.heard.get(o);if(q>GONE||q>2500&&!peers.some(p=>p.peer===o)){const c=this.by[k];this.own[k]=this.host;this.taken.push(k);c.net=null;Object.assign(c,botify(1),{load:anyLoad(),hook:null,armour:[]});if(!c.fin)say(c.name+' left. A bot took over')}})},
+  this.own.forEach((o,k)=>{if(o===this.host)return;const q=now-this.heard.get(o);if(q>GONE||q>2500&&!peers.some(p=>p.peer===o)){const c=this.by[k];this.own[k]=this.host;this.taken.push(k);c.net=null;Object.assign(equip(c,c.racer),botify(1),{hook:null,armour:[]});if(!c.fin)say(c.name+' left. A bot took over')}})},
  // one ship's state as short whole numbers
- pack(c){const n=k=>c.armour.reduce((a,b)=>a+(b.k==k),0);return[c.id,Math.round(total(c)*10),Math.round(c.u*100),Math.round(c.v*10),Math.round(c.yaw*1000),Math.round(c.h*10),Math.round(c.vh*10),Math.max(c.dead?0:1,Math.round(c.hp)),(c.air?1:0)|(c.fall?2:0)|(c.jam>0?4:0)|(c.rep?8:0)|(c.magOn?16:0)|(c.turbo>0?32:0)|(c.inv>0?64:0)|(c.chg>0?128:0),Math.round(c.boost*10),Math.round(c.dead*10),race.t-c.gunAt<.16?c.gunTo+2:0,c.hook?c.hook.o.id+1:0,n('b'),n('r'),Math.round(c.fin*100),Math.round((c.st||0)*10)]},
- take(c,a,T){if(!c||!c.net||T<c.net.T)return;const f=fin(a[8],0,255)|0,was=c.net.f||0,dead=fin(a[10],0,90)/10;c.net={T,f,tot:fin(a[1],-2000,1e7)/10,u:fin(a[2],-9000,9000)/100,v:fin(a[3],0,5000)/10,yaw:fin(a[4],-1500,1500)/1000,h:fin(a[5],-900,900)/10,vh:fin(a[6],-3000,3000)/10,st:fin(a[16],-10,10)/10,boost:fin(a[9],0,10)/10};
-  c.hp=fin(a[7],0,100);c.jam=f&4?.2:0;c.rep=!!(f&8);c.magOn=!!(f&16);c.turbo=f&32?.3:0;c.inv=f&64?.3:0;
-  if(f&32&&!(was&32))sfx('turbo',c);if(f&128&&!(was&128)){c.chg=CHARGE;sfx('charge',c)}
+ pack(c){const n=k=>c.armour.reduce((a,b)=>a+(b.k==k),0);return[c.id,Math.round(total(c)*10),Math.round(c.u*100),Math.round(c.v*10),Math.round(c.yaw*1000),Math.round(c.h*10),Math.round(c.vh*10),Math.max(c.dead?0:1,Math.round(c.hp)),(c.air?1:0)|(c.fall?2:0)|(c.jam>0?4:0)|(c.rep?8:0)|(c.magOn?16:0)|(c.turbo>0?32:0)|(c.inv>0?64:0)|(c.chg>0?128:0)|(c.siphon>0?256:0),Math.round(c.boost*10),Math.round(c.dead*10),race.t-c.gunAt<.16?c.gunTo+2:0,c.hook?c.hook.o.id+1:0,n('b'),n('r'),Math.round(c.fin*100),Math.round((c.st||0)*10),RACERS.indexOf(c.racer),n('l'),n('m')]},
+ take(c,a,T){if(!c||!c.net||T<c.net.T)return;const f=fin(a[8],0,511)|0,was=c.net.f||0,dead=fin(a[10],0,90)/10;c.net={T,f,tot:fin(a[1],-2000,1e7)/10,u:fin(a[2],-9000,9000)/100,v:fin(a[3],0,5000)/10,yaw:fin(a[4],-1500,1500)/1000,h:fin(a[5],-900,900)/10,vh:fin(a[6],-3000,3000)/10,st:fin(a[16],-10,10)/10,boost:fin(a[9],0,10)/10};
+  const r9=RACERS[a[17]];if(r9&&r9!==c.racer)equip(c,r9); // until its first message it has a racer by chance
+  c.hp=fin(a[7],0,100);c.jam=f&4?.2:0;c.rep=!!(f&8);c.magOn=!!(f&16);c.turbo=f&32?.3:0;c.inv=f&64?.3:0;c.siphon=f&256?.3:0;
+  if(f&32&&!(was&32))sfx('turbo',c);if(f&128&&!(was&128)){c.chg=WEAPONS.pulse.CHARGE;c.pulse=WEAPONS.pulse.PULSECD;sfx('charge',c)}if(f&256&&!(was&256))sfx('siphon',c);
   c.gun=a[11]>0?fin(a[11],1,20)-2:null;const o=a[12]>0&&this.by[a[12]-1];c.hook=o&&o!==c?{o,t:0}:null;
-  const nb=fin(a[13],0,MAXBULLETS),nr=fin(a[14],0,MAXARMOUR);for(const[k,n]of[['b',nb],['r',nr]]){let m=c.armour.filter(q=>q.k==k).length;while(m<n){c.armour.push({k,v:DMG[k],t:0,a:Math.random()*6.283,e:Math.random()*2-1});m++}while(m>n){c.armour.splice(c.armour.findIndex(q=>q.k==k),1);m--}}
+  for(const[k,i]of[['b',13],['r',14],['l',18],['m',19]]){const n=fin(a[i],0,40);let m=c.armour.filter(q=>q.k==k).length;while(m<n){c.armour.push({k,v:WORTH[k],t:0,spot:m,a:Math.random()*6.283,e:Math.random()*2-1});m++}while(m>n){shed(c,...c.armour.splice(c.armour.findLastIndex(q=>q.k==k),1));m--}}
   if(dead&&!c.dead){boom(c.s,c.u,13,[9,3,.7],c.h);c.hook=null}if(!dead&&c.dead)c.net.snap=true;c.dead=dead;const e=fin(a[15],0,1e6)/100;if(e)c.fin=e},
  moment(e,c){const age=clamp((this.now()-e[1])/1000,0,.6),to=k=>this.by[k]||null;if(this.now()-e[1]>2500||!c)return;
   if(e[2]===0){fire(c,'r',{lock:to(e[8])});const q=shots[shots.length-1];q.v=Math.max(fin(e[7],0,500),120)+25;q.yaw=fin(e[6],-1500,1500)/1000;q.s=mod(fin(e[4],0,1e6)/10+6+q.v*age);q.u=fin(e[5],-9000,9000)/100+q.v*Math.sin(q.yaw)*age}
-  if(e[2]===1){c.chg=0;pulse(c)}
-  if(e[2]===2){c.armour=[];for(const[k,n]of[['b',fin(e[4],0,MAXBULLETS)],['r',fin(e[5],0,MAXARMOUR)]])for(let i=0;i<n;i++)c.armour.push({k,v:DMG[k],t:1,a:0,e:0});launch(c,to(e[6]))}
-  if(e[2]===3){const k=to(e[4]);if(k&&k!==c){k.kills++;if(!k.net){k.en=1;if(k===S){say('You took out '+c.name+'. Boost refilled!');sfx('kill')}}}}
+  if(e[2]===1){c.chg=0;WEAPONS.pulse.blast(c)}
+  if(e[2]===3){const k=to(e[4]);if(k&&k!==c)reward(k,c)}
+  if(e[2]===5){const o=to(e[4]);if(o&&o!==c)WEAPONS.siphon.bite(c,o)}
   if(e[2]===4){sfx('hook',c);if(to(e[4])===S)say(c.name+' hooked onto you')}},
  send(){if(!this.room||!this.joined)return;const now=performance.now();if(now-this.at<(this.on?38:250))return;this.at=now;const me=this.me(),host=this.on?this.host===me:this.lobby()[0]?.me,x=this.now();
   this.evs=this.evs.filter(e=>x-e[1]<2000).slice(-30);
@@ -86,10 +87,11 @@ $('byc').onsubmit=e=>{e.preventDefault();const c=$('code').value.toLowerCase().r
 $('copy').onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText($('url').textContent);b.textContent='Copied'}catch(_){getSelection().selectAllChildren($('url'));document.execCommand('copy');b.textContent='Selected'}setTimeout(()=>b.textContent='Copy code',1600)};
 /* The same few calls as Claude's room, over direct browser connections (WebRTC). Everyone connects to the host, who passes
    the others' state on. PeerJS only helps browsers find each other. Messages are numbered, because they can arrive late or not at all */
-const PUBLIC='overheat-lobby-',SPOTS=8,PRIVATE='overheat-race-',SILENT=8000,newCode=()=>[...crypto.getRandomValues(new Uint32Array(5))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+// the 2 in the addresses keeps out versions before 2.0, which don't check versions themselves. From 2.0 on the host only lets in the same version
+const PUBLIC='overheat-2-lobby-',SPOTS=8,PRIVATE='overheat-2-race-',SILENT=8000,newCode=()=>[...crypto.getRandomValues(new Uint32Array(5))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
 // a random number for this browser, so that a host who removes someone doesn't see them walk straight back in
 const WHO=(()=>{let w='';try{w=localStorage.getItem('overheat-who')||'';if(!/^[0-9a-f]{16}$/.test(w))localStorage.setItem('overheat-who',w=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(_){ }return w})();
-const REFUSE={full:'That lobby is full.',out:'The host removed you from the lobby.'};
+const REFUSE={full:'That lobby is full.',out:'The host removed you from the lobby.',version:'You and the host have different versions of the game. Both refresh the page, then try again.'};
 let peerLib=null;const loadPeer=()=>peerLib??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';e.integrity='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{peerLib=null;no(new Error('Could not load the connection library. Check your internet connection.'))};document.head.append(e)});
 /* The service that helps browsers find each other only accepts so many new connections from one address, and an office shares one. So every page keeps a single line
    open for the list and for joining, a host adds one for the lobby, and after a refusal we wait longer each time */
@@ -98,7 +100,7 @@ const LINE={p:null,ok:false,fails:0,wait:0,going:null,hear:new Set(),
  open(){if(this.ok)return Promise.resolve(this.p);if(this.p&&!this.going)return Promise.reject(new Error(AWAY));
   return this.going??=loadPeer().then(()=>new Promise((ok,no)=>{const p=this.p=new Peer();let was=false;const end=()=>{if(was||this.p!==p)return;this.p=null;this.wait=performance.now()+later(this.fails++);p.destroy();no(new Error(AWAY))},t=setTimeout(end,15000);
    p.on('open',()=>{clearTimeout(t);was=this.ok=true;this.fails=0;ok(p)});
-   p.on('error',e=>{if(e.type=='browser-incompatible'){end();return}if(e.type=='peer-unavailable'){const id=/overheat-[a-z]+-[a-z0-9]+/.exec(e.message||'')?.[0];for(const f of[...this.hear])f(id)}else if(!was)end()});
+   p.on('error',e=>{if(e.type=='browser-incompatible'){end();return}if(e.type=='peer-unavailable'){const id=/overheat-2-[a-z]+-[a-z0-9]+/.exec(e.message||'')?.[0];for(const f of[...this.hear])f(id)}else if(!was)end()});
    // running races don't need the service, so only the line itself is picked up again
    p.on('disconnected',()=>{this.ok=false;if(!was){end();return}setTimeout(()=>{if(this.p===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(_){ }},later(this.fails++))})})).finally(()=>this.going=null)}};
 async function directRoom(name,own,lost){await loadPeer();const line=own?null:await LINE.open();
@@ -115,11 +117,11 @@ async function directRoom(name,own,lost){await loadPeer();const line=own?null:aw
   const refuse=(c,why)=>{for(const t of[0,150,400])setTimeout(()=>push(c,{no:why}),t);setTimeout(()=>c.close(),900)};
   const room={kick:own?id=>{const c=links.get(id);if(!c)return;if(c.metadata?.w)ban.add(c.metadata.w);links.delete(id);drop(id);all({x:id});refuse(c,'out')}:null,peers:()=>snap??=Object.freeze([...P.values()]),presence:async p=>{const n={...mine,...p};for(const k in n)if(n[k]===null)delete n[k];mine=n;put(me,n);tell()},connected:()=>own||performance.now()-heard<2500,close};
   const ready=()=>{if(open)return;open=true;ok(room)};addEventListener('pagehide',close);
-  const dial=()=>{if(shut)return;const c=peer.connect(name,{reliable:false,serialization:'json',metadata:{w:WHO}});up=c;c.on('open',tell);c.on('data',m=>{if(up!==c||!m||typeof m!='object')return;heard=performance.now();if(typeof m.no=='string'){fail(REFUSE[m.no]||REFUSE.out);return}if(typeof m.x=='string'){if(m.x===name)fail('The host closed the lobby.');else drop(m.x);return}if(typeof m.p!='string'||m.p===me||!good(m))return;take(m.p,m);if(m.p===name)ready()})};
+  const dial=()=>{if(shut)return;const c=peer.connect(name,{reliable:false,serialization:'json',metadata:{w:WHO,v:NOTES[0][0]}});up=c;c.on('open',tell);c.on('data',m=>{if(up!==c||!m||typeof m!='object')return;heard=performance.now();if(typeof m.no=='string'){fail(REFUSE[m.no]||REFUSE.out);return}if(typeof m.x=='string'){if(m.x===name)fail('The host closed the lobby.');else drop(m.x);return}if(typeof m.p!='string'||m.p===me||!good(m))return;take(m.p,m);if(m.p===name)ready()})};
   if(!own){me=peer.id;put(me,{});LINE.hear.add(none);dial()}else{let miss=0;peer.on('open',id=>{miss=0;if(me)return;me=id;put(me,{});ready()});
   // the host accepts as many visitors as fit in a race and passes on what each of them sends. Someone who only looks at the list gets a line about this lobby now and then
   peer.on('connection',c=>{if(c.metadata?.look){if(look.size>=40){c.close();return}look.add(c);c.on('open',()=>push(c,sign()));c.on('close',()=>look.delete(c));c.on('error',()=>look.delete(c));return}
-   const why=ban.has(c.metadata?.w)?'out':links.size>=MAXHUMANS-1&&!links.has(c.peer)?'full':'';if(why){c.on('open',()=>refuse(c,why));return}const id=c.peer;links.get(id)?.close();links.set(id,c);num.delete(id);
+   const why=ban.has(c.metadata?.w)?'out':c.metadata?.v!==NOTES[0][0]?'version':links.size>=MAXHUMANS-1&&!links.has(c.peer)?'full':'';if(why){c.on('open',()=>refuse(c,why));return}const id=c.peer;links.get(id)?.close();links.set(id,c);num.delete(id);
    c.on('open',tell);c.on('data',m=>{if(links.get(id)!==c||!m||typeof m!='object')return;if(m.x!==undefined){links.delete(id);drop(id);all({x:id});return}if(good(m)&&take(id,m))all({p:id,n:m.n,d:m.d},id)});c.on('close',()=>{if(links.get(id)===c){links.delete(id);drop(id);all({x:id})}})});
   peer.on('disconnected',()=>{if(open&&!shut)setTimeout(()=>{if(!shut&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(_){ }},later(miss++))});
   peer.on('error',e=>{if(open)return;if(e.type=='unavailable-id'){close();no(Object.assign(new Error('This spot is taken.'),{taken:true}))}else if(e.type=='browser-incompatible')fail('This browser cannot make direct connections.');else if(e.type!='peer-unavailable'&&e.type!='webrtc')fail(AWAY)})}
@@ -148,6 +150,6 @@ function ghost(c,dt){const n=c.net;if(!n.T)return;const age=clamp((NET.now()-n.T
  let x=total(c)+n.v*cs*dt;const jump=n.snap||Math.abs(to-x)>45,k=jump?1:1-Math.exp(-dt*11);x+=(to-x)*k;c.u+=(u-c.u)*k;c.yaw+=(n.yaw-c.yaw)*(jump?1:1-Math.exp(-dt*14));c.lap=Math.floor(x/L)+1;c.s=mod(x);n.snap=false;if(jump)c.trail.clear();
  const j=air?c.air||inGap(c.s)||JUMPS.reduce((a,b)=>Math.abs(wrap(b.e-c.s))<Math.abs(wrap(a.e-c.s))?b:a):null;if(j&&!c.air)sfx('jump',c,j.big);if(!j&&c.air)sfx('land',c,.6);c.air=j;c.fall=n.f&2?1:0;
  const h=j?n.h+n.vh*age-j.g*age*age/2:ground(c.s)||0;c.h+=(h-c.h)*(jump?1:1-Math.exp(-dt*16));c.vh=n.vh;c.pt+=((j?Math.atan2(n.vh-j.g*age,Math.max(n.v,80)):slope(c.s))-c.pt)*Math.min(1,dt*7);c.roll+=((c.st*.55+c.yaw*.5)-c.roll)*Math.min(1,dt*6)}
-function ghostArms(c,dt){c.hitT-=dt;c.shock-=dt;c.chg=Math.max(0,c.chg-dt);for(const a of c.armour)a.t=Math.min(1,a.t+dt*3);if(c.gun===null){c.gunT=0;return}
+function ghostArms(c,dt){c.hitT-=dt;c.shock-=dt;for(const k in WEAPONS)WEAPONS[k].ghost?.(c,dt);for(const a of c.armour)a.t=Math.min(1,a.t+dt*3);if(c.gun===null){c.gunT=0;return}
  if((c.gunT-=dt)<=0){c.gunT=.1;c.side*=-1;const o=NET.by[c.gun],d=o&&o!==c?Math.max(8,wrap(o.s-c.s)):0;fire(c,'b',{u:c.side*1.9,yaw:(d?leadYaw(c,o,d,480)-c.yaw-c.side*1.9/d:0)+(Math.random()-.5)*(d?.01:.03),to:d?o:null})}}
 

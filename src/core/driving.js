@@ -9,7 +9,7 @@ let mix4=[3,4,4,4],cars=[S];
 const SKILL={
  line:[1,.7,.35,.1],     // how well it uses the inside of corners
  lift:[.04,.07,.1,.15],     // how much throttle it gives up in corners
- wait:[4.5,6,8,13],       // seconds it hesitates before using a full boost
+ wait:[2,4,7,12],         // seconds it hesitates before using a full boost
  miss:[.004,.01,.02,.035],// chance to take off crooked and miss the landing, per jump
  wind:[.95,.8,.6,.35],    // chance that it uses hot air above a jump
  pads:[1,.75,.45,.2],     // share of boost pads it lines up for
@@ -20,19 +20,20 @@ const skill=(k,q)=>{q=clamp(q,0,3);const i=Math.min(2,Math.floor(q));return mix(
 const wrap=d=>d-Math.round(d/L)*L,rank=()=>[...cars].sort((a,b)=>(a.fin||1e9)-(b.fin||1e9)||total(b)-total(a));
 // line everyone up, four per row. Faster bots start further forward and the player starts at the back
 const botify=t=>({tier:t,sk:t+(Math.random()-.5)*.3,wait:0,slip:0,pad9:-1,goPad:false,luck:Math.random(),err:Math.random(),lane:(Math.random()-.5)*9,ph:Math.random()*6.3,q:t+Math.random()*1.6});
-const anyLoad=()=>Object.keys(WEAPONS).sort(()=>Math.random()-.5).slice(0,SLOTS);
 // put a racer on place k of the grid with everything reset
-function onGrid(c,k,v,load){const d=12+(k>>2)*12+(k&3)*2;Object.assign(c,{s:L-d,u:[-13.5,-4.5,4.5,13.5][k&3],v,yaw:0,vy:0,roll:0,st:0,en:1,lap:0,t:0,boost:0,pad:0,fin:0,shake:0,h:0,vh:0,pt:0,air:null,fall:0,thrown:null,bo:false,draft:0,net:null,id:k,gun:null,gunAt:-9,P:null});arm(c,load);c.trail.clear()}
+function onGrid(c,k,v,who){const d=12+(k>>2)*12+(k&3)*2;Object.assign(c,{s:L-d,u:[-13.5,-4.5,4.5,13.5][k&3],v,yaw:0,vy:0,roll:0,st:0,en:1,lap:0,t:0,boost:0,pad:0,fin:0,shake:0,h:0,vh:0,pt:0,air:null,fall:0,thrown:null,bo:false,draft:0,net:null,id:k,gun:null,gunAt:-9,P:null});arm(c,who);c.trail.clear()}
 function clearTrack(){shots=[];rings=[];booms=[];bits=[];feed=['',0];for(const e of tagEl.values())e.remove();tagEl.clear();for(const b of BOTS)b.grp.visible=b.trail.mesh.visible=cars.includes(b);first=true}
 function lineUp(v){const list=mix4.flatMap((n,t)=>new Array(n).fill(t)),free=[...BOTS].sort(()=>Math.random()-.5);
  const bots=list.map(t=>{const b=free.pop();return Object.assign(b,botify(t),{name:b.name0})}).sort((a,b)=>a.q-b.q);
- cars=[...bots,S];cars.forEach((c,k)=>onGrid(c,k,v,c===S?[...myLoad]:anyLoad()));clearTrack()}
-const keys={};let play=false,nose=false,touch=0;
+ const who=deal(bots.length);cars=[...bots,S];cars.forEach((c,k)=>onGrid(c,k,v,c===S?picked():who[k]));clearTrack()}
+const keys={},taps=new Set();let play=false,nose=false,touch=0;
 const K=(...c)=>c.some(k=>keys[k]);
-addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.code=='KeyM'&&!e.repeat){muted=!muted;drawSound()}if(e.code=='KeyN'&&!e.repeat){musicOn=!musicOn;drawSound()}if(/^(Arrow|Space)/.test(e.code)&&play)e.preventDefault();keys[e.code]=1;if(e.code=='KeyC'&&!e.repeat)nose=!nose;if(play&&!e.repeat&&S.load.length){const n=S.load.length;if(e.code=='KeyQ')S.sel=(S.sel+n-1)%n;if(e.code=='KeyE')S.sel=(S.sel+1)%n;const d=+/^Digit([1-4])$/.exec(e.code)?.[1];if(d&&d<=n)S.sel=d-1;if(e.code=='KeyX')launchReq=true}if(e.code=='KeyR'&&!e.repeat&&play&&!NET.on)start();if(e.code=='Escape'&&NET.on)NET.quit('You left the race.')});
-addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0;mouse=false});
-$('c').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',()=>mouse=false);
-$('c').addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&play){if(e.button==2)launchReq=true;else if(e.button==0)mouse=true}if(e.pointerType!='mouse')touch=e.clientX<innerWidth/2?-1:1});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>touch=0);
+addEventListener('keydown',e=>{if(/SELECT|INPUT/.test(e.target.tagName))return;if(e.code=='KeyM'&&!e.repeat){muted=!muted;drawSound()}if(e.code=='KeyN'&&!e.repeat){musicOn=!musicOn;drawSound()}if(/^(Arrow|Space)/.test(e.code)&&play)e.preventDefault();keys[e.code]=1;if(e.code=='KeyC'&&!e.repeat)nose=!nose;if(play&&!e.repeat)taps.add(e.code);if(e.code=='Backspace'&&!e.repeat&&play&&!NET.on){e.preventDefault();start()}if(e.code=='Escape'&&NET.on)NET.quit('You left the race.')});
+addEventListener('keyup',e=>{keys[e.code]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0;touch=0});
+$('c').addEventListener('contextmenu',e=>e.preventDefault());
+// mouse buttons count as keys. Not with pointerdown: that one stays silent for a second button while the first is still down
+$('c').addEventListener('mousedown',e=>{if(play){keys['Mouse'+e.button]=1;taps.add('Mouse'+e.button)}});addEventListener('mouseup',e=>{keys['Mouse'+e.button]=0});
+$('c').addEventListener('pointerdown',e=>{if(e.pointerType!='mouse')touch=e.clientX<innerWidth/2?-1:1});for(const e of['pointerup','pointercancel'])addEventListener(e,()=>touch=0);
 let touchUser=matchMedia('(pointer:coarse)').matches;
 function start(){soundOn();if(MAP!==mapPick&&(TEST||WORLDS[mapPick]))setMap(mapPick);if(!okay()){want=true;gate();if(MAP!==mapPick)setTimeout(()=>{if(want&&MAP!==mapPick){setMap(mapPick);race.mode='demo';lineUp(150)}},60);return}lineUp(0);S.best=0;play=true;race.mode='count';race.c=3;race.t=0;$('start').hidden=$('tab-res').hidden=true;$('notes').close();$('hud').hidden=false}
 // a page can't choose the graphics card, but it can tell when Windows gave it the slow one
