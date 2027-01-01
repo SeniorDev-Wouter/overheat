@@ -11,7 +11,7 @@ function place(S,dt,ph){if(first)S.vy=S.yaw;S.vy+=(S.yaw-S.vy)*(1-Math.exp(-dt*1
 function pose(dt){D.move?.();if(first){EYE.look=S.yaw;EYE.v=S.v;EYE.h=EYE.l=S.h;EYE.a=0}const ease=k=>1-Math.exp(-dt*k);EYE.look+=(S.yaw-EYE.look)*ease(4.5);EYE.v+=(S.v-EYE.v)*ease(3);EYE.g+=((S.grind&&!S.dead?1:0)-EYE.g)*ease(6);if(!S.dead){EYE.h+=(Math.max(S.h,-5)-EYE.h)*ease(S.air?(S.vh<0?24:14):16);EYE.a+=((S.air&&!S.fall?1:0)-EYE.a)*ease(S.air?5:4);EYE.l+=(mix(Math.max(S.h,-24)*.72,S.h+1,EYE.a)-EYE.l)*ease(S.vh<-30?15:9)}else if(S.dead<.1)EYE.h=EYE.l=0;const lift=Math.max(EYE.h,ground(S.s-11)||0);
  for(const c of cars)if(c!==S)place(c,dt,c.ph);
  // only the rivals closest to the player take part in reflections and shadows
- const near=cars.filter(c=>c!==S&&!c.dead).map(c=>[wrap(c.s-S.s),c]).filter(q=>q[0]>-45&&q[0]<260).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])).slice(0,[1,3,5][quality]);
+ const near=cars.filter(c=>c!==S&&!c.dead&&!D.hidden?.(c.s)).map(c=>[wrap(c.s-S.s),c]).filter(q=>q[0]>-45&&q[0]<260).sort((a,b)=>Math.abs(a[0])-Math.abs(b[0])).slice(0,[1,3,5][quality]);
  U.uRv.value=near.length;near.forEach(([,c],i)=>{U.uSR.value[i].copy(c.si.value);U.uBR.value[i]=c.boost;U.uCB.value[i].set(...c.body);U.uCL.value[i].set(...c.liv);U.uPR.value[i].set(...podsOf(c))});U.uPI.value.set(...podsOf(S));
  const{f,fw,up,rr,pos}=place(S,dt,0);
  // turbo: the camera is left behind for a moment, then shoots after you

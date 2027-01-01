@@ -33,7 +33,7 @@ const BIND=[['KeyF','Mouse0'],['KeyR','Mouse2'],['KeyQ'],['KeyE']],pressed=()=>S
 const arm=(c,r)=>Object.assign(equip(c,r),{hp:100,quiet:9,dead:0,inv:0,gunT:0,side:1,waveT:0,foes:new Map(),dmg:[],whyT:0,sore:0,jam:0,armour:[],kills:0,think:Math.random(),go:[],down:[],hitT:0,shock:0,tail:1,torn:null,wing:0},all('state'));
 const cell=x=>at(Math.round((((x%L)+L)%L)/L*N));function wpos(x,u,h){const f=frame(x);return f.p.addScaledVector(f.r,u).addScaledVector(f.u,h)}
 const say=t=>{feed=[t,2.6]};
-function boom(x,u,size,col,h=0){sfx('boom',{s:x,u},size);booms.push({p:wpos(x,u,h+1.4),t:0,size,col});for(let i=0;i<size*2.2;i++)bits.push({p:wpos(x,u,h+1.4),v:V(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(size*9),l:.4+Math.random()*.5,col})}
+function boom(x,u,size,col,h=0){sfx('boom',{s:x,u},size);booms.push({s:x,p:wpos(x,u,h+1.4),t:0,size,col});for(let i=0;i<size*2.2;i++)bits.push({s:x,p:wpos(x,u,h+1.4),v:V(Math.random()-.5,Math.random()-.3,Math.random()-.5).multiplyScalar(size*9),l:.4+Math.random()*.5,col})}
 // what wore you down since you were last at full health, for the message after you are destroyed
 function whyDead(){const g=new Map();for(const x of S.dmg){const o=g.get(x.k)||{d:0,by:new Set()};o.d+=x.d;if(x.by)o.by.add(x.by.name);g.set(x.k,o)}
  return[...g].sort((a,b)=>b[1].d-a[1].d).map(([k,o])=>k+' '+Math.round(o.d)+(o.by.size?' ('+[...o.by].slice(0,3).join(', ')+(o.by.size>3?' and others':'')+')':'')).join(', ')}
@@ -91,7 +91,7 @@ function weapons(dt){const open=armed&&race.mode!='demo'&&race.t>UNLOCK;
  taps.clear();
  const grab=(q,k)=>{for(const c of cars)if(c!==q.by&&!c.dead&&(c.net?WEAPONS.shield.catches(c,q):c.load.some(w=>WEAPONS[w].catches?.(c,q)))){stick(c,k);if(c===S)sfx('grab',null,k);return true}return false};
  const strike=(q,c)=>{if(q.k=='r')return blast(q,c);
-  if(!(c.inv>0))q.by.hits=Math.min(HITS,q.by.hits+1);hurt(c,DMG.b,q.by,'Machine gun');bits.push({p:wpos(c.s+-3,c.u+(Math.random()-.5)*3,c.h+1.8),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(26),l:.3,col:[6,3.4,1]})};
+  if(!(c.inv>0))q.by.hits=Math.min(HITS,q.by.hits+1);hurt(c,DMG.b,q.by,'Machine gun');bits.push({s:c.s,p:wpos(c.s+-3,c.u+(Math.random()-.5)*3,c.h+1.8),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(26),l:.3,col:[6,3.4,1]})};
  shots=shots.filter(q=>{if((q.life-=dt)<=0){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);return false}const f=cell(q.s),aimed=q.k=='r'?q.tg:q.to;q.h+=((aimed&&!aimed.dead?aimed.h:ground(q.s)||0)+1.4-q.h)*Math.min(1,dt*(q.k=='b'?12:5)); // shots climb and drop with their target
   // rockets close in slowly. Whoever is chased gets at least FUSE seconds of warning: until then the rocket hangs back. They fly a fixed pace faster than their target, so nobody outruns them, and arrive about 3 s after launch.
   // In the last .6 s they barely steer, so a late swerve, the shield or a shockwave all work against them
@@ -101,7 +101,7 @@ function weapons(dt){const open=armed&&race.mode!='demo'&&race.t>UNLOCK;
     const e=tg?tg.u-q.u:0,side=tg?tg.v*Math.sin(tg.yaw)+Math.sign(e)*Math.min(Math.abs(e)*4,Math.sqrt(120*Math.abs(e))):0;q.yaw+=clamp(Math.asin(clamp(side/q.v,-.35,.35))-q.yaw,-turn,turn)};if(tg)q.u=clamp(q.u,-f.w+1,f.w-1)}
   q.s=(q.s+q.v*Math.cos(q.yaw)*dt)%L;q.u+=q.v*Math.sin(q.yaw)*dt;
   if(!q.dud&&grab(q,q.k))return false;
-  if(Math.abs(q.u)>f.w-.4){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);else if(Math.random()<.4)bits.push({p:wpos(q.s,q.u,q.h),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(30),l:.25,col:[5,3,1]});return false}
+  if(Math.abs(q.u)>f.w-.4){if(q.k=='r')q.dud?boom(q.s,q.u,6,[2,5,7]):blast(q);else if(Math.random()<.4)bits.push({s:q.s,p:wpos(q.s,q.u,q.h),v:V(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(30),l:.25,col:[5,3,1]});return false}
   for(const c of cars){if(c===q.by||c.dead||c.fin||q.dud||q.k=='r'&&(q.tg!==c||q.tt<FUSE))continue;const adv=Math.max(0,q.v-c.v)*dt;if(Math.abs(wrap(c.s-q.s)+adv/2)<5.4+adv/2&&Math.abs(c.u-q.u)<3.4){strike(q,c);return false}}
   return true});
  // who is being chased, for the warning on screen
@@ -110,22 +110,24 @@ function weapons(dt){const open=armed&&race.mode!='demo'&&race.t>UNLOCK;
 function blast(q,hit){boom(q.s,q.u,9,[9,4,1],q.h-1.4);if(hit)hurt(hit,DMG.r,q.by,'Rocket',{big:true});for(const c of cars){if(c===hit||c===q.by)continue;const d=Math.hypot(wrap(c.s-q.s),c.u-q.u);if(d<14)hurt(c,20*(1-d/14),q.by,'Rocket blast')}}
 function dying(c,dt){c.t+=dt;c.v=0;if((c.dead-=dt)<=0){Object.assign(c,{dead:0,hp:100,quiet:9,inv:2,v:190,en:c.blown?0:1,yaw:0,vy:0,s:safe(c.s),h:0,vh:0,pt:0,air:null,fall:0,roll:0,shake:0});c.u=clamp(c.u*.5,5-cell(c.s).w,cell(c.s).w-5);Object.assign(c,{h:ground(c.s)||0});c.trail.clear()}}
 function drawWeapons(dt){nBeam=nBub=nR=0;startTiles(shellM);const X=V(),up=V(0,1,0);
- for(const q of shots){const f=frame(q.s),d=f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
+ const gone=s=>s!==undefined&&!!D.hidden?.(s); // on a piece of road that isn't there for you now: nothing of it is drawn
+ for(const q of shots){if(gone(q.s))continue;const f=frame(q.s),d=f.t.clone().multiplyScalar(Math.cos(q.yaw)).addScaledVector(f.r,Math.sin(q.yaw)),p=f.p.clone().addScaledVector(f.r,q.u).addScaledVector(f.u,q.h);
   if(q.k=='b')beam(p.clone().addScaledVector(d,-7),p,.13,9,5,1.3);
   else{X.crossVectors(d,f.u).normalize();if(nR<90)put3(rocketM,nR++,p,X,d,V().crossVectors(X,d));beam(p.clone().addScaledVector(d,-1.4),p.clone().addScaledVector(d,-7-Math.random()*2),.6,9,3.2,.6);beam(p.clone().addScaledVector(d,-7),p.clone().addScaledVector(d,-26),.3,1.6,.6,.25)}}
  if(S.air&&!S.fall&&!S.dead&&play){let pq=0,t=0,x=S.s,h=S.h,w=S.vh;const dp=S.air.launch?.5:1.6,vx=S.v*Math.cos(S.yaw);for(;t<9;t+=.03){const g=ground(x);if(S.air.launch&&D.dips){const q9=still(x).t.y*S.v;if(t)w-=q9-pq;pq=q9}else if(S.air.launch&&g===null&&h<1){h=1;w=Math.max(w,0)}if(g!==null?h<=g:h<-4)break;w-=pull9(S,g!==null)*.03;h+=w*.03;x+=vx*.03}const u=S.u+S.v*Math.sin(S.yaw)*(1-Math.exp(-dp*t))/dp,ok=ground(x)!==null&&Math.abs(u)<cell(x).w+2.5,col=ok?[.8,7,8.5]:[14,1,.3],k=1+S.v*t/170;let a=null;S.off=!ok; // where you will come down: blue on the road, red next to it
   for(let i=0;i<=16;i++){const w=i/16*6.2832,b=wpos(x+Math.cos(w)*14*k,u+Math.sin(w)*4.5,.5);if(a)beam(a,b,.35*k,...col);a=b}beam(wpos(x,u,0),wpos(x,u,14*k),.7*k,...col)}
- rings=rings.filter(g=>{if((g.t+=dt)>.42)return false;const P=g.c.P;if(!P)return true;const k=g.t/.42,R=3+(g.wide-1)*(1-(1-k)*(1-k)),e=(1-k)*(1-k);for(let j=0;j<3;j++){const rad=R-j*2.4;if(rad<2)continue;let a=null;for(let i=0;i<=30;i++){const w=i/30*6.2832,b=P.pos.clone().addScaledVector(P.rr,Math.cos(w)*rad).addScaledVector(P.fw,Math.sin(w)*rad).addScaledVector(P.up,-.6+j*.3);if(a)beam(a,b,.5-j*.13,2*e,13*e,4.5*e);a=b}}return true});
- for(const c of cars){if(!c.P||c.dead)continue;const{pos,rr,up:u,fw}=c.P;if(Math.abs(wrap(c.s-S.s))>600)continue;
+ rings=rings.filter(g=>{if((g.t+=dt)>.42)return false;const P=g.c.P;if(!P||gone(g.c.s))return true;const k=g.t/.42,R=3+(g.wide-1)*(1-(1-k)*(1-k)),e=(1-k)*(1-k);for(let j=0;j<3;j++){const rad=R-j*2.4;if(rad<2)continue;let a=null;for(let i=0;i<=30;i++){const w=i/30*6.2832,b=P.pos.clone().addScaledVector(P.rr,Math.cos(w)*rad).addScaledVector(P.fw,Math.sin(w)*rad).addScaledVector(P.up,-.6+j*.3);if(a)beam(a,b,.5-j*.13,2*e,13*e,4.5*e);a=b}}return true});
+ for(const c of cars){if(!c.P||c.dead)continue;const{pos,rr,up:u,fw}=c.P;if(Math.abs(wrap(c.s-S.s))>600)continue;const off=gone(c.s)&&[nBeam,nBub,...Object.values(shellM).flat().map(m=>m.count)];
   if(c.jam>0)for(let i=0;i<7;i++){const a=Math.random()*6.283,b=a+(Math.random()-.5)*1.4,q=(x,R,h)=>pos.clone().addScaledVector(rr,Math.cos(x)*R).addScaledVector(fw,Math.sin(x)*R).addScaledVector(u,h),h=Math.random()*3-1;let m=q((a+b)/2,4.6+Math.random()*2,h+Math.random()*2-1);beam(q(a,4.2,h),m,.13,2,6,11);beam(m,q(b,4.2,h+.5),.1,2,6,11)}
   if(c.shock>0&&!c.magOn)bubble(pos,6.6,2.4*c.shock*4,1.3*c.shock*4,.4,1);
-  for(const k in WEAPONS)WEAPONS[k].draw?.(c,c.P,dt)}
+  for(const k in WEAPONS)WEAPONS[k].draw?.(c,c.P,dt);
+  if(off){nBeam=off[0];nBub=off[1];Object.values(shellM).flat().forEach((m,i)=>m.count=off[i+2])}}
  for(const q of AIR){const d=wrap(q.s-S.s);if(d<-q.len-30||d>950)continue;const far=ss(950,600,d),f0=frame(q.s),base=-50;
   for(let i=0;i<26;i++){const sp=.30+.22*((i*.618)%1),t=(time*sp+i*.377)%1,x=((i*.7548)%1)*q.len,w=(((i*.5698)%1)*2-1)*q.r,f=cell(q.s+x),tw=i*2.4,len=46+26*((i*.29)%1),e=Math.sin(t*Math.PI)*far*(.030+.026*((i*.81)%1))*(q.need?3.2:1);let a=null;
    for(let j=0;j<=8;j++){const h=base+t*105+j*len/8,c=tw+h*.062+time*.9,o=3+1.6*Math.sin(tw+j*.4),b=f.p.clone().addScaledVector(f.r,q.u+w+Math.cos(c)*o).addScaledVector(f.t,Math.sin(c)*o*1.5).addScaledVector(f.u,h),g=e*Math.sin((j-.5)/8*Math.PI);if(a)beam(a,b,.75+.75*j/8,g,g*(q.need?.72:1.03),g*(q.need?.42:1.08));a=b}}
   if(q.need)for(let i=0;i<34;i++){const t=(time*(.5+.4*((i*.618)%1))+i*.377)%1,c=i*2.4+t*4,o=q.r*Math.sqrt((i*.5698)%1),b=wpos(q.s+((i*.7548)%1)*q.len,q.u+Math.cos(c)*o,base+t*130),e=far*(1-t)*Math.min(1,t*8);beam(b,b.clone().addScaledVector(f0.u,4.5),.2,7*e,2.2*e,.35*e)}}
  D.draw?.(dt);
- booms=booms.filter(b=>{if((b.t+=dt)>.55)return false;const k=b.t/.55,i=(1-k)*(1-k);bubble(b.p,b.size*(.25+.75*Math.sqrt(k)),b.col[0]*i*.5,b.col[1]*i*.5,b.col[2]*i*.5,0);bubble(b.p,b.size*1.7*Math.sqrt(k),b.col[0]*i*.12,b.col[1]*i*.12,b.col[2]*i*.12,1);return true});
- bits=bits.filter(b=>{if((b.l-=dt)<=0)return false;b.p.addScaledVector(b.v,dt);const k=Math.min(1,b.l*3);beam(b.p.clone().addScaledVector(b.v,-.02),b.p,.09,b.col[0]*k,b.col[1]*k,b.col[2]*k);return true});if(bits.length>400)bits.splice(0,bits.length-400);
+ booms=booms.filter(b=>{if((b.t+=dt)>.55)return false;if(gone(b.s))return true;const k=b.t/.55,i=(1-k)*(1-k);bubble(b.p,b.size*(.25+.75*Math.sqrt(k)),b.col[0]*i*.5,b.col[1]*i*.5,b.col[2]*i*.5,0);bubble(b.p,b.size*1.7*Math.sqrt(k),b.col[0]*i*.12,b.col[1]*i*.12,b.col[2]*i*.12,1);return true});
+ bits=bits.filter(b=>{if((b.l-=dt)<=0)return false;if(gone(b.s))return true;b.p.addScaledVector(b.v,dt);const k=Math.min(1,b.l*3);beam(b.p.clone().addScaledVector(b.v,-.02),b.p,.09,b.col[0]*k,b.col[1]*k,b.col[2]*k);return true});if(bits.length>400)bits.splice(0,bits.length-400);
  beams.instanceCount=nBeam;bubbles.instanceCount=nBub;for(const g of[beams,bubbles])for(const k in g.attributes)if(k[0]=='i')g.attributes[k].needsUpdate=true;
  rocketM.count=nR;rocketM.instanceMatrix.needsUpdate=true;endTiles(shellM)}

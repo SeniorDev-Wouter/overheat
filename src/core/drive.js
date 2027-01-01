@@ -41,7 +41,7 @@ function fly(c,dt){const g=ground(c.s);let to=slope(c.s);
   if(!c.fall&&D.flight?.(c,dt))return;
   c.vh-=pull9(c,g!==null)*dt;if(D.dips&&c.air.launch&&!c.fall){const w9=still(c.s).t.y*c.v;c.vh-=c.dip9===undefined?0:w9-c.dip9;c.dip9=w9}c.h+=c.vh*dt;if(!D.dips&&c.air.launch&&!c.fall&&g===null&&c.h<1){c.h=1;c.vh=Math.max(c.vh,0)}const w=cell(c.s).w,out=Math.abs(c.u)>w+2.5;
   if(!c.fall){if(g!==null&&c.h<=g){if(out)c.fall=1;else if(c.h>g-3.5){const k=clamp(-c.vh/33,.4,1);c.h=g;c.vh=0;c.air=null;c.oops=0;c.shake=Math.max(c.shake,k);sfx('land',c,k);
-     if(Math.abs(wrap(c.s-S.s))<250)for(let i=0;i<10+k*14;i++)bits.push({p:wpos(c.s-3+Math.random()*4,c.u+(Math.random()-.5)*5,.3),v:cell(c.s).t.clone().multiplyScalar(c.v*(.3+Math.random()*.4)).addScaledVector(cell(c.s).r,(Math.random()-.5)*50).addScaledVector(cell(c.s).u,Math.random()*22),l:.25+Math.random()*.35,col:[8,3.4,.8]})}
+     if(Math.abs(wrap(c.s-S.s))<250)for(let i=0;i<10+k*14;i++)bits.push({s:c.s,p:wpos(c.s-3+Math.random()*4,c.u+(Math.random()-.5)*5,.3),v:cell(c.s).t.clone().multiplyScalar(c.v*(.3+Math.random()*.4)).addScaledVector(cell(c.s).r,(Math.random()-.5)*50).addScaledVector(cell(c.s).u,Math.random()*22),l:.25+Math.random()*.35,col:[8,3.4,.8]})}
     else c.fall=2}else if(c.h<-4)c.fall=2}
   if(c.fall&&(c.h<-32||c.fall==2&&g!==null&&!out))return missed(c);
   if(c.air)to=c.fall?-.5:Math.atan2(c.vh,Math.max(c.v,80))+(c.np||0)*(c.np>0?.30:.16)}

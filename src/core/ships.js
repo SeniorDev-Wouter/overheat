@@ -166,7 +166,7 @@ const NBM=2000,beams=inst(new THREE.PlaneGeometry(2,2),NBM,[['iA',4],['iB',3],['
 add(beams,mat(`attribute vec4 iA;attribute vec3 iB,iC;varying vec2 q;varying vec3 c;void main(){q=position.xy;c=iC;vec4 a=viewMatrix*vec4(iA.xyz,1.),b=viewMatrix*vec4(iB,1.);if(a.z>-.6||b.z>-.6){gl_Position=vec4(2.,2.,2.,1.);return;}
  vec2 d=b.xy/-b.z-a.xy/-a.z;d=length(d)<1e-5?vec2(1.,0.):normalize(d);vec4 p=position.y>0.?b:a;float w=max(iA.w,-p.z*.0018);p.xy+=(vec2(-d.y,d.x)*position.x+d*position.y)*w;gl_Position=projectionMatrix*p;}`,
  `varying vec2 q;varying vec3 c;void main(){float f=exp(-q.x*q.x*5.)*(1.-smoothstep(.8,1.,abs(q.y)))*(1.-smoothstep(.75,1.,abs(q.x)));gl_FragColor=vec4(c*(f+f*f*f*1.5),clamp(f*max(c.r,max(c.g,c.b)),0.,1.));}`,{p:GLOW}));
-let nBeam=0;const beam=(a,b,w,r,g,bl)=>{if(nBeam>=NBM)return;const t=beams.attributes;t.iA.setXYZW(nBeam,a.x,a.y,a.z,w);t.iB.setXYZ(nBeam,b.x,b.y,b.z);t.iC.setXYZ(nBeam++,r,g,bl)};
+let nBeam=0;const beam=(a,b,w,r,g,bl)=>{if(nBeam>=NBM||a.distanceToSquared(b)>2.5e5)return;const t=beams.attributes;t.iA.setXYZW(nBeam,a.x,a.y,a.z,w);t.iB.setXYZ(nBeam,b.x,b.y,b.z);t.iC.setXYZ(nBeam++,r,g,bl)};
 const NBB=60,bubbles=inst(new THREE.IcosahedronGeometry(1,4),NBB,[['iP',4],['iC',4]]);
 add(bubbles,mat(`attribute vec4 iP,iC;varying vec3 P,n;varying vec4 c;void main(){n=normalize(position);c=iC;P=position*iP.w+iP.xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
  `varying vec3 P,n;varying vec4 c;void main(){vec3 v=normalize(P-uCam);float e=1.-abs(dot(normalize(n),v)),f=c.a>.5?pow(e,2.4)*(1.+.5*sin(n.y*26.-uTime*14.))+.03:(1.-e*.6)*(.35+.9*fbm(n.xy*4.+n.z*3.+uTime*3.));gl_FragColor=vec4(c.rgb*f,0.);}`,{p:GLOW}));
