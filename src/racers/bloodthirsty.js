@@ -1,6 +1,6 @@
 /* ---------- The Bloodthirsty: burns its own health for speed and drains it back from others ---------- */
 {const TIME=1,KICK=550/3.6,COST=70,TURBOCD=20,  // turbo: seconds, speed on top of what you have, health it costs, seconds to recharge
- REACH=7,LASTS=4,HARM=25,BITE=50,SIPHONCD=12;          // siphon: metres to each side from middle to middle (your wingtip touches the other ship; two ships bump at 6.4), seconds, health they lose, health you get, seconds to recharge
+ REACH=9,LASTS=4,HARM=25,BITE=50,SIPHONCD=12;          // siphon: metres to each side from middle to middle (the energy around your wings reaches the other ship; two ships bump at 6.4), seconds, health they lose, health you get, seconds to recharge
 const can=c=>c.turboT<=0&&c.jam<=0&&c.hp>COST+4;
 // A stealth bomber shaped like a bat: one flat wing from the nose to the engines at its tips, and a pointed tail. Nothing else.
 // All places are [right, up, back] in metres, twice: where they are, and swung out. Only boosting uses the second place, to go a bit the other way: the wings sweep back
@@ -10,6 +10,11 @@ const FRONT=[[1.10,.24,-3.05],[1.10,.24,-3.3]],BACK=[[.36,.20,2.3],[.36,.20,2.3]
  // the back edge: points and the hollows between them
  EDGE=[POD[2],[[2.8,1.30,2.0],[4.8,.25,.6]],[[2.45,1.10,3.2],[4.35,.24,2.0]],[[1.95,.80,2.1],[3.3,.23,1.4]],[[1.55,.56,2.9],[2.55,.22,2.7]],[[.95,.36,2.35],[1.40,.21,2.25]],BACK];
 const PARTS=5,tailAt=t=>[0,.20+.10*t*t,2.3+2.7*t];
+// with the siphon each wing goes on a little past its engine, as energy: the same straight front edge and the same slope, and one more point at the back
+const AURA=(()=>{const path=(q,t)=>{const k=Math.min(t,.9999)*(q.length-1),n=Math.floor(k);return q[n].map((v,d)=>v+(q[n+1][d]-v)*(k-n))},
+  F=[FRONT[0],POD[1][0]],T=[5.0,2.58,2.0],B=[POD[1][0],[3.3,1.60,1.6],[3.4,1.62,2.4]],C=[T,[4.45,2.28,1.75],[4.15,2.10,2.75],[3.4,1.62,2.4]],out=[];
+ for(let i=0;i<=12;i++){const a=path(F,i/12);out.push([a,a,path([FRONT[0],T],i/12)])}
+ for(let i=1;i<=12;i++){const a=path(B,i/12);out.push([a,a,path(C,i/12)])}return out})();
 const ship=({tri:flat,sec,loft,both,rib,link})=>{
  // the middle: a sharp ridge that rises behind the nose and narrows towards the tail
  const N=[0,.02,-5.1],R1=[0,.58,-2.7],R2=[0,1.02,-.5],R3=[0,.52,2.3],K1=[0,-.26,-1.6],K3=[0,-.02,2.3];
@@ -33,7 +38,7 @@ const ship=({tri:flat,sec,loft,both,rib,link})=>{
   // the row of spikes goes on, smaller and smaller
   if(i<3)spike(a[2]+.20,a[1]+.32*(1-(i+.35)/PARTS),.115-.02*i,.74-.13*i,.34-.07*i,4)}
  link(0);
- return{flames:[{a:POD[3][0],b:POD[3][1],w:.23,h:.21,l:1.25}],tail:tailAt,parts:PARTS,back:1.3,joint:FRONT[0].slice(0,2),wing:[POD[3],POD[1],EDGE[2],EDGE[4],POD[0]]}};
+ return{aura:AURA,tips:[12,16,20].map(i=>[AURA[i][0],AURA[i][2]]),flames:[{a:POD[3][0],b:POD[3][1],w:.23,h:.21,l:1.25}],tail:tailAt,parts:PARTS,back:1.3,joint:FRONT[0].slice(0,2),wing:[POD[3],POD[1],EDGE[2],EDGE[4],POD[0]]}};
 // its scene in the menu: the pedestal is waiting without light. Far behind it a nose lights up red. The siphon switches on: its light races from the nose over the whole ship. The turbo kicks in, it rushes over, and that sets the pedestal alight
 const show={time:4.750,turn:2.930,at(t,s){const T=1.900,FAR=-38,k=t-T,u=clamp((t-3.150)/1.400,0,1),go=k<0?FAR-1.500*ss(1.450,T,t):t<3.150?FAR-1.500+90*Math.min(1.300,k/.42)**1.500:-40*(1-u)**3,hit=ss(.27,.34,k),lit=.18*ss(-1,-.80,k)+.57*clamp((k+.85)/.78,0,1)+.25*ss(-.12,0,k);
  return{go,dark:1-lit,lamp:1,stand:.38+.62*hit,ring:hit*(1+2.200*Math.exp(-Math.max(k-.34,0)*4)),boost:k<-.04?-1:1-ss(.45,1,u),wing:1-ss(.68,.90,u),nose:ss(.20,.90,t)*1.100*(1-ss(.3,1,lit)),
@@ -60,7 +65,7 @@ siphon:{demo:{time:3.800,at(t){const on=ss(.2,.4,t)*(1-ss(2.900,3.200,t));return
  use(c){if(c.siphonT>0||c.jam>0){if(c===S&&!(c.siphon>0))say(c.jam>0?'Systems jammed':'Siphon is recharging');return}c.siphon=LASTS;c.siphonT=SIPHONCD;c.had=new Set();sfx('siphon',c)},
  tick(c,dt){c.siphonT=Math.max(0,c.siphonT-dt);if(!(c.siphon>0))return;c.siphon=c.fin?0:Math.max(0,c.siphon-dt);
   // everyone only once each time you use it
-  for(const o of cars)if(o!==c&&!c.had.has(o)&&!o.dead&&!o.fin&&!(o.inv>0)&&Math.abs(wrap(o.s-c.s))<8&&Math.abs(o.u-c.u)<REACH&&Math.abs(o.h-c.h)<7){c.had.add(o);NET.ev(5,c.id,o.id);c.hp=Math.min(100,c.hp+BITE);if(c===S)say('Drained '+o.name+': +'+BITE+' health');this.bite(c,o)}},
+  for(const o of cars)if(o!==c&&!c.had.has(o)&&!o.dead&&!o.fin&&!(o.inv>0)&&Math.abs(wrap(o.s-c.s))<10&&Math.abs(o.u-c.u)<REACH&&Math.abs(o.h-c.h)<7){c.had.add(o);NET.ev(5,c.id,o.id);c.hp=Math.min(100,c.hp+BITE);if(c===S)say('Drained '+o.name+': +'+BITE+' health');this.bite(c,o)}},
  // whoever flies the hunter decides that it hit, whoever flies the victim takes the health
  bite(c,o){c.bites=[...c.bites.filter(b=>b.t<.5),{o,t:0}];sfx('bite',c);if(o===S)say(c.name+' drained you');hurt(o,HARM,c,'Siphon',{raw:true})},
  hud:c=>[c.siphon>0?'Pass someone!':c.siphonT>0?c.siphonT.toFixed(1)+' s':'Ready',c.siphon>0?c.siphon/LASTS:1-c.siphonT/SIPHONCD],

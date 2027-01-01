@@ -23,7 +23,9 @@ const o=build({tri,sec,loft,prism,both,rib,link(i,c){link=i;mid=c},
 const g=geo({position:[P,3],aP:[A,1],aT:[T,1],aO:[O,3]}),h=geo({position:[O,3]});g.computeVertexNormals();h.computeVertexNormals();g.setAttribute('aN',h.attributes.normal);
 // flames: where each one starts with the wings folded and open, half as wide, half as high, how long. moves: it sits in a wing
 const pl=[],fa=[],fb=[],fl=[];for(const f of o.flames||[{a:[1.95,.02,4.2],w:.33,h:.264,l:1}])for(const m of[-1,1])for(let i=0;i<14;i++){const a=i/14*6.2832,b=(i+1)/14*6.2832,at=q=>[q[0]*m,q[1],q[2]];for(const[t,h]of[[a,0],[b,0],[a,1],[b,0],[b,1],[a,1]]){pl.push(Math.cos(t)*f.w*(1-h*.85),Math.sin(t)*f.h*(1-h*.85),h);fa.push(...at(f.a));fb.push(...at(f.b||f.a));fl.push(f.l,f.b?1:0)}}
-return{pods:[.1,4.1,1.95,0],...o,g,plume:geo({position:[pl,3],aA:[fa,3],aB:[fb,3],aL:[fl,2]})}}
+// energy around a ship: o.aura is a row of points, each with the place on the ship it grows out of, and its inner and outer edge
+let aura=null;if(o.aura){const q=[],r=[],w=[],n=o.aura.length-1;for(const m of[-1,1])for(let i=0;i<n;i++){const at=(k,h)=>{const[a,b,c]=o.aura[i+k];q.push(a[0]*m,a[1],a[2]);r.push(...[0,1,2].map(d=>mix(b[d],c[d],h)*(d?1:m)));w.push(h,(i+k)/n)};for(let e=0;e<4;e++)for(const[k,h]of[[0,e],[1,e],[0,e+1],[1,e],[1,e+1],[0,e+1]])at(k,h/4)}aura=geo({position:[q,3],aOut:[r,3],aH:[w,2]})}
+return{pods:[.1,4.1,1.95,0],...o,aura,g,plume:geo({position:[pl,3],aA:[fa,3],aB:[fb,3],aL:[fl,2]})}}
 // the shell of the Unyielding: that of a turtle, highest in the middle and round towards its tail. a: from the middle (0) to the edge (1), t: from front (0) to back (1), o: how far above the surface, e: -1 left, 1 right
 const along=(l,t)=>{const x=clamp(t,0,1)*(l.length-1),i=Math.min(l.length-2,Math.floor(x));return mix(l[i],l[i+1],x-i)},
  carapace=(e,a,t,o=0)=>{const w=along([1.10,2.06,2.56,2.78,2.78,2.62,2.28,1.72],t),h=along([.50,.90,1.20,1.36,1.36,1.20,.90,.44],t),b=Math.abs(a);return[e*w*a,.04+h*(1-b**2.3)**.62+o,-2.15+(5.35+.45*Math.sin(Math.min(1,b*1.05)*Math.PI)**1.5)*t]},
@@ -117,14 +119,23 @@ void cheek(inout vec3 q){float s=q.x<0.?-1.:1.,t=uOpen*.36,c=cos(t),e=sin(t);vec
 void main(){h=position.z;vec3 q=mix(aA,aB,uWing);
  if(aL.y>.5){float s=q.x<0.?-1.:1.,a=s<0.?uLift.x:uLift.y,c=cos(a),e=sin(a)*s;vec2 j=vec2(uJoint.x*s,uJoint.y);q.xy=j+mat2(c,e,-e,c)*(q.xy-j);}
  // a flame in a wing dies down when the wing opens
- q+=vec3(position.xy,h*(2.2+uBoost*2.2+uRed*1.4)*aL.x*(1.+.12*sin(uTime*90.))*(1.-aL.y*.85*clamp(uWing,0.,1.)));if(uOpen>0.)cheek(q);P=(modelMatrix*vec4(q,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying float h;varying vec3 P;uniform float uRed;void main(){float d=.75+.25*sin(h*26.-uTime*60.);gl_FragColor=vec4(mix(mix(vec3(4.,1.1,.18),vec3(.9,3.6,5.),max(uBoost,0.)),vec3(6.5,.10,.20),uRed)*pow(clamp(1.-h,0.,1.),1.6)*d*clamp(1.+uBoost,0.,1.),0.);}`,{uniforms:{...own},p:ADD}));ship.add(e);ship.wear=h=>{uf.uN.value=h.parts||LINKS;uf.uFlex.value=h.flex||0;uf.uDart.value.set(0,0,0);m.geometry=h.g;e.geometry=h.plume;uf.uJoint.value.set(...h.joint||[0,0]);ship.hull=h};ship.wear(STANDARD)}
+ q+=vec3(position.xy,h*(2.2+uBoost*2.2+uRed*1.4)*aL.x*(1.+.12*sin(uTime*90.))*(1.-aL.y*.85*clamp(uWing,0.,1.)));if(uOpen>0.)cheek(q);P=(modelMatrix*vec4(q,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying float h;varying vec3 P;uniform float uRed;void main(){float d=.75+.25*sin(h*26.-uTime*60.);gl_FragColor=vec4(mix(mix(vec3(4.,1.1,.18),vec3(.9,3.6,5.),max(uBoost,0.)),vec3(6.5,.10,.20),uRed)*pow(clamp(1.-h,0.,1.),1.6)*d*clamp(1.+uBoost,0.,1.),0.);}`,{uniforms:{...own},p:ADD}));ship.add(e);
+/* the energy around a ship: grows out of it with the siphon, and flows back towards it */
+const f=add(STANDARD.plume,mat(`attribute vec3 aOut;attribute vec2 aH;uniform float uRed;uniform vec2 uLift,uJoint;varying vec2 h;varying vec3 P;
+void main(){h=aH;float g=smoothstep(0.,.95,uRed);vec3 q=mix(position,aOut,g);
+ float s=q.x<0.?-1.:1.,a=(s<0.?uLift.x:uLift.y)*smoothstep(0.,max(uJoint.x,.01),abs(q.x)),c=cos(a),e=sin(a)*s;vec2 j=vec2(uJoint.x*s,uJoint.y);q.xy=j+mat2(c,e,-e,c)*(q.xy-j);
+ P=(modelMatrix*vec4(q,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,`varying vec2 h;varying vec3 P;uniform float uRed,uDark;
+void main(){float x=clamp(h.x,0.,1.),w=sin(h.y*12.+uTime*2.)*.5,flow=pow(.5+.5*sin(x*7.+w+uTime*15.),2.);
+ float a=(.46+.42*flow+.8*exp(-x*6.))*(1.-smoothstep(.97,1.,x))+1.5*smoothstep(.87,.94,x)*(1.-smoothstep(.96,1.,x)); // its edge is light, like that of the wing itself
+ gl_FragColor=vec4(vec3(2.3,.035,.10)*a*smoothstep(0.,.5,uRed)*(1.-uDark),0.);}`,{uniforms:{...own},p:ADD}));f.visible=false;ship.add(f);
+ship.wear=h=>{f.visible=!!h.aura;if(h.aura)f.geometry=h.aura;uf.uN.value=h.parts||LINKS;uf.uFlex.value=h.flex||0;uf.uDart.value.set(0,0,0);m.geometry=h.g;e.geometry=h.plume;uf.uJoint.value.set(...h.joint||[0,0]);ship.hull=h};ship.wear(STANDARD)}
 paint(ship0,{},[.74,.70,.66],[.86,.085,.02]);for(const b of BOTS)paint(b.grp,{uBoost:b.ub},b.body,b.liv);
 // the place of a point of a wing, for side m (-1 left, 1 right): q is where it is folded and open
 const wingAt=(c,q,m)=>{const H=c.grp.hull.joint,w=bend(c),v=q[0].map((x,i)=>mix(x,q[1][i],w)),a=c.lift?c.lift[m>0?1:0]:0,x=v[0]-H[0],y=v[1]-H[1];return[(H[0]+x*Math.cos(a)-y*Math.sin(a))*m,H[1]+x*Math.sin(a)+y*Math.cos(a),v[2]]};
 // where the engines are for the mirror image in the road. Engines in a wing move along with it
 const podsOf=c=>{const H=c.grp.hull,f=H.flames&&H.flames[0];if(!f||!f.b)return H.pods;const v=wingAt(c,[f.a,f.b],1);return[v[2]-2.25,1.9,v[0],v[1]]};
 // how far each wing has to turn up to stay above the road and inside the walls. Looks at the road under every point of the wing, because it can twist within the length of the ship
-function liftWings(c,{pos,rr,up,fw},h,dt){const w=c.grp.hull.wing;if(!w){c.lift=null;return}const was=c.lift||[0,0];c.lift=[0,0];
+function liftWings(c,{pos,rr,up,fw},h,dt){const H=c.grp.hull,x9=clamp(c.wing||0,0,1),w=H.wing&&(x9>.02&&H.tips?[...H.wing,...H.tips.map(([a,b])=>{const p=a.map((v,i)=>mix(v,b[i],x9));return[p,p]})]:H.wing);if(!w){c.lift=null;return}const was=c.lift||[0,0];c.lift=[0,0];
  const at=w.map(q=>{const z=wingAt(c,q,1)[2],e=frame(c.s-z-(c.grp.hull.back||0)),d=pos.clone().addScaledVector(fw,-z).sub(e.p);return[d.dot(e.u),rr.dot(e.u),up.dot(e.u),d.dot(e.r),rr.dot(e.r),up.dot(e.r),h<5?e.w-.35:1e9]});
  for(const i of[0,1]){const m=i*2-1,fits=a=>{c.lift[i]=a;return w.every((q,n)=>{const[x,y]=wingAt(c,q,m),e=at[n];return e[0]+x*e[1]+y*e[2]>.4&&(e[3]+x*e[4]+y*e[5])*m<e[6]})};
   let a=0;while(a<1.4&&!fits(a))a+=.1;if(a){let lo=a-.1,hi=a;for(let n=0;n<5;n++){const b=(lo+hi)/2;if(fits(b))hi=b;else lo=b}a=hi}c.lift[i]=mix(was[i],a,1-Math.exp(-dt*(a>was[i]?22:7)))}}
